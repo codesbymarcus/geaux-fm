@@ -4,6 +4,15 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 
+type SongRequest = {
+  id: string;
+  song_title: string;
+  artist: string | null;
+  comment: string | null;
+  status: string;
+  created_at: string;
+};
+
 export default function DashboardPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
@@ -24,6 +33,8 @@ export default function DashboardPage() {
   const [facebook, setFacebook] = useState("");
   const [youtube, setYoutube] = useState("");
 
+  const [requests, setRequests] = useState<SongRequest[]>([]);
+
   useEffect(() => {
     async function loadProfile() {
       const { data: { user } } = await supabase.auth.getUser();
@@ -31,11 +42,7 @@ export default function DashboardPage() {
         router.push("/signin");
         return;
       }
-      const { data: dj, error: djError } = await supabase.from("djs").select("*").eq("id", user.id).single();
-      if (djError) {
-        console.error("Load error:", djError);
-        setSaveMessage("Load error: " + djError.message);
-      }
+      const { data: dj } = await supabase.from("djs").select("*").eq("id", user.id).single();
       if (dj) {
         setDjId(dj.id);
         setStageName(dj.stage_name || "");
@@ -49,11 +56,54 @@ export default function DashboardPage() {
         setSpotify(dj.spotify || "");
         setFacebook(dj.facebook || "");
         setYoutube(dj.youtube || "");
+
+        const { data: reqs } = await supabase
+          .from("song_requests")
+          .select("*")
+          .eq("dj_id", dj.id)
+          .in("status", ["pending", "playing"])
+          .order("created_at", { ascending: false });
+        if (reqs) setRequests(reqs);
       }
       setLoading(false);
     }
     loadProfile();
   }, [router]);
+
+  useEffect(() => {
+    if (!djId) return;
+    const channel = supabase
+      .channel("song_requests_realtime")
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "song_requests", filter: "dj_id=eq." + djId },
+        (payload) => {
+          setRequests((prev) => [payload.new as SongRequest, ...prev]);
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "song_requests", filter: "dj_id=eq." + djId },
+        (payload) => {
+          const updated = payload.new as SongRequest;
+          setRequests((prev) => {
+            if (updated.status === "played" || updated.status === "declined") {
+              return prev.filter((r) => r.id !== updated.id);
+            }
+            return prev.map((r) => (r.id === updated.id ? updated : r));
+          });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [djId]);
+
+  const updateRequestStatus = async (id: string, status: string) => {
+    await supabase.from("song_requests").update({ status }).eq("id", id);
+  };
 
   const handleAddGenre = () => {
     const trimmed = newGenre.trim();
@@ -93,7 +143,6 @@ export default function DashboardPage() {
       .select();
     setSaving(false);
     if (error) {
-      console.error("Save error:", error);
       setSaveMessage("Error: " + error.message);
     } else if (!data || data.length === 0) {
       setSaveMessage("Error: No rows updated (RLS may be blocking)");
@@ -108,6 +157,19 @@ export default function DashboardPage() {
     router.push("/");
   };
 
+  const formatTimeAgo = (dateStr: string) => {
+    const now = new Date();
+    const then = new Date(dateStr);
+    const seconds = Math.floor((now.getTime() - then.getTime()) / 1000);
+    if (seconds < 60) return seconds + "s ago";
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return minutes + "m ago";
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return hours + "h ago";
+    const days = Math.floor(hours / 24);
+    return days + "d ago";
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-zinc-950 text-white flex items-center justify-center">
@@ -115,6 +177,8 @@ export default function DashboardPage() {
       </div>
     );
   }
+
+  const pendingCount = requests.filter((r) => r.status === "pending").length;
 
   return (
     <div className="min-h-screen bg-zinc-950 text-white">
@@ -133,6 +197,61 @@ export default function DashboardPage() {
       <div className="max-w-3xl mx-auto px-6 py-12 pb-32">
         <h1 className="text-3xl font-light tracking-tight mb-2">Welcome back{stageName ? ", " + stageName : ""}</h1>
         <p className="text-sm text-gray-500 mb-12">Manage your profile, go live, and update your info.</p>
+
+        {isLive && (
+          <section className="mb-12">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xs uppercase tracking-widest text-gray-500">Incoming Requests</h2>
+              {pendingCount > 0 && (
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
+                  <span className="text-xs uppercase tracking-widest text-green-400 font-bold">{pendingCount} new</span>
+                </div>
+              )}
+            </div>
+            <div className="bg-zinc-900 border border-white/5 rounded p-6">
+              {requests.length === 0 ? (
+                <div className="text-center py-8">
+                  <p className="text-sm text-gray-500 mb-2">No requests yet</p>
+                  <p className="text-xs text-gray-600">Share your QR code or {stageName ? "godj.app/dj/" + stageName : "profile"} with patrons</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {requests.map((req) => (
+                    <div key={req.id} className={"border rounded p-4 " + (req.status === "playing" ? "border-green-400/40 bg-green-500/5" : "border-white/10 bg-zinc-950")}>
+                      <div className="flex justify-between items-start mb-2">
+                        <div className="flex-1">
+                          <p className="text-base font-bold">{req.song_title}</p>
+                          {req.artist && <p className="text-sm text-gray-400">{req.artist}</p>}
+                          {req.comment && <p className="text-xs text-gray-500 italic mt-2">&quot;{req.comment}&quot;</p>}
+                        </div>
+                        <div className="text-right ml-4">
+                          <p className="text-xs text-gray-500">{formatTimeAgo(req.created_at)}</p>
+                          {req.status === "playing" && (
+                            <span className="inline-block mt-2 text-xs uppercase tracking-widest text-green-400 font-bold">● Playing</span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex gap-2 mt-4">
+                        {req.status === "pending" && (
+                          <button onClick={() => updateRequestStatus(req.id, "playing")} className="flex-1 bg-green-500/20 border border-green-400/40 text-green-400 text-xs font-bold tracking-wider py-2 rounded hover:bg-green-500/30 transition">
+                            PLAYING NOW
+                          </button>
+                        )}
+                        <button onClick={() => updateRequestStatus(req.id, "played")} className="flex-1 bg-white/5 border border-white/10 text-gray-300 text-xs font-bold tracking-wider py-2 rounded hover:bg-white/10 transition">
+                          MARK PLAYED
+                        </button>
+                        <button onClick={() => updateRequestStatus(req.id, "declined")} className="flex-1 bg-transparent border border-red-400/30 text-red-400 text-xs font-bold tracking-wider py-2 rounded hover:bg-red-500/10 transition">
+                          DECLINE
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        )}
 
         <section className="mb-12">
           <h2 className="text-xs uppercase tracking-widest text-gray-500 mb-4">Live Status</h2>
