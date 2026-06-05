@@ -37,7 +37,6 @@ export default function SigninPage() {
   return (
     <div className="min-h-screen bg-zinc-950 text-white flex items-center justify-center px-6">
       <div className="w-full max-w-md">
-        {/* Header */}
         <div className="text-center mb-12">
           <p className="text-xs uppercase tracking-widest text-gray-500 mb-4">
             Welcome back to
@@ -47,7 +46,6 @@ export default function SigninPage() {
           </h1>
         </div>
 
-        {/* Form */}
         <form onSubmit={handleSignin} className="space-y-4">
           <div>
             <label className="text-xs uppercase tracking-widest text-gray-500 block mb-2">
@@ -92,7 +90,6 @@ export default function SigninPage() {
           </button>
         </form>
 
-        {/* Sign-up link */}
         <p className="text-center text-sm text-gray-500 mt-8">
           Don&apos;t have an account?{" "}
           <a href="/signup" className="text-white hover:underline">
