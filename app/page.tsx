@@ -27,10 +27,11 @@ export default function LandingPage() {
     const timeoutId = setTimeout(async () => {
       setSearching(true);
       const cleanQuery = query.trim();
+      const filter = "stage_name.ilike.%" + cleanQuery + "%,url_slug.ilike.%" + cleanQuery + "%";
       const { data } = await supabase
         .from("djs")
         .select("id, stage_name, url_slug, is_live, current_venue")
-        .or("stage_name.ilike.%" + cleanQuery + "%,url_slug.ilike.%" + cleanQuery + "%")
+        .or(filter)
         .limit(5);
       setResults(data || []);
       setSearching(false);
@@ -88,12 +89,10 @@ export default function LandingPage() {
               Just the music.
             </p>
           </div>
-
           <h1 className="text-6xl md:text-7xl font-light tracking-tight leading-[0.9] mb-7">
             That&apos;s My<br />
             <em className="font-normal not-italic">DJ.</em>
           </h1>
-
           <p className="text-lg text-gray-400 leading-relaxed max-w-lg mb-10">
             Walk in. Hear the set. Request a song. Tip the DJ. All from your phone in the dark — the way nightlife was meant to feel.
           </p>
@@ -126,48 +125,45 @@ export default function LandingPage() {
                         className="flex-1 bg-transparent px-3 py-3 text-sm text-white placeholder-green-200/30 focus:outline-none"
                       />
                     </div>
-                    {showDropdown && query.trim().length >= 2 && (
+                    {showDropdown && query.trim().length >= 2 ? (
                       <div className="absolute top-full left-0 right-0 mt-1 bg-zinc-900 border border-green-500/30 rounded shadow-2xl z-50 overflow-hidden">
                         {searching && results.length === 0 ? (
                           <div className="px-4 py-3 text-xs text-gray-500">Searching...</div>
                         ) : results.length === 0 ? (
-                          <div className="px-4 py-3 text-xs text-gray-500">
-                            No DJ found. Press GO to try anyway.
-                          </div>
+                          <div className="px-4 py-3 text-xs text-gray-500">No DJ found. Press GO to try anyway.</div>
                         ) : (
-                          results.map((dj) => (
-                            
-                              key={dj.id}
-                              href={"/dj/" + dj.url_slug}
-                              className="block px-4 py-3 hover:bg-green-500/10 border-b border-zinc-800 last:border-b-0 transition"
-                            >
-                              <div className="flex items-center justify-between">
-                                <div className="flex-1 min-w-0">
-                                  <div className="flex items-center gap-2">
-                                    <span className="text-sm font-medium text-white truncate">{dj.stage_name}</span>
-                                    {dj.is_live && (
-                                      <span className="flex items-center gap-1 px-2 py-0.5 bg-green-500/20 rounded-full">
-                                        <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse" />
-                                        <span className="text-[9px] uppercase tracking-wider text-green-400 font-bold">Live</span>
-                                      </span>
-                                    )}
-                                  </div>
-                                  <p className="text-xs text-gray-500 truncate">
-                                    @{dj.url_slug}{dj.is_live && dj.current_venue ? " · " + dj.current_venue : ""}
-                                  </p>
-                                </div>
-                                <span className="text-gray-600 ml-2">→</span>
-                              </div>
-                            </a>
-                          ))
+                          <ul className="list-none m-0 p-0">
+                            {results.map(function (dj) {
+                              const href = "/dj/" + dj.url_slug;
+                              const subtitle = dj.is_live && dj.current_venue ? "@" + dj.url_slug + " · " + dj.current_venue : "@" + dj.url_slug;
+                              return (
+                                <li key={dj.id}>
+                                  <Link href={href} className="block px-4 py-3 hover:bg-green-500/10 border-b border-zinc-800 transition">
+                                    <div className="flex items-center justify-between">
+                                      <div className="flex-1 min-w-0">
+                                        <div className="flex items-center gap-2">
+                                          <span className="text-sm font-medium text-white truncate">{dj.stage_name}</span>
+                                          {dj.is_live ? (
+                                            <span className="flex items-center gap-1 px-2 py-0.5 bg-green-500/20 rounded-full">
+                                              <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse" />
+                                              <span className="text-[9px] uppercase tracking-wider text-green-400 font-bold">Live</span>
+                                            </span>
+                                          ) : null}
+                                        </div>
+                                        <p className="text-xs text-gray-500 truncate">{subtitle}</p>
+                                      </div>
+                                      <span className="text-gray-600 ml-2">→</span>
+                                    </div>
+                                  </Link>
+                                </li>
+                              );
+                            })}
+                          </ul>
                         )}
                       </div>
-                    )}
+                    ) : null}
                   </div>
-                  <button
-                    onClick={handleGo}
-                    className="bg-green-600 hover:bg-green-500 text-white px-6 rounded font-medium tracking-wider text-xs transition"
-                  >
+                  <button onClick={handleGo} className="bg-green-600 hover:bg-green-500 text-white px-6 rounded font-medium tracking-wider text-xs transition">
                     GO →
                   </button>
                 </div>
