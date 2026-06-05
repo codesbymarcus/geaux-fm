@@ -12,6 +12,14 @@ type SearchResult = {
   current_venue: string | null;
 };
 
+const VinylIcon = ({ size = 48, color = "#aaaaaa" }: { size?: number; color?: string }) => (
+  <svg width={size} height={size} viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="30" cy="30" r="22" fill="none" stroke={color} strokeWidth="2" />
+    <circle cx="30" cy="30" r="6" fill={color} />
+    <circle cx="30" cy="30" r="1.5" fill="#0a0a0a" />
+  </svg>
+);
+
 export default function LandingPage() {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -83,18 +91,12 @@ export default function LandingPage() {
 
       <main className="flex-1">
         <div className="max-w-3xl mx-auto px-8 pt-16 pb-8">
-          <div className="border-l-2 border-green-500 pl-3 mb-7">
-            <p className="text-[10px] tracking-[0.3em] uppercase text-green-400 font-medium leading-relaxed">
-              No app. No login.<br />
-              Just the music.
-            </p>
-          </div>
-          <h1 className="text-6xl md:text-7xl font-light tracking-tight leading-[0.9] mb-7">
-            That&apos;s My<br />
-            <em className="font-normal not-italic">DJ.</em>
+          <p className="text-green-400 text-2xl md:text-3xl font-normal tracking-tight mb-1">Go DJ.</p>
+          <h1 className="text-white text-5xl md:text-6xl font-semibold tracking-tight leading-none mb-7">
+            That&apos;s My DJ.
           </h1>
-          <p className="text-lg text-gray-400 leading-relaxed max-w-lg mb-10">
-            Walk in. Hear the set. Request a song. Tip the DJ. All from your phone in the dark — the way nightlife was meant to feel.
+          <p className="text-base md:text-lg text-gray-400 leading-relaxed max-w-lg">
+            Request a song. Tip the DJ. Keep the party going.
           </p>
         </div>
 
@@ -102,19 +104,19 @@ export default function LandingPage() {
           <div ref={containerRef} className="bg-gradient-to-b from-green-950/30 to-green-950/10 border border-green-500/25 rounded-lg overflow-hidden relative">
             <div className="flex items-stretch">
               <div className="w-20 bg-green-950/40 flex items-center justify-center border-r border-green-500/20">
-                <span className="text-3xl text-green-400">♪</span>
+                <VinylIcon size={42} color="#5DCAA5" />
               </div>
               <div className="flex-1 p-6">
                 <div className="flex items-center gap-2 mb-1">
                   <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
                   <span className="text-[10px] tracking-[0.3em] uppercase text-green-400 font-medium">At a gig right now?</span>
                 </div>
-                <h2 className="text-xl font-medium mb-1">Find your DJ →</h2>
+                <h2 className="text-xl font-medium mb-1 text-white">Find your DJ →</h2>
                 <p className="text-xs text-green-200/70 mb-4">Type their handle or scan their QR code at the venue.</p>
                 <div className="flex gap-2">
                   <div className="flex-1 relative">
                     <div className="bg-zinc-950 border border-green-500/30 rounded flex items-center overflow-hidden">
-                      <span className="px-3 py-3 text-sm text-green-200/40 border-r border-green-500/20">godj.app/dj/</span>
+                      <span className="px-3 py-3 text-sm text-green-200/50 border-r border-green-500/20 whitespace-nowrap">godj.app/dj/</span>
                       <input
                         type="text"
                         value={query}
@@ -122,15 +124,17 @@ export default function LandingPage() {
                         onFocus={() => query.length >= 2 && setShowDropdown(true)}
                         onKeyDown={handleKeyDown}
                         placeholder="djhandle"
-                        className="flex-1 bg-transparent px-3 py-3 text-sm text-white placeholder-green-200/30 focus:outline-none"
+                        autoComplete="off"
+                        style={{ color: "white" }}
+                        className="flex-1 bg-transparent px-3 py-3 text-sm focus:outline-none w-full"
                       />
                     </div>
                     {showDropdown && query.trim().length >= 2 ? (
-                      <div className="absolute top-full left-0 right-0 mt-1 bg-zinc-900 border border-green-500/30 rounded shadow-2xl z-50 overflow-hidden">
+                      <div className="absolute top-full left-0 right-0 mt-1 bg-zinc-900 border border-green-500/40 rounded shadow-2xl z-50 overflow-hidden">
                         {searching && results.length === 0 ? (
-                          <div className="px-4 py-3 text-xs text-gray-500">Searching...</div>
+                          <div className="px-4 py-3 text-sm text-gray-400">Searching...</div>
                         ) : results.length === 0 ? (
-                          <div className="px-4 py-3 text-xs text-gray-500">No DJ found. Press GO to try anyway.</div>
+                          <div className="px-4 py-3 text-sm text-gray-400">No DJ found. Press GO to try anyway.</div>
                         ) : (
                           <ul className="list-none m-0 p-0">
                             {results.map(function (dj) {
@@ -138,21 +142,24 @@ export default function LandingPage() {
                               const subtitle = dj.is_live && dj.current_venue ? "@" + dj.url_slug + " · " + dj.current_venue : "@" + dj.url_slug;
                               return (
                                 <li key={dj.id}>
-                                  <Link href={href} className="block px-4 py-3 hover:bg-green-500/10 border-b border-zinc-800 transition">
-                                    <div className="flex items-center justify-between">
+                                  <Link href={href} className="block px-4 py-3 hover:bg-green-500/15 border-b border-zinc-800 last:border-b-0 transition">
+                                    <div className="flex items-center gap-3">
+                                      <div className="w-9 h-9 rounded-full bg-zinc-800 flex items-center justify-center flex-shrink-0">
+                                        <VinylIcon size={22} color="#9bccb5" />
+                                      </div>
                                       <div className="flex-1 min-w-0">
                                         <div className="flex items-center gap-2">
-                                          <span className="text-sm font-medium text-white truncate">{dj.stage_name}</span>
+                                          <span className="text-sm font-semibold text-white truncate">{dj.stage_name}</span>
                                           {dj.is_live ? (
-                                            <span className="flex items-center gap-1 px-2 py-0.5 bg-green-500/20 rounded-full">
+                                            <span className="flex items-center gap-1 px-2 py-0.5 bg-green-500/20 rounded-full flex-shrink-0">
                                               <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse" />
                                               <span className="text-[9px] uppercase tracking-wider text-green-400 font-bold">Live</span>
                                             </span>
                                           ) : null}
                                         </div>
-                                        <p className="text-xs text-gray-500 truncate">{subtitle}</p>
+                                        <p className="text-xs text-gray-400 truncate">{subtitle}</p>
                                       </div>
-                                      <span className="text-gray-600 ml-2">→</span>
+                                      <span className="text-gray-500 ml-2">→</span>
                                     </div>
                                   </Link>
                                 </li>
@@ -163,7 +170,7 @@ export default function LandingPage() {
                       </div>
                     ) : null}
                   </div>
-                  <button onClick={handleGo} className="bg-green-600 hover:bg-green-500 text-white px-6 rounded font-medium tracking-wider text-xs transition">
+                  <button onClick={handleGo} className="bg-green-600 hover:bg-green-500 text-white px-6 rounded font-medium tracking-wider text-xs transition whitespace-nowrap">
                     GO →
                   </button>
                 </div>
@@ -189,7 +196,7 @@ export default function LandingPage() {
             <Link href="/signup" className="block bg-zinc-900/70 border border-white/5 rounded-lg overflow-hidden hover:border-white/20 transition">
               <div className="flex items-stretch">
                 <div className="w-14 bg-zinc-900 flex items-center justify-center border-r border-white/5">
-                  <span className="text-xl text-gray-400">◉</span>
+                  <VinylIcon size={26} color="#aaaaaa" />
                 </div>
                 <div className="flex-1 p-4">
                   <p className="text-[9px] tracking-[0.3em] uppercase text-gray-500 font-medium mb-1">DJs</p>
