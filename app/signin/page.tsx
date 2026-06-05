@@ -10,25 +10,40 @@ export default function SigninPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [debug, setDebug] = useState("");
 
   async function handleSignin(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError("");
+    setDebug("Step 1: Starting sign in...");
 
-    const { data, error: signinError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    try {
+      const { data, error: signinError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-    if (signinError) {
-      setError(signinError.message);
-      setLoading(false);
-      return;
-    }
+      setDebug("Step 2: Got response from Supabase");
 
-    if (data.user) {
-      router.push("/dashboard");
+      if (signinError) {
+        setDebug("Step 3: Error - " + signinError.message);
+        setError(signinError.message);
+        setLoading(false);
+        return;
+      }
+
+      if (data.user) {
+        setDebug("Step 4: User logged in - " + data.user.email + " - redirecting...");
+        await new Promise(r => setTimeout(r, 2000));
+        router.push("/dashboard");
+        setDebug("Step 5: router.push called");
+      } else {
+        setDebug("Step 4: No user in response");
+      }
+    } catch (err) {
+      setDebug("CAUGHT ERROR: " + String(err));
+      setError(String(err));
     }
 
     setLoading(false);
@@ -78,6 +93,12 @@ export default function SigninPage() {
           {error && (
             <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded">
               {error}
+            </div>
+          )}
+
+          {debug && (
+            <div className="bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs px-4 py-3 rounded font-mono">
+              DEBUG: {debug}
             </div>
           )}
 
