@@ -21,6 +21,7 @@ export default function DashboardPage() {
   const [djId, setDjId] = useState<string | null>(null);
 
   const [stageName, setStageName] = useState("");
+  const [urlSlug, setUrlSlug] = useState("");
   const [bio, setBio] = useState("");
   const [isLive, setIsLive] = useState(false);
   const [currentVenue, setCurrentVenue] = useState("");
@@ -35,6 +36,14 @@ export default function DashboardPage() {
 
   const [requests, setRequests] = useState<SongRequest[]>([]);
 
+  const sanitizeSlug = (input: string) => {
+    return input.toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-");
+  };
+
+  const autoGenerateSlug = (name: string) => {
+    return name.toLowerCase().replace(/[^a-z0-9]/g, "");
+  };
+
   useEffect(() => {
     async function loadProfile() {
       const { data: { user } } = await supabase.auth.getUser();
@@ -46,6 +55,7 @@ export default function DashboardPage() {
       if (dj) {
         setDjId(dj.id);
         setStageName(dj.stage_name || "");
+        setUrlSlug(dj.url_slug || autoGenerateSlug(dj.stage_name || ""));
         setBio(dj.bio || "");
         setIsLive(dj.is_live || false);
         setCurrentVenue(dj.current_venue || "");
@@ -122,12 +132,17 @@ export default function DashboardPage() {
       setSaveMessage("Error: No DJ ID loaded");
       return;
     }
+    if (!urlSlug.trim()) {
+      setSaveMessage("Error: URL slug is required");
+      return;
+    }
     setSaving(true);
     setSaveMessage("Saving...");
     const { data, error } = await supabase
       .from("djs")
       .update({
         stage_name: stageName,
+        url_slug: urlSlug.toLowerCase(),
         bio: bio,
         is_live: isLive,
         current_venue: currentVenue,
@@ -143,7 +158,11 @@ export default function DashboardPage() {
       .select();
     setSaving(false);
     if (error) {
-      setSaveMessage("Error: " + error.message);
+      if (error.message.includes("duplicate") || error.message.includes("unique")) {
+        setSaveMessage("Error: That URL is already taken");
+      } else {
+        setSaveMessage("Error: " + error.message);
+      }
     } else if (!data || data.length === 0) {
       setSaveMessage("Error: No rows updated (RLS may be blocking)");
     } else {
@@ -186,8 +205,8 @@ export default function DashboardPage() {
         <div className="flex justify-between items-center max-w-3xl mx-auto">
           <a href="/" className="text-sm font-bold tracking-widest">TMD</a>
           <div className="flex gap-4 items-center">
-            {stageName && (
-              <a href={"/dj/" + stageName} target="_blank" rel="noopener noreferrer" className="text-xs text-gray-400 hover:text-white">Preview</a>
+            {urlSlug && (
+              <a href={"/dj/" + urlSlug} target="_blank" rel="noopener noreferrer" className="text-xs text-gray-400 hover:text-white">Preview</a>
             )}
             <button onClick={handleSignOut} className="text-xs text-gray-400 hover:text-white">Sign out</button>
           </div>
@@ -213,7 +232,7 @@ export default function DashboardPage() {
               {requests.length === 0 ? (
                 <div className="text-center py-8">
                   <p className="text-sm text-gray-500 mb-2">No requests yet</p>
-                  <p className="text-xs text-gray-600">Share your QR code or {stageName ? "godj.app/dj/" + stageName : "profile"} with patrons</p>
+                  <p className="text-xs text-gray-600">Share your QR code or godj.app/dj/{urlSlug} with patrons</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -277,7 +296,16 @@ export default function DashboardPage() {
           <div className="bg-zinc-900 border border-white/5 rounded p-6 space-y-4">
             <label className="block">
               <span className="text-xs uppercase tracking-widest text-gray-500 mb-2 block">Stage Name</span>
-              <input type="text" value={stageName} onChange={(e) => setStageName(e.target.value)} placeholder="djmarcus" className="w-full bg-zinc-950 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition" />
+              <input type="text" value={stageName} onChange={(e) => setStageName(e.target.value)} placeholder="DJ Marcus X" className="w-full bg-zinc-950 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition" />
+              <p className="text-xs text-gray-500 mt-2">This is your display name. Spaces and capital letters allowed.</p>
+            </label>
+            <label className="block">
+              <span className="text-xs uppercase tracking-widest text-gray-500 mb-2 block">URL Handle</span>
+              <div className="flex items-center bg-zinc-950 border border-white/10 rounded overflow-hidden">
+                <span className="px-4 py-3 text-sm text-gray-500 bg-zinc-900 border-r border-white/10">godj.app/dj/</span>
+                <input type="text" value={urlSlug} onChange={(e) => setUrlSlug(sanitizeSlug(e.target.value))} placeholder="djmarcusx" className="flex-1 bg-zinc-950 px-4 py-3 text-sm focus:outline-none transition" />
+              </div>
+              <p className="text-xs text-gray-500 mt-2">Lowercase letters, numbers, and hyphens only. This is your link.</p>
             </label>
             <label className="block">
               <span className="text-xs uppercase tracking-widest text-gray-500 mb-2 block">Bio</span>

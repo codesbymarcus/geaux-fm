@@ -7,12 +7,12 @@ export default async function DJProfilePage({
   params: Promise<{ stage_name: string }>;
 }) {
   const { stage_name } = await params;
-  const decodedStageName = decodeURIComponent(stage_name);
+  const decodedSlug = decodeURIComponent(stage_name).toLowerCase();
 
   const { data: dj, error } = await supabase
     .from("djs")
     .select("*")
-    .ilike("stage_name", decodedStageName)
+    .eq("url_slug", decodedSlug)
     .single();
 
   if (error || !dj) {
@@ -21,7 +21,7 @@ export default async function DJProfilePage({
         <div className="text-center">
           <p className="text-xs uppercase tracking-widest text-gray-500 mb-4">Sorry</p>
           <h1 className="text-4xl font-light tracking-tight mb-4">DJ not found.</h1>
-          <p className="text-gray-400 mb-8">We could not find a DJ called {decodedStageName}</p>
+          <p className="text-gray-400 mb-8">We could not find a DJ at /{decodedSlug}</p>
           <a href="/" className="text-white underline hover:no-underline">Back to home</a>
         </div>
       </div>
