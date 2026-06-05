@@ -12,11 +12,27 @@ type SearchResult = {
   current_venue: string | null;
 };
 
-const VinylIcon = ({ size = 48, color = "#aaaaaa" }: { size?: number; color?: string }) => (
-  <svg width={size} height={size} viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="30" cy="30" r="22" fill="none" stroke={color} strokeWidth="2" />
-    <circle cx="30" cy="30" r="6" fill={color} />
-    <circle cx="30" cy="30" r="1.5" fill="#0a0a0a" />
+const SpinningVinyl = ({ size = 56, color = "#5DCAA5" }: { size?: number; color?: string }) => (
+  <svg width={size} height={size} viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" style={{ animation: "spin-vinyl 4s linear infinite" }}>
+    <circle cx="40" cy="40" r="34" fill="#0a0a0a" stroke={color} strokeWidth="1.5" />
+    <circle cx="40" cy="40" r="30" fill="none" stroke="#1a4a30" strokeWidth="0.4" />
+    <circle cx="40" cy="40" r="24" fill="none" stroke="#1a4a30" strokeWidth="0.4" />
+    <circle cx="40" cy="40" r="18" fill="none" stroke="#1a4a30" strokeWidth="0.4" />
+    <path d="M 40 40 L 40 8 A 32 32 0 0 1 67 24 Z" fill="rgba(93, 202, 165, 0.15)" />
+    <circle cx="40" cy="40" r="12" fill={color} />
+    <circle cx="40" cy="40" r="2" fill="#0a0a0a" />
+  </svg>
+);
+
+const StaticTurntable = ({ size = 28, color = "#aaaaaa" }: { size?: number; color?: string }) => (
+  <svg width={size} height={size} viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="40" cy="40" r="32" fill="#0a0a0a" stroke={color} strokeWidth="1.5" />
+    <circle cx="40" cy="40" r="26" fill="none" stroke="#333" strokeWidth="0.4" />
+    <circle cx="40" cy="40" r="20" fill="none" stroke="#333" strokeWidth="0.4" />
+    <circle cx="40" cy="40" r="12" fill={color} />
+    <circle cx="40" cy="40" r="2" fill="#0a0a0a" />
+    <line x1="65" y1="15" x2="48" y2="32" stroke={color} strokeWidth="2" strokeLinecap="round" />
+    <circle cx="65" cy="15" r="2.5" fill={color} />
   </svg>
 );
 
@@ -78,6 +94,13 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-zinc-950 text-white flex flex-col">
+      <style>{`
+        @keyframes spin-vinyl {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+      `}</style>
+
       <header className="border-b border-white/5 px-8 py-4">
         <div className="flex justify-between items-center max-w-5xl mx-auto">
           <span className="text-xs font-bold tracking-[0.3em] text-white">T·M·D</span>
@@ -101,10 +124,10 @@ export default function LandingPage() {
         </div>
 
         <div className="max-w-3xl mx-auto px-8 pb-8">
-          <div ref={containerRef} className="bg-gradient-to-b from-green-950/30 to-green-950/10 border border-green-500/25 rounded-lg overflow-hidden relative">
+          <div ref={containerRef} className="bg-gradient-to-b from-green-950/30 to-green-950/10 border border-green-500/25 rounded-lg relative">
             <div className="flex items-stretch">
-              <div className="w-20 bg-green-950/40 flex items-center justify-center border-r border-green-500/20">
-                <VinylIcon size={42} color="#5DCAA5" />
+              <div className="w-20 bg-green-950/40 flex items-center justify-center border-r border-green-500/20 rounded-l-lg">
+                <SpinningVinyl size={56} color="#5DCAA5" />
               </div>
               <div className="flex-1 p-6">
                 <div className="flex items-center gap-2 mb-1">
@@ -130,7 +153,7 @@ export default function LandingPage() {
                       />
                     </div>
                     {showDropdown && query.trim().length >= 2 ? (
-                      <div className="absolute top-full left-0 right-0 mt-1 bg-zinc-900 border border-green-500/40 rounded shadow-2xl z-50 overflow-hidden">
+                      <div className="absolute top-full left-0 right-0 mt-2 bg-zinc-900 border border-green-500/40 rounded-lg shadow-2xl z-50 overflow-hidden" style={{ boxShadow: "0 20px 40px rgba(0, 0, 0, 0.8)" }}>
                         {searching && results.length === 0 ? (
                           <div className="px-4 py-3 text-sm text-gray-400">Searching...</div>
                         ) : results.length === 0 ? (
@@ -145,7 +168,7 @@ export default function LandingPage() {
                                   <Link href={href} className="block px-4 py-3 hover:bg-green-500/15 border-b border-zinc-800 last:border-b-0 transition">
                                     <div className="flex items-center gap-3">
                                       <div className="w-9 h-9 rounded-full bg-zinc-800 flex items-center justify-center flex-shrink-0">
-                                        <VinylIcon size={22} color="#9bccb5" />
+                                        <SpinningVinyl size={26} color="#9bccb5" />
                                       </div>
                                       <div className="flex-1 min-w-0">
                                         <div className="flex items-center gap-2">
@@ -196,7 +219,7 @@ export default function LandingPage() {
             <Link href="/signup" className="block bg-zinc-900/70 border border-white/5 rounded-lg overflow-hidden hover:border-white/20 transition">
               <div className="flex items-stretch">
                 <div className="w-14 bg-zinc-900 flex items-center justify-center border-r border-white/5">
-                  <VinylIcon size={26} color="#aaaaaa" />
+                  <StaticTurntable size={28} color="#aaaaaa" />
                 </div>
                 <div className="flex-1 p-4">
                   <p className="text-[9px] tracking-[0.3em] uppercase text-gray-500 font-medium mb-1">DJs</p>
