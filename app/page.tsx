@@ -52,15 +52,68 @@ const MiniBoxedTurntable = () => (
   </div>
 );
 
-const StaticTurntable = ({ size = 28, color = "#aaaaaa" }: { size?: number; color?: string }) => (
-  <svg width={size} height={size} viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="40" cy="40" r="32" fill="#0a0a0a" stroke={color} strokeWidth="1.5" />
-    <circle cx="40" cy="40" r="26" fill="none" stroke="#333" strokeWidth="0.4" />
-    <circle cx="40" cy="40" r="20" fill="none" stroke="#333" strokeWidth="0.4" />
-    <circle cx="40" cy="40" r="12" fill={color} />
-    <circle cx="40" cy="40" r="2" fill="#0a0a0a" />
-    <line x1="65" y1="15" x2="48" y2="32" stroke={color} strokeWidth="2" strokeLinecap="round" />
-    <circle cx="65" cy="15" r="2.5" fill={color} />
+const DancingPatrons = () => (
+  <svg viewBox="0 0 180 130" xmlns="http://www.w3.org/2000/svg" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
+    <g style={{ animation: "patron-dance-1 1.3s ease-in-out infinite", transformOrigin: "30px 120px" }}>
+      <circle cx="30" cy="20" r="9" fill="none" stroke="#5DCAA5" strokeWidth="2.5" />
+      <line x1="30" y1="29" x2="30" y2="70" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
+      <line x1="30" y1="38" x2="10" y2="22" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
+      <line x1="30" y1="40" x2="48" y2="18" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
+      <line x1="30" y1="70" x2="20" y2="110" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
+      <line x1="30" y1="70" x2="40" y2="110" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
+    </g>
+    <g style={{ animation: "patron-dance-2 1.5s ease-in-out infinite", transformOrigin: "90px 120px" }}>
+      <circle cx="90" cy="22" r="9" fill="none" stroke="#5DCAA5" strokeWidth="2.5" />
+      <line x1="90" y1="31" x2="90" y2="72" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
+      <line x1="90" y1="40" x2="72" y2="24" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
+      <line x1="90" y1="40" x2="108" y2="20" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
+      <line x1="90" y1="72" x2="82" y2="112" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
+      <line x1="90" y1="72" x2="100" y2="112" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
+    </g>
+    <g style={{ animation: "patron-dance-3 1.2s ease-in-out infinite", transformOrigin: "150px 120px" }}>
+      <circle cx="150" cy="20" r="9" fill="none" stroke="#5DCAA5" strokeWidth="2.5" />
+      <line x1="150" y1="29" x2="150" y2="70" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
+      <line x1="150" y1="38" x2="132" y2="18" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
+      <line x1="150" y1="40" x2="170" y2="24" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
+      <line x1="150" y1="70" x2="140" y2="110" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
+      <line x1="150" y1="70" x2="160" y2="110" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
+    </g>
+  </svg>
+);
+
+const StickFigureDJ = () => (
+  <svg viewBox="0 0 180 130" xmlns="http://www.w3.org/2000/svg" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
+    <g style={{ animation: "dj-bob 1.6s ease-in-out infinite" }}>
+      <circle cx="90" cy="28" r="10" fill="none" stroke="#5DCAA5" strokeWidth="2.5" />
+      <path d="M 80 28 Q 82 16 90 16 Q 98 16 100 28" fill="none" stroke="#5DCAA5" strokeWidth="2" />
+      <line x1="90" y1="38" x2="90" y2="68" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
+      <line x1="90" y1="46" x2="60" y2="72" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
+      <line x1="90" y1="46" x2="120" y2="72" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
+    </g>
+
+    <rect x="20" y="80" width="140" height="36" rx="3" fill="#1a1a1a" stroke="#5DCAA5" strokeWidth="1" />
+
+    <g style={{ animation: "spin-vinyl 4s linear infinite", transformOrigin: "45px 98px" }}>
+      <circle cx="45" cy="98" r="12" fill="#0a0a0a" stroke="#5DCAA5" strokeWidth="0.8" />
+      <path d="M 45 98 L 45 86 A 12 12 0 0 1 56 94 Z" fill="rgba(93, 202, 165, 0.25)" />
+      <circle cx="45" cy="98" r="4" fill="#5DCAA5" />
+      <circle cx="45" cy="98" r="0.8" fill="#0a0a0a" />
+    </g>
+
+    <rect x="78" y="88" width="24" height="22" rx="2" fill="#222" stroke="#444" strokeWidth="0.5" />
+    <circle cx="84" cy="94" r="1" fill="#1D9E75" />
+    <circle cx="90" cy="94" r="1" fill="#FAC775" />
+    <circle cx="96" cy="94" r="1" fill="#666" />
+    <line x1="82" y1="100" x2="86" y2="100" stroke="#5DCAA5" strokeWidth="0.6" />
+    <line x1="88" y1="100" x2="92" y2="100" stroke="#5DCAA5" strokeWidth="0.6" />
+    <line x1="94" y1="100" x2="98" y2="100" stroke="#5DCAA5" strokeWidth="0.6" />
+
+    <g style={{ animation: "spin-vinyl 4.5s linear infinite", transformOrigin: "135px 98px" }}>
+      <circle cx="135" cy="98" r="12" fill="#0a0a0a" stroke="#5DCAA5" strokeWidth="0.8" />
+      <path d="M 135 98 L 135 86 A 12 12 0 0 1 146 94 Z" fill="rgba(93, 202, 165, 0.25)" />
+      <circle cx="135" cy="98" r="4" fill="#5DCAA5" />
+      <circle cx="135" cy="98" r="0.8" fill="#0a0a0a" />
+    </g>
   </svg>
 );
 
@@ -127,6 +180,22 @@ export default function LandingPage() {
         @keyframes spin-vinyl {
           from { transform: rotate(0deg); }
           to { transform: rotate(360deg); }
+        }
+        @keyframes patron-dance-1 {
+          0%, 100% { transform: translateY(0) rotate(-1deg); }
+          50% { transform: translateY(-4px) rotate(1deg); }
+        }
+        @keyframes patron-dance-2 {
+          0%, 100% { transform: translateY(-3px) rotate(1.5deg); }
+          50% { transform: translateY(0) rotate(-1.5deg); }
+        }
+        @keyframes patron-dance-3 {
+          0%, 100% { transform: translateY(-1px) rotate(-2deg); }
+          50% { transform: translateY(-5px) rotate(2deg); }
+        }
+        @keyframes dj-bob {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-2px); }
         }
       `}</style>
 
@@ -228,30 +297,37 @@ export default function LandingPage() {
         </div>
 
         <div className="max-w-3xl mx-auto px-8 pb-16">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <Link href="/signup" className="block bg-zinc-900/70 border border-white/5 rounded-lg overflow-hidden hover:border-white/20 transition">
-              <div className="flex items-stretch">
-                <div className="w-14 bg-zinc-900 flex items-center justify-center border-r border-white/5">
-                  <span className="text-xl text-gray-400">♡</span>
-                </div>
-                <div className="flex-1 p-4">
-                  <p className="text-[9px] tracking-[0.3em] uppercase text-gray-500 font-medium mb-1">Music lovers</p>
-                  <p className="text-sm font-medium mb-0.5">Follow your DJs</p>
-                  <p className="text-xs text-gray-500 leading-snug">Mixes. Gigs. Notifications.</p>
-                </div>
+          <div className="text-center mb-6">
+            <p className="text-white text-lg font-semibold mb-2">Get the App</p>
+            <div className="flex justify-center gap-32">
+              <span className="text-green-400 text-2xl leading-none">↙</span>
+              <span className="text-green-400 text-2xl leading-none">↘</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <Link href="/signup" className="block bg-zinc-900/70 border border-white/5 rounded-lg p-5 hover:border-white/20 transition">
+              <div className="h-32 flex items-end justify-center mb-3">
+                <DancingPatrons />
               </div>
+              <p className="text-[10px] tracking-[0.3em] uppercase text-gray-500 font-bold mb-3 text-center">Patrons</p>
+              <ul className="list-none p-0 m-0 space-y-1.5 text-center">
+                <li className="text-white text-xs">Request songs live</li>
+                <li className="text-white text-xs">Tip the DJ</li>
+                <li className="text-green-400 text-xs font-medium">Life of the party</li>
+              </ul>
             </Link>
-            <Link href="/signup" className="block bg-zinc-900/70 border border-white/5 rounded-lg overflow-hidden hover:border-white/20 transition">
-              <div className="flex items-stretch">
-                <div className="w-14 bg-zinc-900 flex items-center justify-center border-r border-white/5">
-                  <StaticTurntable size={28} color="#aaaaaa" />
-                </div>
-                <div className="flex-1 p-4">
-                  <p className="text-[9px] tracking-[0.3em] uppercase text-gray-500 font-medium mb-1">DJs</p>
-                  <p className="text-sm font-medium mb-0.5">Get paid</p>
-                  <p className="text-xs text-gray-500 leading-snug">Tips. Requests. Following.</p>
-                </div>
+
+            <Link href="/signup" className="block bg-zinc-900/70 border border-white/5 rounded-lg p-5 hover:border-white/20 transition">
+              <div className="h-32 flex items-end justify-center mb-3">
+                <StickFigureDJ />
               </div>
+              <p className="text-[10px] tracking-[0.3em] uppercase text-gray-500 font-bold mb-3 text-center">DJs</p>
+              <ul className="list-none p-0 m-0 space-y-1.5 text-center">
+                <li className="text-white text-xs">Song requests live</li>
+                <li className="text-white text-xs">Receive tips</li>
+                <li className="text-green-400 text-xs font-medium">Connect with the crowd</li>
+              </ul>
             </Link>
           </div>
         </div>
