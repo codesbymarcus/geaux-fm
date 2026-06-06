@@ -146,7 +146,7 @@ export default function LandingPage() {
     const timeoutId = setTimeout(async () => {
       setSearching(true);
       const cleanQuery = query.trim();
-      const filter = "stage_name.ilike.%" + cleanQuery + "%,url_slug.ilike.%" + cleanQuery + "%";
+      const filter = "stage_name.ilike.%" + cleanQuery + "%,url_slug.ilike.%" + cleanQuery + "%,current_venue.ilike.%" + cleanQuery + "%";
       const { data } = await supabase
         .from("djs")
         .select("id, stage_name, url_slug, is_live, current_venue")
