@@ -261,49 +261,54 @@ export default function LandingPage() {
       </header>
 
       <main className="flex-1">
-        <div className="max-w-3xl mx-auto px-6 pt-12 sm:pt-16 pb-6">
-          <p className="text-green-400 text-xl sm:text-3xl font-normal tracking-tight mb-1">Go DJ.</p>
-          <h1 className="text-white text-4xl sm:text-6xl font-semibold tracking-tight leading-none mb-5 sm:mb-7">
+        <div className="max-w-3xl mx-auto px-6 pt-12 sm:pt-16 pb-6 text-center">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full mb-6" style={{ background: "rgba(93, 202, 165, 0.1)", border: "1px solid rgba(93, 202, 165, 0.35)" }}>
+            <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#5DCAA5" }} />
+            <span className="text-[10px] sm:text-xs font-medium tracking-[0.25em] uppercase" style={{ color: "#5DCAA5" }}>Go DJ</span>
+          </div>
+          <h1 className="text-white text-4xl sm:text-6xl font-semibold tracking-tight leading-none mb-4 sm:mb-6">
             That&apos;s My DJ.
           </h1>
-          <p className="text-sm sm:text-lg text-gray-400 leading-relaxed max-w-lg">
+          <p className="text-sm sm:text-lg text-gray-400 leading-relaxed max-w-md mx-auto">
             Request a song. Tip the DJ. Keep the party going.
           </p>
         </div>
 
         <div className="max-w-3xl mx-auto px-6 pb-8">
-          <div ref={containerRef} className="bg-gradient-to-b from-green-950/30 to-green-950/10 border border-green-500/25 rounded-lg relative">
+          <div ref={containerRef} className="rounded-lg relative" style={{ background: "linear-gradient(180deg, rgba(93, 202, 165, 0.08) 0%, rgba(93, 202, 165, 0.03) 100%)", border: "1px solid rgba(93, 202, 165, 0.3)" }}>
 
             {nearbyDJ && !showDropdown ? (
               <div className="p-5 sm:p-6">
                 <div className="flex items-start gap-3 mb-4">
-                  <div className="w-14 h-12 sm:w-20 sm:h-16 bg-green-950/40 border border-green-500/20 rounded p-1.5 flex-shrink-0">
+                  <div className="w-14 h-12 sm:w-20 sm:h-16 rounded p-1.5 flex-shrink-0" style={{ background: "rgba(93, 202, 165, 0.1)", border: "1px solid rgba(93, 202, 165, 0.25)" }}>
                     <FullTurntable />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-                      <span className="text-[10px] tracking-[0.25em] uppercase text-green-400 font-medium truncate">
+                      <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: "#5DCAA5" }} />
+                      <span className="text-[10px] tracking-[0.25em] uppercase font-medium truncate" style={{ color: "#5DCAA5" }}>
                         {nearbyDJ.current_venue ? "Live at " + nearbyDJ.current_venue : "Live now"}
                         {nearbyDJ.distance_mi !== undefined && nearbyDJ.distance_mi < 50 ? " · " + formatDistance(nearbyDJ.distance_mi) : ""}
                       </span>
                     </div>
                     <h2 className="text-lg sm:text-xl font-semibold text-white truncate">{nearbyDJ.stage_name}</h2>
-                    <p className="text-xs text-green-200/60 truncate">@{nearbyDJ.url_slug}</p>
+                    <p className="text-xs truncate" style={{ color: "rgba(93, 202, 165, 0.7)" }}>@{nearbyDJ.url_slug}</p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 mb-3">
                   <button
                     onClick={() => { setModalMode("request"); setShowRequestModal(true); }}
-                    className="bg-green-600 hover:bg-green-500 text-white px-4 py-3.5 rounded font-semibold tracking-wider text-xs transition flex items-center justify-center gap-2"
+                    className="text-white px-4 py-3.5 rounded font-semibold tracking-wider text-xs transition flex items-center justify-center gap-2"
+                    style={{ background: "#5DCAA5" }}
                   >
                     <span>🎵</span>
                     REQUEST SONG
                   </button>
                   <button
                     onClick={() => { setModalMode("tip"); setShowRequestModal(true); }}
-                    className="bg-transparent border border-green-500/40 hover:border-green-500 text-white px-4 py-3.5 rounded font-semibold tracking-wider text-xs transition flex items-center justify-center gap-2"
+                    className="bg-transparent text-white px-4 py-3.5 rounded font-semibold tracking-wider text-xs transition flex items-center justify-center gap-2"
+                    style={{ border: "1px solid rgba(93, 202, 165, 0.5)" }}
                   >
                     <span>♡</span>
                     TIP
@@ -312,7 +317,8 @@ export default function LandingPage() {
 
                 <button
                   onClick={() => setShowDropdown(true)}
-                  className="text-xs text-green-200/60 hover:text-green-200 transition w-full text-center py-1"
+                  className="text-xs transition w-full text-center py-1"
+                  style={{ color: "rgba(93, 202, 165, 0.7)" }}
                 >
                   Somewhere else? Search →
                 </button>
@@ -320,18 +326,18 @@ export default function LandingPage() {
             ) : (
               <div className="p-5 sm:p-6">
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 bg-green-950/40 border border-green-500/20 rounded p-1 flex-shrink-0">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded p-1 flex-shrink-0" style={{ background: "rgba(93, 202, 165, 0.1)", border: "1px solid rgba(93, 202, 165, 0.25)" }}>
                     <FullTurntable />
                   </div>
                   <div className="flex-1 min-w-0">
                     <h2 className="text-base sm:text-lg font-semibold text-white">Find your DJ</h2>
-                    <p className="text-[10px] sm:text-xs text-green-200/60 truncate">Search by DJ, venue, or city</p>
+                    <p className="text-[10px] sm:text-xs truncate" style={{ color: "rgba(93, 202, 165, 0.65)" }}>Search by DJ, venue, or city</p>
                   </div>
                 </div>
 
                 <div className="relative">
-                  <div className="bg-zinc-950 border border-green-500/30 rounded flex items-center overflow-hidden mb-2">
-                    <span className="pl-3 pr-1 text-green-200/40">🔍</span>
+                  <div className="bg-zinc-950 rounded flex items-center overflow-hidden mb-2" style={{ border: "1px solid rgba(93, 202, 165, 0.3)" }}>
+                    <span className="pl-3 pr-1" style={{ color: "rgba(93, 202, 165, 0.45)" }}>🔍</span>
                     <input
                       type="text"
                       value={query}
@@ -345,14 +351,15 @@ export default function LandingPage() {
                     />
                     <button
                       onClick={handleGo}
-                      className="bg-green-600 hover:bg-green-500 text-white px-4 py-3 font-semibold tracking-wider text-xs transition whitespace-nowrap m-0.5 rounded"
+                      className="text-white px-4 py-3 font-semibold tracking-wider text-xs transition whitespace-nowrap m-0.5 rounded"
+                      style={{ background: "#5DCAA5" }}
                     >
                       GO
                     </button>
                   </div>
 
                   {showDropdown && query.trim().length >= 2 ? (
-                    <div className="bg-zinc-900 border border-green-500/40 rounded-lg shadow-2xl overflow-hidden" style={{ boxShadow: "0 20px 40px rgba(0, 0, 0, 0.8)" }}>
+                    <div className="bg-zinc-900 rounded-lg shadow-2xl overflow-hidden" style={{ border: "1px solid rgba(93, 202, 165, 0.5)", boxShadow: "0 20px 40px rgba(0, 0, 0, 0.8)" }}>
                       {searching && results.length === 0 ? (
                         <div className="px-4 py-3 text-sm text-gray-400">Searching live DJs...</div>
                       ) : results.length === 0 ? (
@@ -364,15 +371,15 @@ export default function LandingPage() {
                             const subtitle = dj.current_venue ? "@" + dj.url_slug + " · " + dj.current_venue : "@" + dj.url_slug;
                             return (
                               <li key={dj.id}>
-                                <Link href={href} className="block px-3 py-3 hover:bg-green-500/15 border-b border-zinc-800 last:border-b-0 transition">
+                                <Link href={href} className="block px-3 py-3 border-b border-zinc-800 last:border-b-0 transition" style={{ }}>
                                   <div className="flex items-center gap-3">
                                     <MiniBoxedTurntable />
                                     <div className="flex-1 min-w-0">
                                       <div className="flex items-center gap-2">
                                         <span className="text-sm font-semibold text-white truncate">{dj.stage_name}</span>
-                                        <span className="flex items-center gap-1 px-1.5 py-0.5 bg-green-500/20 rounded-full flex-shrink-0">
-                                          <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse" />
-                                          <span className="text-[9px] uppercase tracking-wider text-green-400 font-bold">Live</span>
+                                        <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-full flex-shrink-0" style={{ background: "rgba(93, 202, 165, 0.2)" }}>
+                                          <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "#5DCAA5" }} />
+                                          <span className="text-[9px] uppercase tracking-wider font-bold" style={{ color: "#5DCAA5" }}>Live</span>
                                         </span>
                                       </div>
                                       <p className="text-xs text-gray-400 truncate">{subtitle}</p>
@@ -392,7 +399,8 @@ export default function LandingPage() {
                 {nearbyDJ && (
                   <button
                     onClick={() => { setShowDropdown(false); setQuery(""); }}
-                    className="text-xs text-green-200/60 hover:text-green-200 transition w-full text-center py-1 mt-2"
+                    className="text-xs transition w-full text-center py-1 mt-2"
+                    style={{ color: "rgba(93, 202, 165, 0.7)" }}
                   >
                     ← Back to live nearby
                   </button>
@@ -410,8 +418,8 @@ export default function LandingPage() {
           <div className="text-center mb-6">
             <p className="text-white text-lg font-semibold mb-2">Get the App</p>
             <div className="flex justify-center gap-24 sm:gap-32">
-              <span className="text-green-400 text-2xl leading-none">↙</span>
-              <span className="text-green-400 text-2xl leading-none">↘</span>
+              <span className="text-2xl leading-none" style={{ color: "#5DCAA5" }}>↙</span>
+              <span className="text-2xl leading-none" style={{ color: "#5DCAA5" }}>↘</span>
             </div>
           </div>
 
@@ -424,7 +432,7 @@ export default function LandingPage() {
               <ul className="list-none p-0 m-0 space-y-1.5 text-center">
                 <li className="text-white text-xs">Request songs live</li>
                 <li className="text-white text-xs">Tip the DJ</li>
-                <li className="text-green-400 text-xs font-medium">Life of the party</li>
+                <li className="text-xs font-medium" style={{ color: "#5DCAA5" }}>Life of the party</li>
               </ul>
             </Link>
 
@@ -436,7 +444,7 @@ export default function LandingPage() {
               <ul className="list-none p-0 m-0 space-y-1.5 text-center">
                 <li className="text-white text-xs">Song requests live</li>
                 <li className="text-white text-xs">Receive tips</li>
-                <li className="text-green-400 text-xs font-medium">Connect with the crowd</li>
+                <li className="text-xs font-medium" style={{ color: "#5DCAA5" }}>Connect with the crowd</li>
               </ul>
             </Link>
           </div>
