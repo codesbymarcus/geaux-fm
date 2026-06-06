@@ -10,6 +10,9 @@ type SearchResult = {
   url_slug: string;
   is_live: boolean;
   current_venue: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  distance_mi?: number;
 };
 
 const FullTurntable = () => (
@@ -111,6 +114,16 @@ const StickFigureDJ = () => (
   </svg>
 );
 
+function calcDistanceMi(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 3958.8;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
 export default function LandingPage() {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -121,21 +134,50 @@ export default function LandingPage() {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    async function tryFindNearby() {
+    async function findNearest() {
       try {
+        let patronLat: number | null = null;
+        let patronLng: number | null = null;
+        try {
+          const res = await fetch("https://ipwho.is/");
+          const json = await res.json();
+          if (json.success && json.latitude && json.longitude) {
+            patronLat = json.latitude;
+            patronLng = json.longitude;
+          }
+        } catch {}
+
         const { data } = await supabase
           .from("djs")
-          .select("id, stage_name, url_slug, is_live, current_venue")
-          .eq("is_live", true)
-          .limit(1)
-          .order("updated_at", { ascending: false });
-        if (data && data.length > 0) {
-          setNearbyDJ(data[0]);
+          .select("id, stage_name, url_slug, is_live, current_venue, latitude, longitude")
+          .eq("is_live", true);
+
+        if (!data || data.length === 0) {
+          setGeoTried(true);
+          return;
+        }
+
+        if (patronLat !== null && patronLng !== null) {
+          const withDistance: SearchResult[] = data
+            .filter((d) => d.latitude !== null && d.longitude !== null)
+            .map((d) => ({
+              ...d,
+              distance_mi: calcDistanceMi(patronLat!, patronLng!, d.latitude!, d.longitude!),
+            }))
+            .sort((a, b) => (a.distance_mi || 0) - (b.distance_mi || 0));
+
+          if (withDistance.length > 0 && (withDistance[0].distance_mi || 0) < 50) {
+            setNearbyDJ(withDistance[0]);
+          } else if (data.length > 0) {
+            setNearbyDJ(data[0] as SearchResult);
+          }
+        } else {
+          setNearbyDJ(data[0] as SearchResult);
         }
       } catch {}
       setGeoTried(true);
     }
-    tryFindNearby();
+    findNearest();
   }, []);
 
   useEffect(() => {
@@ -149,11 +191,11 @@ export default function LandingPage() {
       const filter = "stage_name.ilike.%" + cleanQuery + "%,url_slug.ilike.%" + cleanQuery + "%,current_venue.ilike.%" + cleanQuery + "%";
       const { data } = await supabase
         .from("djs")
-        .select("id, stage_name, url_slug, is_live, current_venue")
+        .select("id, stage_name, url_slug, is_live, current_venue, latitude, longitude")
         .eq("is_live", true)
         .or(filter)
         .limit(5);
-      setResults(data || []);
+      setResults((data || []) as SearchResult[]);
       setSearching(false);
       setShowDropdown(true);
     }, 200);
@@ -186,6 +228,14 @@ export default function LandingPage() {
         handleGo();
       }
     }
+  };
+
+  const formatDistance = (mi?: number) => {
+    if (mi === undefined) return "";
+    if (mi < 0.1) return "right here";
+    if (mi < 1) return mi.toFixed(1) + " mi away";
+    if (mi < 10) return mi.toFixed(1) + " mi away";
+    return Math.round(mi) + " mi away";
   };
 
   return (
@@ -233,6 +283,7 @@ export default function LandingPage() {
                       <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
                       <span className="text-[10px] tracking-[0.25em] uppercase text-green-400 font-medium truncate">
                         {nearbyDJ.current_venue ? "Live at " + nearbyDJ.current_venue : "Live now"}
+                        {nearbyDJ.distance_mi !== undefined && nearbyDJ.distance_mi < 50 ? " · " + formatDistance(nearbyDJ.distance_mi) : ""}
                       </span>
                     </div>
                     <h2 className="text-lg sm:text-xl font-semibold text-white truncate">{nearbyDJ.stage_name}</h2>
