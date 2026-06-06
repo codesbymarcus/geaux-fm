@@ -312,6 +312,7 @@ export default function LandingPage() {
                   >
                     <span>♡</span>
                     TIP
+                    <span>$</span>
                   </button>
                 </div>
 
