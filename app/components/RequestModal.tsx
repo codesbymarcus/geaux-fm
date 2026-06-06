@@ -12,6 +12,7 @@ type Props = {
 };
 
 const TIP_OPTIONS = [2, 5, 10, 20];
+const BRAND_GREEN = "#5DCAA5";
 
 export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip = false }: Props) {
   const [step, setStep] = useState<"song" | "tip" | "success">(startAtTip ? "tip" : "song");
@@ -19,6 +20,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
   const [artist, setArtist] = useState("");
   const [patronName, setPatronName] = useState("");
   const [message, setMessage] = useState("");
+  const [tipChoice, setTipChoice] = useState<"add" | "skip" | null>(null);
   const [tipAmount, setTipAmount] = useState<number | null>(null);
   const [customTip, setCustomTip] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -26,14 +28,18 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
 
   const isTipOnly = startAtTip;
 
-  const handleNextFromSong = (e: React.FormEvent) => {
+  const handleSongPageAction = (e: React.FormEvent) => {
     e.preventDefault();
     if (!songTitle.trim()) {
       setError("Song title is required");
       return;
     }
     setError("");
-    setStep("tip");
+    if (tipChoice === "add") {
+      setStep("tip");
+    } else {
+      handleSubmit(0);
+    }
   };
 
   const handleSubmit = async (finalTip: number) => {
@@ -76,14 +82,6 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
     }, 2000);
   };
 
-  const handleSkipTip = () => {
-    if (isTipOnly) {
-      onClose();
-      return;
-    }
-    handleSubmit(0);
-  };
-
   const handlePickTip = (amount: number) => {
     handleSubmit(amount);
   };
@@ -103,12 +101,13 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
       onClick={onClose}
     >
       <div
-        className="bg-zinc-950 border border-green-500/30 rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md max-h-[90vh] overflow-hidden flex flex-col"
+        className="bg-zinc-950 rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md max-h-[90vh] overflow-hidden flex flex-col"
+        style={{ border: "1px solid " + BRAND_GREEN + "4D" }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-white/5 flex-shrink-0">
           <div>
-            <p className="text-[10px] tracking-[0.25em] uppercase text-green-400 font-medium">
+            <p className="text-[10px] tracking-[0.25em] uppercase font-medium" style={{ color: BRAND_GREEN }}>
               {isTipOnly ? "Tipping" : "Requesting from"}
             </p>
             <p className="text-sm font-bold text-white">{djName}</p>
@@ -121,7 +120,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
         <div className="flex-1 overflow-y-auto px-5 py-5">
 
           {step === "song" && (
-            <form onSubmit={handleNextFromSong} className="space-y-4">
+            <form onSubmit={handleSongPageAction} className="space-y-4">
               <div>
                 <label className="text-[10px] uppercase tracking-widest text-gray-500 block mb-2">
                   Song Title *
@@ -134,7 +133,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                   placeholder="What do you want to hear?"
                   autoFocus
                   style={{ color: "white" }}
-                  className="w-full bg-zinc-900 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-green-500/50 transition"
+                  className="w-full bg-zinc-900 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none transition"
                 />
               </div>
               <div>
@@ -147,7 +146,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                   onChange={(e) => setArtist(e.target.value)}
                   placeholder="Who's it by? (optional)"
                   style={{ color: "white" }}
-                  className="w-full bg-zinc-900 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-green-500/50 transition"
+                  className="w-full bg-zinc-900 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none transition"
                 />
               </div>
               <div>
@@ -160,7 +159,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                   onChange={(e) => setPatronName(e.target.value)}
                   placeholder="So the DJ knows who to thank (optional)"
                   style={{ color: "white" }}
-                  className="w-full bg-zinc-900 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-green-500/50 transition"
+                  className="w-full bg-zinc-900 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none transition"
                 />
               </div>
               <div>
@@ -173,9 +172,42 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                   placeholder="Say hi, dedicate it, whatever (optional)"
                   rows={2}
                   style={{ color: "white" }}
-                  className="w-full bg-zinc-900 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-green-500/50 transition resize-none"
+                  className="w-full bg-zinc-900 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none transition resize-none"
                 />
               </div>
+
+              <div className="pt-2">
+                <p className="text-[10px] uppercase tracking-widest text-gray-500 block mb-2 text-center">
+                  Want to tip the DJ?
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setTipChoice("skip")}
+                    className="py-3 rounded font-bold tracking-wider text-xs transition"
+                    style={{
+                      background: tipChoice === "skip" ? "rgba(93, 202, 165, 0.15)" : "transparent",
+                      border: "1px solid " + (tipChoice === "skip" ? BRAND_GREEN : "rgba(255, 255, 255, 0.15)"),
+                      color: tipChoice === "skip" ? BRAND_GREEN : "#aaa",
+                    }}
+                  >
+                    SKIP TIP
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTipChoice("add")}
+                    className="py-3 rounded font-bold tracking-wider text-xs transition"
+                    style={{
+                      background: tipChoice === "add" ? "rgba(93, 202, 165, 0.15)" : "transparent",
+                      border: "1px solid " + (tipChoice === "add" ? BRAND_GREEN : "rgba(255, 255, 255, 0.15)"),
+                      color: tipChoice === "add" ? BRAND_GREEN : "#aaa",
+                    }}
+                  >
+                    ADD TIP
+                  </button>
+                </div>
+              </div>
+
               {error && (
                 <p className="text-xs text-red-400">{error}</p>
               )}
@@ -186,10 +218,10 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
             <div className="space-y-5">
               <div className="text-center">
                 <p className="text-2xl font-semibold text-white mb-1">
-                  {isTipOnly ? "Send a tip" : "Add a tip?"}
+                  {isTipOnly ? "Send a tip" : "Pick an amount"}
                 </p>
                 <p className="text-sm text-gray-400">
-                  {isTipOnly ? "Pick an amount" : "Optional — but DJs love it."}
+                  {isTipOnly ? "DJs love it" : "Add to your request"}
                 </p>
               </div>
 
@@ -204,7 +236,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                     onChange={(e) => setPatronName(e.target.value)}
                     placeholder="So the DJ knows who to thank"
                     style={{ color: "white" }}
-                    className="w-full bg-zinc-900 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-green-500/50 transition"
+                    className="w-full bg-zinc-900 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none transition"
                   />
                 </div>
               )}
@@ -215,7 +247,20 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                     key={amount}
                     onClick={() => handlePickTip(amount)}
                     disabled={submitting}
-                    className="bg-green-950/40 border border-green-500/30 hover:bg-green-500/20 hover:border-green-500 text-white font-bold text-lg py-4 rounded transition disabled:opacity-50"
+                    className="font-bold text-lg py-4 rounded transition disabled:opacity-50"
+                    style={{
+                      background: "rgba(93, 202, 165, 0.1)",
+                      border: "1px solid rgba(93, 202, 165, 0.4)",
+                      color: "white",
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = "rgba(93, 202, 165, 0.25)";
+                      e.currentTarget.style.borderColor = BRAND_GREEN;
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = "rgba(93, 202, 165, 0.1)";
+                      e.currentTarget.style.borderColor = "rgba(93, 202, 165, 0.4)";
+                    }}
                   >
                     ${amount}
                   </button>
@@ -242,7 +287,8 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                   <button
                     onClick={handleCustomTip}
                     disabled={submitting || !customTip}
-                    className="bg-green-600 hover:bg-green-500 text-white px-4 rounded font-semibold text-sm transition disabled:opacity-30"
+                    className="text-white px-4 rounded font-semibold text-sm transition disabled:opacity-30"
+                    style={{ background: BRAND_GREEN }}
                   >
                     SEND
                   </button>
@@ -250,15 +296,6 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
               </div>
               {error && (
                 <p className="text-xs text-red-400 text-center">{error}</p>
-              )}
-              {!isTipOnly && (
-                <button
-                  onClick={handleSkipTip}
-                  disabled={submitting}
-                  className="w-full text-sm text-gray-400 hover:text-white py-3 transition disabled:opacity-50"
-                >
-                  {submitting ? "Sending..." : "Skip tip — just send request →"}
-                </button>
               )}
               <p className="text-[10px] text-center text-gray-600">
                 Tips are not processed yet — payment coming soon. Your DJ will see the amount.
@@ -268,8 +305,11 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
 
           {step === "success" && (
             <div className="text-center py-10">
-              <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-5">
-                <span className="text-3xl">✓</span>
+              <div
+                className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-5"
+                style={{ background: "rgba(93, 202, 165, 0.2)" }}
+              >
+                <span className="text-3xl" style={{ color: BRAND_GREEN }}>✓</span>
               </div>
               <p className="text-xl font-semibold text-white mb-2">
                 {isTipOnly ? "Tip sent!" : "Request sent!"}
@@ -286,10 +326,16 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
         {step === "song" && (
           <div className="px-5 py-4 border-t border-white/5 flex-shrink-0">
             <button
-              onClick={handleNextFromSong}
-              className="w-full bg-green-600 hover:bg-green-500 text-white font-bold tracking-wider text-sm py-4 rounded transition"
+              onClick={handleSongPageAction}
+              disabled={submitting || tipChoice === null}
+              className="w-full text-white font-bold tracking-wider text-sm py-4 rounded transition disabled:opacity-40 disabled:cursor-not-allowed"
+              style={{ background: tipChoice === null ? "#3a5d4d" : BRAND_GREEN }}
             >
-              NEXT →
+              {tipChoice === null
+                ? "PICK SKIP OR ADD TIP ABOVE"
+                : tipChoice === "skip"
+                ? (submitting ? "SUBMITTING..." : "SUBMIT REQUEST")
+                : "NEXT →"}
             </button>
           </div>
         )}
