@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { supabase } from "./lib/supabase";
+import RequestModal from "./components/RequestModal";
 
 type SearchResult = {
   id: string;
@@ -131,6 +132,8 @@ export default function LandingPage() {
   const [searching, setSearching] = useState(false);
   const [nearbyDJ, setNearbyDJ] = useState<SearchResult | null>(null);
   const [geoTried, setGeoTried] = useState(false);
+  const [showRequestModal, setShowRequestModal] = useState(false);
+  const [modalMode, setModalMode] = useState<"request" | "tip">("request");
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -233,7 +236,6 @@ export default function LandingPage() {
   const formatDistance = (mi?: number) => {
     if (mi === undefined) return "";
     if (mi < 0.1) return "right here";
-    if (mi < 1) return mi.toFixed(1) + " mi away";
     if (mi < 10) return mi.toFixed(1) + " mi away";
     return Math.round(mi) + " mi away";
   };
@@ -292,20 +294,20 @@ export default function LandingPage() {
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 mb-3">
-                  <Link
-                    href={"/dj/" + nearbyDJ.url_slug}
+                  <button
+                    onClick={() => { setModalMode("request"); setShowRequestModal(true); }}
                     className="bg-green-600 hover:bg-green-500 text-white px-4 py-3.5 rounded font-semibold tracking-wider text-xs transition flex items-center justify-center gap-2"
                   >
                     <span>🎵</span>
-                    REQUEST
-                  </Link>
-                  <Link
-                    href={"/dj/" + nearbyDJ.url_slug}
+                    REQUEST SONG
+                  </button>
+                  <button
+                    onClick={() => { setModalMode("tip"); setShowRequestModal(true); }}
                     className="bg-transparent border border-green-500/40 hover:border-green-500 text-white px-4 py-3.5 rounded font-semibold tracking-wider text-xs transition flex items-center justify-center gap-2"
                   >
                     <span>♡</span>
                     TIP
-                  </Link>
+                  </button>
                 </div>
 
                 <button
@@ -447,6 +449,16 @@ export default function LandingPage() {
           <span>v1.0 — Beta</span>
         </div>
       </footer>
+
+      {showRequestModal && nearbyDJ && (
+        <RequestModal
+          djId={nearbyDJ.id}
+          djName={nearbyDJ.stage_name}
+          djSlug={nearbyDJ.url_slug}
+          startAtTip={modalMode === "tip"}
+          onClose={() => setShowRequestModal(false)}
+        />
+      )}
     </div>
   );
 }
