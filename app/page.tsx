@@ -23,12 +23,12 @@ const FullTurntable = () => (
     <circle cx="50" cy="50" r="3" fill="#444" />
     <circle cx="50" cy="50" r="1.5" fill="#666" />
     <g style={{ animation: "spin-vinyl 4s linear infinite", transformOrigin: "50px 50px" }}>
-      <circle cx="50" cy="50" r="36" fill="#0a0a0a" stroke="#5DCAA5" strokeWidth="0.6" />
+      <circle cx="50" cy="50" r="36" fill="#0a0a0a" stroke="#00897B" strokeWidth="0.6" />
       <circle cx="50" cy="50" r="32" fill="none" stroke="#1a4a30" strokeWidth="0.3" />
       <circle cx="50" cy="50" r="26" fill="none" stroke="#1a4a30" strokeWidth="0.3" />
       <circle cx="50" cy="50" r="20" fill="none" stroke="#1a4a30" strokeWidth="0.3" />
-      <path d="M 50 50 L 50 14 A 36 36 0 0 1 80 35 Z" fill="rgba(93, 202, 165, 0.18)" />
-      <circle cx="50" cy="50" r="12" fill="#5DCAA5" />
+      <path d="M 50 50 L 50 14 A 36 36 0 0 1 80 35 Z" fill="rgba(0, 137, 123, 0.18)" />
+      <circle cx="50" cy="50" r="12" fill="#00897B" />
       <circle cx="50" cy="50" r="2" fill="#0a0a0a" />
     </g>
     <line x1="100" y1="20" x2="72" y2="42" stroke="#888" strokeWidth="1.4" strokeLinecap="round" />
@@ -45,9 +45,9 @@ const MiniBoxedTurntable = () => (
   <div className="w-9 h-9 bg-zinc-900 border border-zinc-700 rounded flex items-center justify-center flex-shrink-0 p-0.5">
     <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
       <g style={{ animation: "spin-vinyl 4s linear infinite", transformOrigin: "40px 40px" }}>
-        <circle cx="40" cy="40" r="32" fill="#0a0a0a" stroke="#5DCAA5" strokeWidth="1" />
-        <path d="M 40 40 L 40 8 A 32 32 0 0 1 65 24 Z" fill="rgba(93, 202, 165, 0.2)" />
-        <circle cx="40" cy="40" r="11" fill="#5DCAA5" />
+        <circle cx="40" cy="40" r="32" fill="#0a0a0a" stroke="#00897B" strokeWidth="1" />
+        <path d="M 40 40 L 40 8 A 32 32 0 0 1 65 24 Z" fill="rgba(0, 137, 123, 0.2)" />
+        <circle cx="40" cy="40" r="11" fill="#00897B" />
         <circle cx="40" cy="40" r="2" fill="#0a0a0a" />
       </g>
     </svg>
@@ -57,28 +57,28 @@ const MiniBoxedTurntable = () => (
 const DancingPatrons = () => (
   <svg viewBox="0 0 180 130" xmlns="http://www.w3.org/2000/svg" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
     <g style={{ animation: "patron-dance-1 1.3s ease-in-out infinite", transformOrigin: "30px 120px" }}>
-      <circle cx="30" cy="20" r="9" fill="none" stroke="#5DCAA5" strokeWidth="2.5" />
-      <line x1="30" y1="29" x2="30" y2="70" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
-      <line x1="30" y1="38" x2="10" y2="22" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
-      <line x1="30" y1="40" x2="48" y2="18" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
-      <line x1="30" y1="70" x2="20" y2="110" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
-      <line x1="30" y1="70" x2="40" y2="110" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="30" cy="20" r="9" fill="none" stroke="#00897B" strokeWidth="2.5" />
+      <line x1="30" y1="29" x2="30" y2="70" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
+      <line x1="30" y1="38" x2="10" y2="22" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
+      <line x1="30" y1="40" x2="48" y2="18" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
+      <line x1="30" y1="70" x2="20" y2="110" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
+      <line x1="30" y1="70" x2="40" y2="110" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
     </g>
     <g style={{ animation: "patron-dance-2 1.5s ease-in-out infinite", transformOrigin: "90px 120px" }}>
-      <circle cx="90" cy="22" r="9" fill="none" stroke="#5DCAA5" strokeWidth="2.5" />
-      <line x1="90" y1="31" x2="90" y2="72" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
-      <line x1="90" y1="40" x2="72" y2="24" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
-      <line x1="90" y1="40" x2="108" y2="20" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
-      <line x1="90" y1="72" x2="82" y2="112" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
-      <line x1="90" y1="72" x2="100" y2="112" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="90" cy="22" r="9" fill="none" stroke="#00897B" strokeWidth="2.5" />
+      <line x1="90" y1="31" x2="90" y2="72" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
+      <line x1="90" y1="40" x2="72" y2="24" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
+      <line x1="90" y1="40" x2="108" y2="20" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
+      <line x1="90" y1="72" x2="82" y2="112" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
+      <line x1="90" y1="72" x2="100" y2="112" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
     </g>
     <g style={{ animation: "patron-dance-3 1.2s ease-in-out infinite", transformOrigin: "150px 120px" }}>
-      <circle cx="150" cy="20" r="9" fill="none" stroke="#5DCAA5" strokeWidth="2.5" />
-      <line x1="150" y1="29" x2="150" y2="70" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
-      <line x1="150" y1="38" x2="132" y2="18" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
-      <line x1="150" y1="40" x2="170" y2="24" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
-      <line x1="150" y1="70" x2="140" y2="110" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
-      <line x1="150" y1="70" x2="160" y2="110" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="150" cy="20" r="9" fill="none" stroke="#00897B" strokeWidth="2.5" />
+      <line x1="150" y1="29" x2="150" y2="70" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
+      <line x1="150" y1="38" x2="132" y2="18" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
+      <line x1="150" y1="40" x2="170" y2="24" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
+      <line x1="150" y1="70" x2="140" y2="110" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
+      <line x1="150" y1="70" x2="160" y2="110" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
     </g>
   </svg>
 );
@@ -86,30 +86,30 @@ const DancingPatrons = () => (
 const StickFigureDJ = () => (
   <svg viewBox="0 0 180 130" xmlns="http://www.w3.org/2000/svg" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
     <g style={{ animation: "dj-bob 1.6s ease-in-out infinite" }}>
-      <circle cx="90" cy="28" r="10" fill="none" stroke="#5DCAA5" strokeWidth="2.5" />
-      <path d="M 80 28 Q 82 16 90 16 Q 98 16 100 28" fill="none" stroke="#5DCAA5" strokeWidth="2" />
-      <line x1="90" y1="38" x2="90" y2="68" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
-      <line x1="90" y1="46" x2="60" y2="72" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
-      <line x1="90" y1="46" x2="120" y2="72" stroke="#5DCAA5" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="90" cy="28" r="10" fill="none" stroke="#00897B" strokeWidth="2.5" />
+      <path d="M 80 28 Q 82 16 90 16 Q 98 16 100 28" fill="none" stroke="#00897B" strokeWidth="2" />
+      <line x1="90" y1="38" x2="90" y2="68" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
+      <line x1="90" y1="46" x2="60" y2="72" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
+      <line x1="90" y1="46" x2="120" y2="72" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
     </g>
-    <rect x="20" y="80" width="140" height="36" rx="3" fill="#1a1a1a" stroke="#5DCAA5" strokeWidth="1" />
+    <rect x="20" y="80" width="140" height="36" rx="3" fill="#1a1a1a" stroke="#00897B" strokeWidth="1" />
     <g style={{ animation: "spin-vinyl 4s linear infinite", transformOrigin: "45px 98px" }}>
-      <circle cx="45" cy="98" r="12" fill="#0a0a0a" stroke="#5DCAA5" strokeWidth="0.8" />
-      <path d="M 45 98 L 45 86 A 12 12 0 0 1 56 94 Z" fill="rgba(93, 202, 165, 0.25)" />
-      <circle cx="45" cy="98" r="4" fill="#5DCAA5" />
+      <circle cx="45" cy="98" r="12" fill="#0a0a0a" stroke="#00897B" strokeWidth="0.8" />
+      <path d="M 45 98 L 45 86 A 12 12 0 0 1 56 94 Z" fill="rgba(0, 137, 123, 0.25)" />
+      <circle cx="45" cy="98" r="4" fill="#00897B" />
       <circle cx="45" cy="98" r="0.8" fill="#0a0a0a" />
     </g>
     <rect x="78" y="88" width="24" height="22" rx="2" fill="#222" stroke="#444" strokeWidth="0.5" />
     <circle cx="84" cy="94" r="1" fill="#1D9E75" />
     <circle cx="90" cy="94" r="1" fill="#FAC775" />
     <circle cx="96" cy="94" r="1" fill="#666" />
-    <line x1="82" y1="100" x2="86" y2="100" stroke="#5DCAA5" strokeWidth="0.6" />
-    <line x1="88" y1="100" x2="92" y2="100" stroke="#5DCAA5" strokeWidth="0.6" />
-    <line x1="94" y1="100" x2="98" y2="100" stroke="#5DCAA5" strokeWidth="0.6" />
+    <line x1="82" y1="100" x2="86" y2="100" stroke="#00897B" strokeWidth="0.6" />
+    <line x1="88" y1="100" x2="92" y2="100" stroke="#00897B" strokeWidth="0.6" />
+    <line x1="94" y1="100" x2="98" y2="100" stroke="#00897B" strokeWidth="0.6" />
     <g style={{ animation: "spin-vinyl 4.5s linear infinite", transformOrigin: "135px 98px" }}>
-      <circle cx="135" cy="98" r="12" fill="#0a0a0a" stroke="#5DCAA5" strokeWidth="0.8" />
-      <path d="M 135 98 L 135 86 A 12 12 0 0 1 146 94 Z" fill="rgba(93, 202, 165, 0.25)" />
-      <circle cx="135" cy="98" r="4" fill="#5DCAA5" />
+      <circle cx="135" cy="98" r="12" fill="#0a0a0a" stroke="#00897B" strokeWidth="0.8" />
+      <path d="M 135 98 L 135 86 A 12 12 0 0 1 146 94 Z" fill="rgba(0, 137, 123, 0.25)" />
+      <circle cx="135" cy="98" r="4" fill="#00897B" />
       <circle cx="135" cy="98" r="0.8" fill="#0a0a0a" />
     </g>
   </svg>
@@ -262,9 +262,9 @@ export default function LandingPage() {
 
       <main className="flex-1">
         <div className="max-w-3xl mx-auto px-6 pt-12 sm:pt-16 pb-6 text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full mb-6" style={{ background: "rgba(93, 202, 165, 0.1)", border: "1px solid rgba(93, 202, 165, 0.35)" }}>
-            <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#5DCAA5" }} />
-            <span className="text-[10px] sm:text-xs font-medium tracking-[0.25em] uppercase" style={{ color: "#5DCAA5" }}>Go DJ</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full mb-6" style={{ background: "rgba(0, 137, 123, 0.1)", border: "1px solid rgba(0, 137, 123, 0.35)" }}>
+            <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#00897B" }} />
+            <span className="text-[10px] sm:text-xs font-medium tracking-[0.25em] uppercase" style={{ color: "#00897B" }}>Go DJ</span>
           </div>
           <h1 className="text-white text-4xl sm:text-6xl font-semibold tracking-tight leading-none mb-4 sm:mb-6">
             That&apos;s My DJ.
@@ -275,24 +275,24 @@ export default function LandingPage() {
         </div>
 
         <div className="max-w-3xl mx-auto px-6 pb-8">
-          <div ref={containerRef} className="rounded-lg relative" style={{ background: "linear-gradient(180deg, rgba(93, 202, 165, 0.08) 0%, rgba(93, 202, 165, 0.03) 100%)", border: "1px solid rgba(93, 202, 165, 0.3)" }}>
+          <div ref={containerRef} className="rounded-lg relative" style={{ background: "linear-gradient(180deg, rgba(0, 137, 123, 0.08) 0%, rgba(0, 137, 123, 0.03) 100%)", border: "1px solid rgba(0, 137, 123, 0.3)" }}>
 
             {nearbyDJ && !showDropdown ? (
               <div className="p-5 sm:p-6">
                 <div className="flex items-start gap-3 mb-4">
-                  <div className="w-14 h-12 sm:w-20 sm:h-16 rounded p-1.5 flex-shrink-0" style={{ background: "rgba(93, 202, 165, 0.1)", border: "1px solid rgba(93, 202, 165, 0.25)" }}>
+                  <div className="w-14 h-12 sm:w-20 sm:h-16 rounded p-1.5 flex-shrink-0" style={{ background: "rgba(0, 137, 123, 0.1)", border: "1px solid rgba(0, 137, 123, 0.25)" }}>
                     <FullTurntable />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: "#5DCAA5" }} />
-                      <span className="text-[10px] tracking-[0.25em] uppercase font-medium truncate" style={{ color: "#5DCAA5" }}>
+                      <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: "#00897B" }} />
+                      <span className="text-[10px] tracking-[0.25em] uppercase font-medium truncate" style={{ color: "#00897B" }}>
                         {nearbyDJ.current_venue ? "Live at " + nearbyDJ.current_venue : "Live now"}
                         {nearbyDJ.distance_mi !== undefined && nearbyDJ.distance_mi < 50 ? " · " + formatDistance(nearbyDJ.distance_mi) : ""}
                       </span>
                     </div>
                     <h2 className="text-lg sm:text-xl font-semibold text-white truncate">{nearbyDJ.stage_name}</h2>
-                    <p className="text-xs truncate" style={{ color: "rgba(93, 202, 165, 0.7)" }}>@{nearbyDJ.url_slug}</p>
+                    <p className="text-xs truncate" style={{ color: "rgba(0, 137, 123, 0.7)" }}>@{nearbyDJ.url_slug}</p>
                   </div>
                 </div>
 
@@ -300,7 +300,7 @@ export default function LandingPage() {
                   <button
                     onClick={() => { setModalMode("request"); setShowRequestModal(true); }}
                     className="text-white px-4 py-3.5 rounded font-semibold tracking-wider text-xs transition flex items-center justify-center gap-2"
-                    style={{ background: "#5DCAA5" }}
+                    style={{ background: "#00897B" }}
                   >
                     <span>🎵</span>
                     REQUEST SONG
@@ -308,7 +308,7 @@ export default function LandingPage() {
                   <button
                     onClick={() => { setModalMode("tip"); setShowRequestModal(true); }}
                     className="bg-transparent text-white px-4 py-3.5 rounded font-semibold tracking-wider text-xs transition flex items-center justify-center gap-2"
-                    style={{ border: "1px solid rgba(93, 202, 165, 0.5)" }}
+                    style={{ border: "1px solid rgba(0, 137, 123, 0.5)" }}
                   >
                     <span>♡</span>
                     TIP
@@ -318,7 +318,7 @@ export default function LandingPage() {
                 <button
                   onClick={() => setShowDropdown(true)}
                   className="text-xs transition w-full text-center py-1"
-                  style={{ color: "rgba(93, 202, 165, 0.7)" }}
+                  style={{ color: "rgba(0, 137, 123, 0.7)" }}
                 >
                   Somewhere else? Search →
                 </button>
@@ -326,18 +326,18 @@ export default function LandingPage() {
             ) : (
               <div className="p-5 sm:p-6">
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded p-1 flex-shrink-0" style={{ background: "rgba(93, 202, 165, 0.1)", border: "1px solid rgba(93, 202, 165, 0.25)" }}>
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded p-1 flex-shrink-0" style={{ background: "rgba(0, 137, 123, 0.1)", border: "1px solid rgba(0, 137, 123, 0.25)" }}>
                     <FullTurntable />
                   </div>
                   <div className="flex-1 min-w-0">
                     <h2 className="text-base sm:text-lg font-semibold text-white">Find your DJ</h2>
-                    <p className="text-[10px] sm:text-xs truncate" style={{ color: "rgba(93, 202, 165, 0.65)" }}>Search by DJ, venue, or city</p>
+                    <p className="text-[10px] sm:text-xs truncate" style={{ color: "rgba(0, 137, 123, 0.65)" }}>Search by DJ, venue, or city</p>
                   </div>
                 </div>
 
                 <div className="relative">
-                  <div className="bg-zinc-950 rounded flex items-center overflow-hidden mb-2" style={{ border: "1px solid rgba(93, 202, 165, 0.3)" }}>
-                    <span className="pl-3 pr-1" style={{ color: "rgba(93, 202, 165, 0.45)" }}>🔍</span>
+                  <div className="bg-zinc-950 rounded flex items-center overflow-hidden mb-2" style={{ border: "1px solid rgba(0, 137, 123, 0.3)" }}>
+                    <span className="pl-3 pr-1" style={{ color: "rgba(0, 137, 123, 0.45)" }}>🔍</span>
                     <input
                       type="text"
                       value={query}
@@ -352,14 +352,14 @@ export default function LandingPage() {
                     <button
                       onClick={handleGo}
                       className="text-white px-4 py-3 font-semibold tracking-wider text-xs transition whitespace-nowrap m-0.5 rounded"
-                      style={{ background: "#5DCAA5" }}
+                      style={{ background: "#00897B" }}
                     >
                       GO
                     </button>
                   </div>
 
                   {showDropdown && query.trim().length >= 2 ? (
-                    <div className="bg-zinc-900 rounded-lg shadow-2xl overflow-hidden" style={{ border: "1px solid rgba(93, 202, 165, 0.5)", boxShadow: "0 20px 40px rgba(0, 0, 0, 0.8)" }}>
+                    <div className="bg-zinc-900 rounded-lg shadow-2xl overflow-hidden" style={{ border: "1px solid rgba(0, 137, 123, 0.5)", boxShadow: "0 20px 40px rgba(0, 0, 0, 0.8)" }}>
                       {searching && results.length === 0 ? (
                         <div className="px-4 py-3 text-sm text-gray-400">Searching live DJs...</div>
                       ) : results.length === 0 ? (
@@ -377,9 +377,9 @@ export default function LandingPage() {
                                     <div className="flex-1 min-w-0">
                                       <div className="flex items-center gap-2">
                                         <span className="text-sm font-semibold text-white truncate">{dj.stage_name}</span>
-                                        <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-full flex-shrink-0" style={{ background: "rgba(93, 202, 165, 0.2)" }}>
-                                          <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "#5DCAA5" }} />
-                                          <span className="text-[9px] uppercase tracking-wider font-bold" style={{ color: "#5DCAA5" }}>Live</span>
+                                        <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-full flex-shrink-0" style={{ background: "rgba(0, 137, 123, 0.2)" }}>
+                                          <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "#00897B" }} />
+                                          <span className="text-[9px] uppercase tracking-wider font-bold" style={{ color: "#00897B" }}>Live</span>
                                         </span>
                                       </div>
                                       <p className="text-xs text-gray-400 truncate">{subtitle}</p>
@@ -400,7 +400,7 @@ export default function LandingPage() {
                   <button
                     onClick={() => { setShowDropdown(false); setQuery(""); }}
                     className="text-xs transition w-full text-center py-1 mt-2"
-                    style={{ color: "rgba(93, 202, 165, 0.7)" }}
+                    style={{ color: "rgba(0, 137, 123, 0.7)" }}
                   >
                     ← Back to live nearby
                   </button>
@@ -418,8 +418,8 @@ export default function LandingPage() {
           <div className="text-center mb-6">
             <p className="text-white text-lg font-semibold mb-2">Get the App</p>
             <div className="flex justify-center gap-24 sm:gap-32">
-              <span className="text-2xl leading-none" style={{ color: "#5DCAA5" }}>↙</span>
-              <span className="text-2xl leading-none" style={{ color: "#5DCAA5" }}>↘</span>
+              <span className="text-2xl leading-none" style={{ color: "#00897B" }}>↙</span>
+              <span className="text-2xl leading-none" style={{ color: "#00897B" }}>↘</span>
             </div>
           </div>
 
@@ -432,7 +432,7 @@ export default function LandingPage() {
               <ul className="list-none p-0 m-0 space-y-1.5 text-center">
                 <li className="text-white text-xs">Request songs live</li>
                 <li className="text-white text-xs">Tip the DJ</li>
-                <li className="text-xs font-medium" style={{ color: "#5DCAA5" }}>Life of the party</li>
+                <li className="text-xs font-medium" style={{ color: "#00897B" }}>Life of the party</li>
               </ul>
             </Link>
 
@@ -444,7 +444,7 @@ export default function LandingPage() {
               <ul className="list-none p-0 m-0 space-y-1.5 text-center">
                 <li className="text-white text-xs">Song requests live</li>
                 <li className="text-white text-xs">Receive tips</li>
-                <li className="text-xs font-medium" style={{ color: "#5DCAA5" }}>Connect with the crowd</li>
+                <li className="text-xs font-medium" style={{ color: "#00897B" }}>Connect with the crowd</li>
               </ul>
             </Link>
           </div>

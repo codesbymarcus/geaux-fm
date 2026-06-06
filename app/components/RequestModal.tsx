@@ -12,7 +12,7 @@ type Props = {
 };
 
 const TIP_OPTIONS = [2, 5, 10, 20];
-const BRAND_GREEN = "#5DCAA5";
+const BRAND_GREEN = "#00897B";
 
 export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip = false }: Props) {
   const [step, setStep] = useState<"song" | "tip" | "success">(startAtTip ? "tip" : "song");
@@ -186,7 +186,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                     onClick={() => setTipChoice("skip")}
                     className="py-3 rounded font-bold tracking-wider text-xs transition"
                     style={{
-                      background: tipChoice === "skip" ? "rgba(93, 202, 165, 0.15)" : "transparent",
+                      background: tipChoice === "skip" ? "rgba(0, 137, 123, 0.15)" : "transparent",
                       border: "1px solid " + (tipChoice === "skip" ? BRAND_GREEN : "rgba(255, 255, 255, 0.15)"),
                       color: tipChoice === "skip" ? BRAND_GREEN : "#aaa",
                     }}
@@ -198,7 +198,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                     onClick={() => setTipChoice("add")}
                     className="py-3 rounded font-bold tracking-wider text-xs transition"
                     style={{
-                      background: tipChoice === "add" ? "rgba(93, 202, 165, 0.15)" : "transparent",
+                      background: tipChoice === "add" ? "rgba(0, 137, 123, 0.15)" : "transparent",
                       border: "1px solid " + (tipChoice === "add" ? BRAND_GREEN : "rgba(255, 255, 255, 0.15)"),
                       color: tipChoice === "add" ? BRAND_GREEN : "#aaa",
                     }}
@@ -249,17 +249,17 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                     disabled={submitting}
                     className="font-bold text-lg py-4 rounded transition disabled:opacity-50"
                     style={{
-                      background: "rgba(93, 202, 165, 0.1)",
-                      border: "1px solid rgba(93, 202, 165, 0.4)",
+                      background: "rgba(0, 137, 123, 0.1)",
+                      border: "1px solid rgba(0, 137, 123, 0.4)",
                       color: "white",
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.background = "rgba(93, 202, 165, 0.25)";
+                      e.currentTarget.style.background = "rgba(0, 137, 123, 0.25)";
                       e.currentTarget.style.borderColor = BRAND_GREEN;
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.background = "rgba(93, 202, 165, 0.1)";
-                      e.currentTarget.style.borderColor = "rgba(93, 202, 165, 0.4)";
+                      e.currentTarget.style.background = "rgba(0, 137, 123, 0.1)";
+                      e.currentTarget.style.borderColor = "rgba(0, 137, 123, 0.4)";
                     }}
                   >
                     ${amount}
@@ -307,7 +307,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
             <div className="text-center py-10">
               <div
                 className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-5"
-                style={{ background: "rgba(93, 202, 165, 0.2)" }}
+                style={{ background: "rgba(0, 137, 123, 0.2)" }}
               >
                 <span className="text-3xl" style={{ color: BRAND_GREEN }}>✓</span>
               </div>
