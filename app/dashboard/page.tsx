@@ -34,6 +34,10 @@ export default function DashboardPage() {
   const [facebook, setFacebook] = useState("");
   const [youtube, setYoutube] = useState("");
 
+  const [latitude, setLatitude] = useState<number | null>(null);
+  const [longitude, setLongitude] = useState<number | null>(null);
+  const [geoStatus, setGeoStatus] = useState<"none" | "requesting" | "granted" | "denied">("none");
+
   const [requests, setRequests] = useState<SongRequest[]>([]);
 
   const sanitizeSlug = (input: string) => {
@@ -66,6 +70,11 @@ export default function DashboardPage() {
         setSpotify(dj.spotify || "");
         setFacebook(dj.facebook || "");
         setYoutube(dj.youtube || "");
+        if (dj.latitude && dj.longitude) {
+          setLatitude(dj.latitude);
+          setLongitude(dj.longitude);
+          setGeoStatus("granted");
+        }
 
         const { data: reqs } = await supabase
           .from("song_requests")
@@ -78,7 +87,7 @@ export default function DashboardPage() {
       setLoading(false);
     }
     loadProfile();
-  }, [router]);
+  }, []);
 
   useEffect(() => {
     if (!djId) return;
@@ -111,6 +120,28 @@ export default function DashboardPage() {
     };
   }, [djId]);
 
+  const handleToggleLive = () => {
+    const goingLive = !isLive;
+    setIsLive(goingLive);
+    if (goingLive && navigator.geolocation) {
+      setGeoStatus("requesting");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setLatitude(pos.coords.latitude);
+          setLongitude(pos.coords.longitude);
+          setGeoStatus("granted");
+        },
+        () => {
+          setGeoStatus("denied");
+        },
+        { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
+      );
+    }
+    if (!goingLive) {
+      setGeoStatus("none");
+    }
+  };
+
   const updateRequestStatus = async (id: string, status: string) => {
     await supabase.from("song_requests").update({ status }).eq("id", id);
   };
@@ -133,27 +164,36 @@ export default function DashboardPage() {
       return;
     }
     if (!urlSlug.trim()) {
-      setSaveMessage("Error: URL slug is required");
+      setSaveMessage("Error: URL handle is required");
       return;
     }
     setSaving(true);
     setSaveMessage("Saving...");
+
+    const updatePayload: Record<string, unknown> = {
+      stage_name: stageName,
+      url_slug: urlSlug.toLowerCase(),
+      bio: bio,
+      is_live: isLive,
+      current_venue: currentVenue,
+      genres: genres,
+      instagram: instagram,
+      tiktok: tiktok,
+      soundcloud: soundcloud,
+      spotify: spotify,
+      facebook: facebook,
+      youtube: youtube,
+    };
+
+    if (isLive && latitude !== null && longitude !== null) {
+      updatePayload.latitude = latitude;
+      updatePayload.longitude = longitude;
+      updatePayload.location_updated_at = new Date().toISOString();
+    }
+
     const { data, error } = await supabase
       .from("djs")
-      .update({
-        stage_name: stageName,
-        url_slug: urlSlug.toLowerCase(),
-        bio: bio,
-        is_live: isLive,
-        current_venue: currentVenue,
-        genres: genres,
-        instagram: instagram,
-        tiktok: tiktok,
-        soundcloud: soundcloud,
-        spotify: spotify,
-        facebook: facebook,
-        youtube: youtube,
-      })
+      .update(updatePayload)
       .eq("id", djId)
       .select();
     setSaving(false);
@@ -232,7 +272,7 @@ export default function DashboardPage() {
               {requests.length === 0 ? (
                 <div className="text-center py-8">
                   <p className="text-sm text-gray-500 mb-2">No requests yet</p>
-                  <p className="text-xs text-gray-600">Share your QR code or godj.app/dj/{urlSlug} with patrons</p>
+                  <p className="text-xs text-gray-600">Share godj.app/dj/{urlSlug} with patrons</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -275,15 +315,45 @@ export default function DashboardPage() {
         <section className="mb-12">
           <h2 className="text-xs uppercase tracking-widest text-gray-500 mb-4">Live Status</h2>
           <div className="bg-zinc-900 border border-white/5 rounded p-6">
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center justify-between mb-4">
               <div>
                 <p className="text-sm font-bold mb-1">{isLive ? "You are LIVE" : "You are off stage"}</p>
                 <p className="text-xs text-gray-500">{isLive ? "Patrons can request songs and tip you" : "Toggle on when you start your set"}</p>
               </div>
-              <button onClick={() => setIsLive(!isLive)} className={"relative w-14 h-7 rounded-full transition " + (isLive ? "bg-green-500" : "bg-zinc-700")}>
+              <button onClick={handleToggleLive} className={"relative w-14 h-7 rounded-full transition " + (isLive ? "bg-green-500" : "bg-zinc-700")}>
                 <span className={"absolute top-1 w-5 h-5 rounded-full bg-white transition " + (isLive ? "left-8" : "left-1")} />
               </button>
             </div>
+
+            {isLive && (
+              <div className="mb-4 flex items-center gap-2 text-xs">
+                {geoStatus === "requesting" && (
+                  <>
+                    <span className="w-1.5 h-1.5 bg-yellow-400 rounded-full animate-pulse" />
+                    <span className="text-yellow-400">Getting your location...</span>
+                  </>
+                )}
+                {geoStatus === "granted" && (
+                  <>
+                    <span className="w-1.5 h-1.5 bg-green-400 rounded-full" />
+                    <span className="text-green-400">Location ON · Patrons nearby can find you</span>
+                  </>
+                )}
+                {geoStatus === "denied" && (
+                  <>
+                    <span className="w-1.5 h-1.5 bg-gray-500 rounded-full" />
+                    <span className="text-gray-400">Location OFF · Patrons need your direct link</span>
+                  </>
+                )}
+                {geoStatus === "none" && (
+                  <>
+                    <span className="w-1.5 h-1.5 bg-gray-500 rounded-full" />
+                    <span className="text-gray-400">Toggle live to enable location</span>
+                  </>
+                )}
+              </div>
+            )}
+
             <label className="block">
               <span className="text-xs uppercase tracking-widest text-gray-500 mb-2 block">Current Venue</span>
               <input type="text" value={currentVenue} onChange={(e) => setCurrentVenue(e.target.value)} placeholder="e.g. Dahlia Lounge" className="w-full bg-zinc-950 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition" />
