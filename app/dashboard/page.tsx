@@ -301,7 +301,7 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {isLive         {isLive && (        {isLive && ( (
+        {isLive         {isLive         {isLive && (        {isLive && ( (        {isLive         {isLive && (        {isLive && ( ( (
           <section className="mb-12">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xs uppercase tracking-widest text-gray-500">Incoming Requests</h2>
@@ -444,7 +444,7 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {isLive         {isLive && (        {isLive && ( (
+        {isLive         {isLive         {isLive && (        {isLive && ( (        {isLive         {isLive && (        {isLive && ( ( (
               <div className="mb-4 flex items-center gap-2 text-xs">
                 {geoStatus === "requesting" && (<><span className="w-1.5 h-1.5 bg-yellow-400 rounded-full animate-pulse" /><span className="text-yellow-400">Getting your location...</span></>)}
                 {geoStatus === "granted" && (<><span className="w-1.5 h-1.5 rounded-full" style={{ background: BRAND }} /><span style={{ color: BRAND }}>Location ON · Patrons nearby can find you</span></>)}
