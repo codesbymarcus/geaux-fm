@@ -75,7 +75,7 @@ export default function TipModal({ djId, djName, onClose }: {
   djName: string;
   onClose?: () => void;
 }) {
-  const [open, setOpen] = useState(!onClose);
+  const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState(10);
   const [customAmount, setCustomAmount] = useState("");
   const [clientSecret, setClientSecret] = useState("");
@@ -134,7 +134,7 @@ export default function TipModal({ djId, djName, onClose }: {
 
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
-      <div className="bg-zinc-900 border border-white/10 rounded-2xl w-full max-w-sm p-6">
+      <div className="bg-zinc-900 border border-white/10 rounded-2xl w-full max-w-sm p-6 max-h-[90vh] overflow-y-auto">
         {step === "amount" && (
           <>
             <h2 className="text-center font-bold tracking-wider text-lg mb-1">TIP THE DJ</h2>
