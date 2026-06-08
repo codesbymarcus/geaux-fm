@@ -263,7 +263,26 @@ export default function DashboardPage() {
 
       <div className="max-w-3xl mx-auto px-6 py-12 pb-32">
         <h1 className="text-3xl font-light tracking-tight mb-2">Welcome back{stageName ? ", " + stageName : ""}</h1>
-        <p className="text-sm text-gray-500 mb-12">Manage your profile, go live, and update your info.</p>
+        <p className="text-sm text-gray-500 mb-8">Manage your profile, go live, and update your info.</p>
+
+        <div className="rounded-2xl p-6 mb-12 relative overflow-hidden" style={{ background: "linear-gradient(135deg, rgba(0,137,123,0.25) 0%, rgba(0,137,123,0.05) 100%)", border: "1px solid rgba(0,137,123,0.4)" }}>
+          <p className="text-xs uppercase tracking-widest text-gray-400 mb-1">Total Tips Earned</p>
+          <p className="text-5xl font-bold text-white mb-1">${(tips.reduce((sum, t) => sum + t.amount, 0) / 100).toFixed(2)}</p>
+          <p className="text-xs mb-4" style={{ color: "rgba(0,137,123,0.8)" }}>{tips.length} tip{tips.length !== 1 ? "s" : ""} received</p>
+          {tips.length > 0         <p className="text-sm text-gray-500 mb-12">Manage your profile, go live, and update your info.</p>        <p className="text-sm text-gray-500 mb-12">Manage your profile, go live, and update your info.</p> (
+            <div className="space-y-2">
+              {tips.slice(0, 3).map((tip) => (
+                <div key={tip.id} className="flex justify-between items-center py-1.5 border-b border-white/5 last:border-0">
+                  <p className="text-xs text-gray-500">{new Date(tip.created_at).toLocaleDateString()}</p>
+                  <p className="text-sm font-bold text-white">${(tip.amount / 100).toFixed(2)}</p>
+                </div>
+              ))}
+            </div>
+          )}
+          {tips.length === 0         <p className="text-sm text-gray-500 mb-12">Manage your profile, go live, and update your info.</p>        <p className="text-sm text-gray-500 mb-12">Manage your profile, go live, and update your info.</p> (
+            <p className="text-xs text-gray-500">Share your profile link to start earning tips 💸</p>
+          )}
+        </div>
 
         {isLive && (
           <section className="mb-12">
