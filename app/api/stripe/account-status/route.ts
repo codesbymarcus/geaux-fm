@@ -5,7 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 export async function GET(request: NextRequest) {
   try {
     if (!process.env.STRIPE_SECRET_KEY) {
-      return NextResponse.json({ er  r: "Stripe not configured" }, { status: 500 });
+      return NextResponse.json({ error: "Stripe not configured" }, { status: 500 });
     }
 
     const djId = request.nextUrl.searchParams.get("djId");

@@ -23,8 +23,11 @@ export async function POST(request: NextRequest) {
 
     const { data: dj, error: fetchError } = await supabase
       .from("djs")
-      .seleimport { NextRequest, NextResponse } from "next/server";
-import Stripe from "   if (fetchError || !dj) {
+      .select("*")
+      .eq("id", djId)
+      .single();
+
+    if (fetchError || !dj) {
       return NextResponse.json({ error: "DJ not found" }, { status: 404 });
     }
 
@@ -45,7 +48,6 @@ import Stripe from "   if (fetchError || !dj) {
           mcc: "7929",
         },
       });
-
       accountId = account.id;
 
       const { error: updateError } = await supabase
@@ -68,7 +70,7 @@ import Stripe from "   if (fetchError || !dj) {
 
     return NextResponse.json({
       success: true,
-      onboardingUrl: accountLink.url,
+      onboardUrl: accountLink.url,
       accountId: accountId,
     });
   } catch (error) {
