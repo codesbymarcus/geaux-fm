@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 
-
 export async function POST(request: NextRequest) {
   if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_WEBHOOK_SECRET) {
     return NextResponse.json({ error: "Stripe not configured" }, { status: 500 });
@@ -30,7 +29,11 @@ export async function POST(request: NextRequest) {
       case "payment_intent.succeeded": {
         const pi = event.data.object as Stripe.PaymentIntent;
         const djId = pi.metadata?.djId;
+        const hasPendingTransfer = pi.metadata?.hasPendingTransfer === "true";
+        const djAmount = parseInt(pi.metadata?.djAmount || "0");
+
         if (djId) {
+          // Log tip to tips table
           await supabase.from("tips").insert({
             dj_id: djId,
             amount: pi.amount,
@@ -38,18 +41,80 @@ export async function POST(request: NextRequest) {
             stripe_payment_intent_id: pi.id,
             status: "succeeded",
           });
+
+          // If DJ had no Stripe account, log pending transfer
+          if (hasPendingTransfer && djAmount > 0) {
+            await supabase.from("pending_transfers").insert({
+              dj_id: djId,
+              stripe_payment_intent_id: pi.id,
+              amount: pi.amount,
+              dj_amount: djAmount,
+              currency: pi.currency,
+              status: "pending",
+            });
+          }
         }
         break;
       }
+
       case "account.updated": {
         const account = event.data.object as Stripe.Account;
+        const onboardingComplete = account.details_submitted;
+        const payoutsEnabled = account.payouts_enabled;
+
+        // Update DJ stripe status
         await supabase
           .from("djs")
           .update({
-            stripe_onboarding_complete: account.details_submitted,
-            stripe_payouts_enabled: account.payouts_enabled,
+            stripe_onboarding_complete: onboardingComplete,
+            stripe_payouts_enabled: payoutsEnabled,
           })
           .eq("stripe_account_id", account.id);
+
+        // If onboarding just completed, process pending transfers
+        if (onboardingComplete && payoutsEnabled) {
+          const { data: dj } = await supabase
+            .from("djs")
+            .select("id")
+            .eq("stripe_account_id", account.id)
+            .single();
+
+          if (dj) {
+            const { data: pending } = await supabase
+              .from("pending_transfers")
+              .select("*")
+              .eq("dj_id", dj.id)
+              .eq("status", "pending");
+
+            if (pending && pending.length > 0) {
+              for (const transfer of pending) {
+                try {
+                  await stripe.transfers.create({
+                    amount: transfer.dj_amount,
+                    currency: transfer.currency,
+                    destination: account.id,
+                    source_transaction: undefined,
+                    metadata: {
+                      djId: dj.id,
+                      pendingTransferId: transfer.id,
+                    },
+                  });
+
+                  await supabase
+                    .from("pending_transfers")
+                    .update({ status: "transferred", transferred_at: new Date().toISOString() })
+                    .eq("id", transfer.id);
+                } catch (transferErr) {
+                  console.error("Transfer failed for", transfer.id, transferErr);
+                  await supabase
+                    .from("pending_transfers")
+                    .update({ status: "failed" })
+                    .eq("id", transfer.id);
+                }
+              }
+            }
+          }
+        }
         break;
       }
     }

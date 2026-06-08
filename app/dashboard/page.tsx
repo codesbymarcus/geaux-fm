@@ -60,6 +60,7 @@ export default function DashboardPage() {
 
   const [requests, setRequests] = useState<SongRequest[]>([]);
   const [tips, setTips] = useState<Tip[]>([]);
+  const [pendingTransfers, setPendingTransfers] = useState<{id: string; dj_amount: number; amount: number; created_at: string}[]>([]);
 
   const sanitizeSlug = (input: string) => input.toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-");
   const autoGenerateSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -284,7 +285,23 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {isLive && (
+        {pendingTransfers.length > 0         {isLive && (        {isLive && ( (
+          <div className="rounded-2xl p-5 mb-8" style={{ background: "rgba(250,199,117,0.1)", border: "1px solid rgba(250,199,117,0.4)" }}>
+            <p className="font-bold text-white mb-1">💸 You have got money waiting!</p>
+            <p className="text-sm text-gray-300 mb-3">Someone tipped you but you have not connected your bank yet. Do not leave your bread, your paper, your dough, your pesos, your chicken on the table — connect now and get paid.</p>
+            <p className="text-xs text-yellow-300 mb-4">Amount waiting: ${(pendingTransfers.reduce((sum, t) => sum + t.dj_amount, 0) / 100).toFixed(2)}</p>
+            <button
+              onClick={handleStripeConnect}
+              disabled={stripeBusy}
+              className="px-6 py-2 rounded font-bold tracking-wider text-black text-sm transition disabled:opacity-50"
+              style={{ background: "#FAC775" }}
+            >
+              {stripeBusy ? "OPENING..." : "CONNECT BANK NOW →"}
+            </button>
+          </div>
+        )}
+
+        {isLive         {isLive && (        {isLive && ( (
           <section className="mb-12">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xs uppercase tracking-widest text-gray-500">Incoming Requests</h2>
@@ -411,7 +428,23 @@ export default function DashboardPage() {
               </button>
             </div>
 
-            {isLive && (
+            {pendingTransfers.length > 0         {isLive && (        {isLive && ( (
+          <div className="rounded-2xl p-5 mb-8" style={{ background: "rgba(250,199,117,0.1)", border: "1px solid rgba(250,199,117,0.4)" }}>
+            <p className="font-bold text-white mb-1">💸 You have got money waiting!</p>
+            <p className="text-sm text-gray-300 mb-3">Someone tipped you but you have not connected your bank yet. Do not leave your bread, your paper, your dough, your pesos, your chicken on the table — connect now and get paid.</p>
+            <p className="text-xs text-yellow-300 mb-4">Amount waiting: ${(pendingTransfers.reduce((sum, t) => sum + t.dj_amount, 0) / 100).toFixed(2)}</p>
+            <button
+              onClick={handleStripeConnect}
+              disabled={stripeBusy}
+              className="px-6 py-2 rounded font-bold tracking-wider text-black text-sm transition disabled:opacity-50"
+              style={{ background: "#FAC775" }}
+            >
+              {stripeBusy ? "OPENING..." : "CONNECT BANK NOW →"}
+            </button>
+          </div>
+        )}
+
+        {isLive         {isLive && (        {isLive && ( (
               <div className="mb-4 flex items-center gap-2 text-xs">
                 {geoStatus === "requesting" && (<><span className="w-1.5 h-1.5 bg-yellow-400 rounded-full animate-pulse" /><span className="text-yellow-400">Getting your location...</span></>)}
                 {geoStatus === "granted" && (<><span className="w-1.5 h-1.5 rounded-full" style={{ background: BRAND }} /><span style={{ color: BRAND }}>Location ON · Patrons nearby can find you</span></>)}

@@ -18,36 +18,49 @@ export async function POST(request: NextRequest) {
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+      process.env.SUPABASE_SERVICE_ROLE_KEY!
     );
 
     const { data: dj } = await supabase
       .from("djs")
-      .select("stripe_account_id, stage_name")
+      .select("stripe_account_id, stage_name, stripe_onboarding_complete")
       .eq("id", djId)
       .single();
 
-    if (!dj?.stripe_account_id) {
-      return NextResponse.json({ error: "DJ not connected to Stripe" }, { status: 400 });
+    if (!dj) {
+      return NextResponse.json({ error: "DJ not found" }, { status: 404 });
     }
 
     const platformFee = Math.round(amount * 0.1);
+    const djAmount = amount - platformFee;
+    const hasStripe = !!(dj.stripe_account_id && dj.stripe_onboarding_complete);
 
-    const paymentIntent = await stripe.paymentIntents.create({
-      amount,
-      currency: "usd",
-      application_fee_amount: platformFee,
-      transfer_data: {
-        destination: dj.stripe_account_id,
-      },
-      metadata: {
-        djId,
-        djName: dj.stage_name || "DJ",
-      },
-    });
+    let paymentIntent;
+
+    if (hasStripe) {
+      paymentIntent = await stripe.paymentIntents.create({
+        amount,
+        currency: "usd",
+        application_fee_amount: platformFee,
+        transfer_data: { destination: dj.stripe_account_id },
+        metadata: { djId, djName: dj.stage_name || "DJ", hasPendingTransfer: "false" },
+      });
+    } else {
+      paymentIntent = await stripe.paymentIntents.create({
+        amount,
+        currency: "usd",
+        metadata: {
+          djId,
+          djName: dj.stage_name || "DJ",
+          hasPendingTransfer: "true",
+          djAmount: djAmount.toString(),
+        },
+      });
+    }
 
     return NextResponse.json({
       clientSecret: paymentIntent.client_secret,
+      hasPendingTransfer: !hasStripe,
     });
   } catch (error) {
     console.error("Payment intent error:", error);
