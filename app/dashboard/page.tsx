@@ -13,12 +13,22 @@ type SongRequest = {
   created_at: string;
 };
 
+type StripeStatus = {
+  connected: boolean;
+  onboardingComplete: boolean;
+  payoutsEnabled: boolean;
+  requirementsPending?: string[];
+};
+
+const BRAND = "#00897B";
+
 export default function DashboardPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
   const [djId, setDjId] = useState<string | null>(null);
+  const [djEmail, setDjEmail] = useState<string>("");
 
   const [stageName, setStageName] = useState("");
   const [urlSlug, setUrlSlug] = useState("");
@@ -38,15 +48,13 @@ export default function DashboardPage() {
   const [longitude, setLongitude] = useState<number | null>(null);
   const [geoStatus, setGeoStatus] = useState<"none" | "requesting" | "granted" | "denied">("none");
 
+  const [stripeStatus, setStripeStatus] = useState<StripeStatus | null>(null);
+  const [stripeBusy, setStripeBusy] = useState(false);
+
   const [requests, setRequests] = useState<SongRequest[]>([]);
 
-  const sanitizeSlug = (input: string) => {
-    return input.toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-");
-  };
-
-  const autoGenerateSlug = (name: string) => {
-    return name.toLowerCase().replace(/[^a-z0-9]/g, "");
-  };
+  const sanitizeSlug = (input: string) => input.toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-");
+  const autoGenerateSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
 
   useEffect(() => {
     async function loadProfile() {
@@ -55,6 +63,7 @@ export default function DashboardPage() {
         window.location.href = "/signin";
         return;
       }
+      setDjEmail(user.email || "");
       const { data: dj } = await supabase.from("djs").select("*").eq("id", user.id).single();
       if (dj) {
         setDjId(dj.id);
@@ -76,6 +85,14 @@ export default function DashboardPage() {
           setGeoStatus("granted");
         }
 
+        try {
+          const res = await fetch("/api/stripe/account-status?djId=" + dj.id);
+          if (res.ok) {
+            const status = await res.json();
+            setStripeStatus(status);
+          }
+        } catch {}
+
         const { data: reqs } = await supabase
           .from("song_requests")
           .select("*")
@@ -85,6 +102,13 @@ export default function DashboardPage() {
         if (reqs) setRequests(reqs);
       }
       setLoading(false);
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("stripe") === "success") {
+        setSaveMessage("Stripe onboarding complete! Checking status...");
+        setTimeout(() => setSaveMessage(""), 5000);
+        window.history.replaceState({}, "", "/dashboard");
+      }
     }
     loadProfile();
   }, []);
@@ -93,31 +117,18 @@ export default function DashboardPage() {
     if (!djId) return;
     const channel = supabase
       .channel("song_requests_realtime")
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "song_requests", filter: "dj_id=eq." + djId },
-        (payload) => {
-          setRequests((prev) => [payload.new as SongRequest, ...prev]);
-        }
-      )
-      .on(
-        "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "song_requests", filter: "dj_id=eq." + djId },
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "song_requests", filter: "dj_id=eq." + djId },
+        (payload) => setRequests((prev) => [payload.new as SongRequest, ...prev]))
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "song_requests", filter: "dj_id=eq." + djId },
         (payload) => {
           const updated = payload.new as SongRequest;
           setRequests((prev) => {
-            if (updated.status === "played" || updated.status === "declined") {
-              return prev.filter((r) => r.id !== updated.id);
-            }
+            if (updated.status === "played" || updated.status === "declined") return prev.filter((r) => r.id !== updated.id);
             return prev.map((r) => (r.id === updated.id ? updated : r));
           });
-        }
-      )
+        })
       .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    return () => { supabase.removeChannel(channel); };
   }, [djId]);
 
   const handleToggleLive = () => {
@@ -126,19 +137,37 @@ export default function DashboardPage() {
     if (goingLive && navigator.geolocation) {
       setGeoStatus("requesting");
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          setLatitude(pos.coords.latitude);
-          setLongitude(pos.coords.longitude);
-          setGeoStatus("granted");
-        },
-        () => {
-          setGeoStatus("denied");
-        },
+        (pos) => { setLatitude(pos.coords.latitude); setLongitude(pos.coords.longitude); setGeoStatus("granted"); },
+        () => { setGeoStatus("denied"); },
         { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
       );
     }
-    if (!goingLive) {
-      setGeoStatus("none");
+    if (!goingLive) setGeoStatus("none");
+  };
+
+  const handleStripeConnect = async () => {
+    if (!djId || !djEmail) return;
+    setStripeBusy(true);
+    try {
+      const res = await fetch("/api/stripe/onboard", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          djId,
+          email: djEmail,
+          returnUrl: window.location.origin,
+        }),
+      });
+      const data = await res.json();
+      if (data.success && data.onboardingUrl) {
+        window.location.href = data.onboardingUrl;
+      } else {
+        setSaveMessage("Error: " + (data.error || "Could not start Stripe onboarding"));
+        setStripeBusy(false);
+      }
+    } catch (err) {
+      setSaveMessage("Error: Could not connect to Stripe");
+      setStripeBusy(false);
     }
   };
 
@@ -148,41 +177,20 @@ export default function DashboardPage() {
 
   const handleAddGenre = () => {
     const trimmed = newGenre.trim();
-    if (trimmed && !genres.includes(trimmed)) {
-      setGenres([...genres, trimmed]);
-      setNewGenre("");
-    }
+    if (trimmed && !genres.includes(trimmed)) { setGenres([...genres, trimmed]); setNewGenre(""); }
   };
 
-  const handleRemoveGenre = (genre: string) => {
-    setGenres(genres.filter((g) => g !== genre));
-  };
+  const handleRemoveGenre = (genre: string) => { setGenres(genres.filter((g) => g !== genre)); };
 
   const handleSave = async () => {
-    if (!djId) {
-      setSaveMessage("Error: No DJ ID loaded");
-      return;
-    }
-    if (!urlSlug.trim()) {
-      setSaveMessage("Error: URL handle is required");
-      return;
-    }
+    if (!djId) { setSaveMessage("Error: No DJ ID loaded"); return; }
+    if (!urlSlug.trim()) { setSaveMessage("Error: URL handle is required"); return; }
     setSaving(true);
     setSaveMessage("Saving...");
 
     const updatePayload: Record<string, unknown> = {
-      stage_name: stageName,
-      url_slug: urlSlug.toLowerCase(),
-      bio: bio,
-      is_live: isLive,
-      current_venue: currentVenue,
-      genres: genres,
-      instagram: instagram,
-      tiktok: tiktok,
-      soundcloud: soundcloud,
-      spotify: spotify,
-      facebook: facebook,
-      youtube: youtube,
+      stage_name: stageName, url_slug: urlSlug.toLowerCase(), bio, is_live: isLive,
+      current_venue: currentVenue, genres, instagram, tiktok, soundcloud, spotify, facebook, youtube,
     };
 
     if (isLive && latitude !== null && longitude !== null) {
@@ -191,18 +199,10 @@ export default function DashboardPage() {
       updatePayload.location_updated_at = new Date().toISOString();
     }
 
-    const { data, error } = await supabase
-      .from("djs")
-      .update(updatePayload)
-      .eq("id", djId)
-      .select();
+    const { data, error } = await supabase.from("djs").update(updatePayload).eq("id", djId).select();
     setSaving(false);
     if (error) {
-      if (error.message.includes("duplicate") || error.message.includes("unique")) {
-        setSaveMessage("Error: That URL is already taken");
-      } else {
-        setSaveMessage("Error: " + error.message);
-      }
+      setSaveMessage(error.message.includes("duplicate") ? "Error: That URL is already taken" : "Error: " + error.message);
     } else if (!data || data.length === 0) {
       setSaveMessage("Error: No rows updated (RLS may be blocking)");
     } else {
@@ -263,8 +263,8 @@ export default function DashboardPage() {
               <h2 className="text-xs uppercase tracking-widest text-gray-500">Incoming Requests</h2>
               {pendingCount > 0 && (
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-                  <span className="text-xs uppercase tracking-widest text-green-400 font-bold">{pendingCount} new</span>
+                  <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: BRAND }} />
+                  <span className="text-xs uppercase tracking-widest font-bold" style={{ color: BRAND }}>{pendingCount} new</span>
                 </div>
               )}
             </div>
@@ -277,7 +277,7 @@ export default function DashboardPage() {
               ) : (
                 <div className="space-y-3">
                   {requests.map((req) => (
-                    <div key={req.id} className={"border rounded p-4 " + (req.status === "playing" ? "border-green-400/40 bg-green-500/5" : "border-white/10 bg-zinc-950")}>
+                    <div key={req.id} className="border rounded p-4" style={{ borderColor: req.status === "playing" ? "rgba(0, 137, 123, 0.4)" : "rgba(255, 255, 255, 0.1)", background: req.status === "playing" ? "rgba(0, 137, 123, 0.05)" : "#0a0a0a" }}>
                       <div className="flex justify-between items-start mb-2">
                         <div className="flex-1">
                           <p className="text-base font-bold">{req.song_title}</p>
@@ -287,13 +287,13 @@ export default function DashboardPage() {
                         <div className="text-right ml-4">
                           <p className="text-xs text-gray-500">{formatTimeAgo(req.created_at)}</p>
                           {req.status === "playing" && (
-                            <span className="inline-block mt-2 text-xs uppercase tracking-widest text-green-400 font-bold">● Playing</span>
+                            <span className="inline-block mt-2 text-xs uppercase tracking-widest font-bold" style={{ color: BRAND }}>● Playing</span>
                           )}
                         </div>
                       </div>
                       <div className="flex gap-2 mt-4">
                         {req.status === "pending" && (
-                          <button onClick={() => updateRequestStatus(req.id, "playing")} className="flex-1 bg-green-500/20 border border-green-400/40 text-green-400 text-xs font-bold tracking-wider py-2 rounded hover:bg-green-500/30 transition">
+                          <button onClick={() => updateRequestStatus(req.id, "playing")} className="flex-1 text-xs font-bold tracking-wider py-2 rounded transition" style={{ background: "rgba(0, 137, 123, 0.2)", border: "1px solid rgba(0, 137, 123, 0.4)", color: BRAND }}>
                             PLAYING NOW
                           </button>
                         )}
@@ -313,6 +313,65 @@ export default function DashboardPage() {
         )}
 
         <section className="mb-12">
+          <h2 className="text-xs uppercase tracking-widest text-gray-500 mb-4">Payouts</h2>
+          <div className="bg-zinc-900 border border-white/5 rounded p-6">
+            {!stripeStatus || !stripeStatus.connected ? (
+              <>
+                <p className="text-sm font-bold mb-1">Connect your bank to receive tips</p>
+                <p className="text-xs text-gray-500 mb-4">Stripe handles all verification and payouts. Takes about 5 minutes.</p>
+                <button
+                  onClick={handleStripeConnect}
+                  disabled={stripeBusy}
+                  className="text-white font-bold tracking-wider text-sm py-3 px-6 rounded transition disabled:opacity-50"
+                  style={{ background: BRAND }}
+                >
+                  {stripeBusy ? "STARTING..." : "CONNECT BANK ACCOUNT →"}
+                </button>
+              </>
+            ) : stripeStatus.payoutsEnabled ? (
+              <>
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="w-2 h-2 rounded-full" style={{ background: BRAND }} />
+                  <p className="text-sm font-bold" style={{ color: BRAND }}>Connected & ready</p>
+                </div>
+                <p className="text-xs text-gray-500">You can receive tips. Funds payout to your bank on a rolling schedule.</p>
+              </>
+            ) : stripeStatus.onboardingComplete ? (
+              <>
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="w-2 h-2 bg-yellow-400 rounded-full animate-pulse" />
+                  <p className="text-sm font-bold text-yellow-400">Verification pending</p>
+                </div>
+                <p className="text-xs text-gray-500 mb-4">Stripe is reviewing your info. This usually takes a few minutes to a few days.</p>
+                <button
+                  onClick={handleStripeConnect}
+                  disabled={stripeBusy}
+                  className="bg-white/5 border border-white/10 text-gray-300 text-xs font-bold tracking-wider py-2 px-4 rounded hover:bg-white/10 transition disabled:opacity-50"
+                >
+                  {stripeBusy ? "..." : "VIEW DETAILS"}
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="w-2 h-2 bg-yellow-400 rounded-full" />
+                  <p className="text-sm font-bold text-yellow-400">Onboarding incomplete</p>
+                </div>
+                <p className="text-xs text-gray-500 mb-4">You started Stripe onboarding but didn&apos;t finish. Pick up where you left off.</p>
+                <button
+                  onClick={handleStripeConnect}
+                  disabled={stripeBusy}
+                  className="text-white font-bold tracking-wider text-sm py-3 px-6 rounded transition disabled:opacity-50"
+                  style={{ background: BRAND }}
+                >
+                  {stripeBusy ? "OPENING..." : "FINISH ONBOARDING →"}
+                </button>
+              </>
+            )}
+          </div>
+        </section>
+
+        <section className="mb-12">
           <h2 className="text-xs uppercase tracking-widest text-gray-500 mb-4">Live Status</h2>
           <div className="bg-zinc-900 border border-white/5 rounded p-6">
             <div className="flex items-center justify-between mb-4">
@@ -320,37 +379,17 @@ export default function DashboardPage() {
                 <p className="text-sm font-bold mb-1">{isLive ? "You are LIVE" : "You are off stage"}</p>
                 <p className="text-xs text-gray-500">{isLive ? "Patrons can request songs and tip you" : "Toggle on when you start your set"}</p>
               </div>
-              <button onClick={handleToggleLive} className={"relative w-14 h-7 rounded-full transition " + (isLive ? "bg-green-500" : "bg-zinc-700")}>
+              <button onClick={handleToggleLive} className="relative w-14 h-7 rounded-full transition" style={{ background: isLive ? BRAND : "#3f3f46" }}>
                 <span className={"absolute top-1 w-5 h-5 rounded-full bg-white transition " + (isLive ? "left-8" : "left-1")} />
               </button>
             </div>
 
             {isLive && (
               <div className="mb-4 flex items-center gap-2 text-xs">
-                {geoStatus === "requesting" && (
-                  <>
-                    <span className="w-1.5 h-1.5 bg-yellow-400 rounded-full animate-pulse" />
-                    <span className="text-yellow-400">Getting your location...</span>
-                  </>
-                )}
-                {geoStatus === "granted" && (
-                  <>
-                    <span className="w-1.5 h-1.5 bg-green-400 rounded-full" />
-                    <span className="text-green-400">Location ON · Patrons nearby can find you</span>
-                  </>
-                )}
-                {geoStatus === "denied" && (
-                  <>
-                    <span className="w-1.5 h-1.5 bg-gray-500 rounded-full" />
-                    <span className="text-gray-400">Location OFF · Patrons need your direct link</span>
-                  </>
-                )}
-                {geoStatus === "none" && (
-                  <>
-                    <span className="w-1.5 h-1.5 bg-gray-500 rounded-full" />
-                    <span className="text-gray-400">Toggle live to enable location</span>
-                  </>
-                )}
+                {geoStatus === "requesting" && (<><span className="w-1.5 h-1.5 bg-yellow-400 rounded-full animate-pulse" /><span className="text-yellow-400">Getting your location...</span></>)}
+                {geoStatus === "granted" && (<><span className="w-1.5 h-1.5 rounded-full" style={{ background: BRAND }} /><span style={{ color: BRAND }}>Location ON · Patrons nearby can find you</span></>)}
+                {geoStatus === "denied" && (<><span className="w-1.5 h-1.5 bg-gray-500 rounded-full" /><span className="text-gray-400">Location OFF · Patrons need your direct link</span></>)}
+                {geoStatus === "none" && (<><span className="w-1.5 h-1.5 bg-gray-500 rounded-full" /><span className="text-gray-400">Toggle live to enable location</span></>)}
               </div>
             )}
 
@@ -406,37 +445,19 @@ export default function DashboardPage() {
         <section className="mb-12">
           <h2 className="text-xs uppercase tracking-widest text-gray-500 mb-4">Socials</h2>
           <div className="bg-zinc-900 border border-white/5 rounded p-6 space-y-4">
-            <label className="block">
-              <span className="text-xs uppercase tracking-widest text-gray-500 mb-2 block">Instagram</span>
-              <input type="text" value={instagram} onChange={(e) => setInstagram(e.target.value)} placeholder="username (no @)" className="w-full bg-zinc-950 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition" />
-            </label>
-            <label className="block">
-              <span className="text-xs uppercase tracking-widest text-gray-500 mb-2 block">TikTok</span>
-              <input type="text" value={tiktok} onChange={(e) => setTiktok(e.target.value)} placeholder="username (no @)" className="w-full bg-zinc-950 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition" />
-            </label>
-            <label className="block">
-              <span className="text-xs uppercase tracking-widest text-gray-500 mb-2 block">SoundCloud</span>
-              <input type="text" value={soundcloud} onChange={(e) => setSoundcloud(e.target.value)} placeholder="username" className="w-full bg-zinc-950 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition" />
-            </label>
-            <label className="block">
-              <span className="text-xs uppercase tracking-widest text-gray-500 mb-2 block">Spotify</span>
-              <input type="text" value={spotify} onChange={(e) => setSpotify(e.target.value)} placeholder="artist ID or username" className="w-full bg-zinc-950 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition" />
-            </label>
-            <label className="block">
-              <span className="text-xs uppercase tracking-widest text-gray-500 mb-2 block">Facebook</span>
-              <input type="text" value={facebook} onChange={(e) => setFacebook(e.target.value)} placeholder="page name" className="w-full bg-zinc-950 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition" />
-            </label>
-            <label className="block">
-              <span className="text-xs uppercase tracking-widest text-gray-500 mb-2 block">YouTube</span>
-              <input type="text" value={youtube} onChange={(e) => setYoutube(e.target.value)} placeholder="@channelname" className="w-full bg-zinc-950 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition" />
-            </label>
+            <label className="block"><span className="text-xs uppercase tracking-widest text-gray-500 mb-2 block">Instagram</span><input type="text" value={instagram} onChange={(e) => setInstagram(e.target.value)} placeholder="username (no @)" className="w-full bg-zinc-950 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition" /></label>
+            <label className="block"><span className="text-xs uppercase tracking-widest text-gray-500 mb-2 block">TikTok</span><input type="text" value={tiktok} onChange={(e) => setTiktok(e.target.value)} placeholder="username (no @)" className="w-full bg-zinc-950 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition" /></label>
+            <label className="block"><span className="text-xs uppercase tracking-widest text-gray-500 mb-2 block">SoundCloud</span><input type="text" value={soundcloud} onChange={(e) => setSoundcloud(e.target.value)} placeholder="username" className="w-full bg-zinc-950 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition" /></label>
+            <label className="block"><span className="text-xs uppercase tracking-widest text-gray-500 mb-2 block">Spotify</span><input type="text" value={spotify} onChange={(e) => setSpotify(e.target.value)} placeholder="artist ID or username" className="w-full bg-zinc-950 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition" /></label>
+            <label className="block"><span className="text-xs uppercase tracking-widest text-gray-500 mb-2 block">Facebook</span><input type="text" value={facebook} onChange={(e) => setFacebook(e.target.value)} placeholder="page name" className="w-full bg-zinc-950 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition" /></label>
+            <label className="block"><span className="text-xs uppercase tracking-widest text-gray-500 mb-2 block">YouTube</span><input type="text" value={youtube} onChange={(e) => setYoutube(e.target.value)} placeholder="@channelname" className="w-full bg-zinc-950 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition" /></label>
           </div>
         </section>
       </div>
 
       <div className="fixed bottom-0 left-0 right-0 bg-zinc-950 py-4 px-6 border-t border-white/5 z-10">
         <div className="max-w-3xl mx-auto flex items-center justify-between gap-4">
-          <p className={"text-xs flex-1 " + (saveMessage === "Saved!" ? "text-green-400" : saveMessage.startsWith("Error") ? "text-red-400" : "text-gray-500")}>{saveMessage}</p>
+          <p className={"text-xs flex-1 " + (saveMessage === "Saved!" || saveMessage.includes("complete") ? "" : saveMessage.startsWith("Error") ? "text-red-400" : "text-gray-500")} style={{ color: (saveMessage === "Saved!" || saveMessage.includes("complete")) ? BRAND : undefined }}>{saveMessage}</p>
           <button onClick={handleSave} disabled={saving} className="px-8 py-4 bg-white text-black font-bold tracking-wider text-sm rounded hover:bg-gray-200 transition disabled:opacity-50 disabled:cursor-not-allowed">
             {saving ? "SAVING..." : "SAVE CHANGES"}
           </button>
