@@ -1,5 +1,6 @@
 import { supabase } from "../../lib/supabase";
 import RequestSongButton from "./RequestSongButton";
+import TipModal from "./TipModal";
 
 export default async function DJProfilePage({
   params,
@@ -113,7 +114,7 @@ export default async function DJProfilePage({
         {dj.is_live ? (
           <div className="space-y-3">
             <RequestSongButton djId={dj.id} djName={dj.stage_name} />
-            <button className="w-full bg-transparent text-white border border-white/30 font-bold tracking-wider text-sm py-5 rounded hover:bg-white/5 transition">SEND A TIP</button>
+            <TipModal djId={dj.id} djName={dj.stage_name} />
           </div>
         ) : (
           <div className="text-center">
