@@ -10,7 +10,6 @@ import {
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 const BRAND = "#00897B";
-
 const PRESET_AMOUNTS = [5, 10, 20, 50];
 
 function CheckoutForm({ amount, djName, onSuccess, onCancel }: {
@@ -28,19 +27,16 @@ function CheckoutForm({ amount, djName, onSuccess, onCancel }: {
     if (!stripe || !elements) return;
     setProcessing(true);
     setError("");
-
     const { error: submitError } = await elements.submit();
     if (submitError) {
       setError(submitError.message || "Payment failed");
       setProcessing(false);
       return;
     }
-
     const { error: confirmError } = await stripe.confirmPayment({
       elements,
       redirect: "if_required",
     });
-
     if (confirmError) {
       setError(confirmError.message || "Payment failed");
       setProcessing(false);
@@ -74,8 +70,12 @@ function CheckoutForm({ amount, djName, onSuccess, onCancel }: {
   );
 }
 
-export default function TipModal({ djId, djName }: { djId: string; djName: string }) {
-  const [open, setOpen] = useState(false);
+export default function TipModal({ djId, djName, onClose }: {
+  djId: string;
+  djName: string;
+  onClose?: () => void;
+}) {
+  const [open, setOpen] = useState(!onClose);
   const [amount, setAmount] = useState(10);
   const [customAmount, setCustomAmount] = useState("");
   const [clientSecret, setClientSecret] = useState("");
@@ -115,9 +115,10 @@ export default function TipModal({ djId, djName }: { djId: string; djName: strin
     setCustomAmount("");
     setAmount(10);
     setError("");
+    if (onClose) onClose();
   };
 
-  if (!open) {
+  if (!open && !onClose) {
     return (
       <button
         onClick={() => setOpen(true)}
@@ -128,6 +129,8 @@ export default function TipModal({ djId, djName }: { djId: string; djName: strin
       </button>
     );
   }
+
+  if (!open) return null;
 
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
@@ -182,10 +185,7 @@ export default function TipModal({ djId, djName }: { djId: string; djName: strin
             stripe={stripePromise}
             options={{
               clientSecret,
-              appearance: {
-                theme: "night",
-                variables: { colorPrimary: BRAND },
-              },
+              appearance: { theme: "night", variables: { colorPrimary: BRAND } },
             }}
           >
             <CheckoutForm
