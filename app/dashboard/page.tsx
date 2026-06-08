@@ -285,7 +285,7 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {pendingTransfers.length > 0         {isLive && (        {isLive && ( (
+        {pendingTransfers.length > 0 && (
           <div className="rounded-2xl p-5 mb-8" style={{ background: "rgba(250,199,117,0.1)", border: "1px solid rgba(250,199,117,0.4)" }}>
             <p className="font-bold text-white mb-1">💸 You have got money waiting!</p>
             <p className="text-sm text-gray-300 mb-3">Someone tipped you but you have not connected your bank yet. Do not leave your bread, your paper, your dough, your pesos, your chicken on the table — connect now and get paid.</p>
@@ -428,7 +428,7 @@ export default function DashboardPage() {
               </button>
             </div>
 
-            {pendingTransfers.length > 0         {isLive && (        {isLive && ( (
+            {pendingTransfers.length > 0 && (
           <div className="rounded-2xl p-5 mb-8" style={{ background: "rgba(250,199,117,0.1)", border: "1px solid rgba(250,199,117,0.4)" }}>
             <p className="font-bold text-white mb-1">💸 You have got money waiting!</p>
             <p className="text-sm text-gray-300 mb-3">Someone tipped you but you have not connected your bank yet. Do not leave your bread, your paper, your dough, your pesos, your chicken on the table — connect now and get paid.</p>
