@@ -2,6 +2,17 @@
 
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
+import { loadStripe } from "@stripe/stripe-js";
+import {
+  Elements,
+  PaymentElement,
+  useStripe,
+  useElements,
+} from "@stripe/react-stripe-js";
+
+const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
+const BRAND = "#00897B";
+const TIP_OPTIONS = [2, 5, 10, 20];
 
 type Props = {
   djId: string;
@@ -11,38 +22,90 @@ type Props = {
   startAtTip?: boolean;
 };
 
-const TIP_OPTIONS = [2, 5, 10, 20];
-const BRAND_GREEN = "#00897B";
+function CheckoutForm({ amount, djName, onSuccess, onCancel }: {
+  amount: number;
+  djName: string;
+  onSuccess: () => void;
+  onCancel: () => void;
+}) {
+  const stripe = useStripe();
+  const elements = useElements();
+  const [processing, setProcessing] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async () => {
+    if (!stripe || !elements) return;
+    setProcessing(true);
+    setError("");
+    const { error: submitError } = await elements.submit();
+    if (submitError) {
+      setError(submitError.message || "Payment failed");
+      setProcessing(false);
+      return;
+    }
+    const { error: confirmError } = await stripe.confirmPayment({
+      elements,
+      redirect: "if_required",
+    });
+    if (confirmError) {
+      setError(confirmError.message || "Payment failed");
+      setProcessing(false);
+    } else {
+      onSuccess();
+    }
+  };
+
+  return (
+    <div>
+      <div className="flex justify-between items-center mb-4">
+        <p className="text-gray-400 text-sm">
+          Sending <span className="text-white font-bold">${amount}</span> tip to {djName}
+        </p>
+        <button onClick={onCancel} className="text-gray-500 hover:text-white text-2xl leading-none">×</button>
+      </div>
+      <PaymentElement />
+      {error && <p className="text-red-400 text-xs mt-3">{error}</p>}
+      <button
+        onClick={handleSubmit}
+        disabled={processing || !stripe}
+        className="w-full mt-6 py-3 rounded font-bold tracking-wider text-white text-sm transition disabled:opacity-50"
+        style={{ background: BRAND }}
+      >
+        {processing ? "PROCESSING..." : `TIP $${amount}`}
+      </button>
+    </div>
+  );
+}
 
 export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip = false }: Props) {
-  const [step, setStep] = useState<"song" | "tip" | "success">(startAtTip ? "tip" : "song");
+  const [step, setStep] = useState<"song" | "tip" | "payment" | "success">(startAtTip ? "tip" : "song");
   const [songTitle, setSongTitle] = useState("");
   const [artist, setArtist] = useState("");
   const [patronName, setPatronName] = useState("");
   const [message, setMessage] = useState("");
   const [tipChoice, setTipChoice] = useState<"add" | "skip" | null>(null);
-  const [tipAmount, setTipAmount] = useState<number | null>(null);
+  const [tipAmount, setTipAmount] = useState<number>(0);
   const [customTip, setCustomTip] = useState("");
+  const [clientSecret, setClientSecret] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
   const isTipOnly = startAtTip;
 
-  const handleSongPageAction = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSongPageAction = async () => {
     if (!songTitle.trim()) {
       setError("Song title is required");
       return;
     }
     setError("");
-    if (tipChoice === "add") {
-      setStep("tip");
+    if (tipChoice === "skip" || tipChoice === null) {
+      await submitRequest(0);
     } else {
-      handleSubmit(0);
+      setStep("tip");
     }
   };
 
-  const handleSubmit = async (finalTip: number) => {
+  const submitRequest = async (finalTip: number) => {
     setSubmitting(true);
     setError("");
 
@@ -55,44 +118,69 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
       dj_id: djId,
       status: "pending",
       tip_amount: finalTip,
+      song_title: isTipOnly ? "[Tip only]" : songTitle.trim(),
+      artist: isTipOnly ? null : (artist.trim() || null),
+      comment: isTipOnly
+        ? (patronName.trim() ? "Tip from " + patronName.trim() : "Tip")
+        : comment,
     };
 
-    if (isTipOnly) {
-      insertData.song_title = "[Tip only]";
-      insertData.artist = null;
-      insertData.comment = patronName.trim() ? "Tip from " + patronName.trim() : "Tip";
-    } else {
-      insertData.song_title = songTitle.trim();
-      insertData.artist = artist.trim() || null;
-      insertData.comment = comment;
-    }
-
     const { error: insertError } = await supabase.from("song_requests").insert(insertData);
+    setSubmitting(false);
 
     if (insertError) {
       setError(insertError.message);
-      setSubmitting(false);
-      return;
+      return false;
     }
-
-    setTipAmount(finalTip);
-    setStep("success");
-    setTimeout(() => {
-      window.location.href = "/dj/" + djSlug;
-    }, 2000);
+    return true;
   };
 
-  const handlePickTip = (amount: number) => {
-    handleSubmit(amount);
+  const handlePickTip = async (amount: number) => {
+    setTipAmount(amount);
+    const ok = await submitRequest(amount);
+    if (!ok) return;
+    await startStripePayment(amount);
   };
 
-  const handleCustomTip = () => {
+  const handleCustomTip = async () => {
     const amt = parseFloat(customTip);
     if (isNaN(amt) || amt < 1) {
       setError("Enter a valid amount ($1+)");
       return;
     }
-    handleSubmit(amt);
+    setTipAmount(amt);
+    const ok = await submitRequest(amt);
+    if (!ok) return;
+    await startStripePayment(amt);
+  };
+
+  const startStripePayment = async (amount: number) => {
+    setSubmitting(true);
+    setError("");
+    try {
+      const res = await fetch("/api/stripe/create-payment-intent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ djId, amount: Math.round(amount * 100) }),
+      });
+      const data = await res.json();
+      if (data.clientSecret) {
+        setClientSecret(data.clientSecret);
+        setStep("payment");
+      } else {
+        setError(data.error || "Could not start payment");
+        setStep("success");
+      }
+    } catch {
+      setError("Could not connect to payment service");
+      setStep("success");
+    }
+    setSubmitting(false);
+  };
+
+  const handleSkipTip = async () => {
+    const ok = await submitRequest(0);
+    if (ok) setStep("success");
   };
 
   return (
@@ -101,33 +189,28 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
       onClick={onClose}
     >
       <div
-        className="bg-zinc-950 rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md max-h-[90vh] overflow-hidden flex flex-col"
-        style={{ border: "1px solid " + BRAND_GREEN + "4D" }}
+        className="bg-zinc-950 rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md max-h-[90vh] overflow-y-auto flex flex-col"
+        style={{ border: "1px solid " + BRAND + "4D" }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-white/5 flex-shrink-0">
           <div>
-            <p className="text-[10px] tracking-[0.25em] uppercase font-medium" style={{ color: BRAND_GREEN }}>
+            <p className="text-[10px] tracking-[0.25em] uppercase font-medium" style={{ color: BRAND }}>
               {isTipOnly ? "Tipping" : "Requesting from"}
             </p>
             <p className="text-sm font-bold text-white">{djName}</p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-white text-2xl leading-none">
-            ×
-          </button>
+          <button onClick={onClose} className="text-gray-400 hover:text-white text-2xl leading-none">×</button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-5 py-5">
+        <div className="flex-1 px-5 py-5">
 
           {step === "song" && (
-            <form onSubmit={handleSongPageAction} className="space-y-4">
+            <div className="space-y-4">
               <div>
-                <label className="text-[10px] uppercase tracking-widest text-gray-500 block mb-2">
-                  Song Title *
-                </label>
+                <label className="text-[10px] uppercase tracking-widest text-gray-500 block mb-2">Song Title *</label>
                 <input
                   type="text"
-                  required
                   value={songTitle}
                   onChange={(e) => setSongTitle(e.target.value)}
                   placeholder="What do you want to hear?"
@@ -137,9 +220,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                 />
               </div>
               <div>
-                <label className="text-[10px] uppercase tracking-widest text-gray-500 block mb-2">
-                  Artist
-                </label>
+                <label className="text-[10px] uppercase tracking-widest text-gray-500 block mb-2">Artist</label>
                 <input
                   type="text"
                   value={artist}
@@ -150,9 +231,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                 />
               </div>
               <div>
-                <label className="text-[10px] uppercase tracking-widest text-gray-500 block mb-2">
-                  Your Name
-                </label>
+                <label className="text-[10px] uppercase tracking-widest text-gray-500 block mb-2">Your Name</label>
                 <input
                   type="text"
                   value={patronName}
@@ -163,9 +242,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                 />
               </div>
               <div>
-                <label className="text-[10px] uppercase tracking-widest text-gray-500 block mb-2">
-                  Message
-                </label>
+                <label className="text-[10px] uppercase tracking-widest text-gray-500 block mb-2">Message</label>
                 <textarea
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
@@ -175,11 +252,8 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                   className="w-full bg-zinc-900 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none transition resize-none"
                 />
               </div>
-
               <div className="pt-2">
-                <p className="text-[10px] uppercase tracking-widest text-gray-500 block mb-2 text-center">
-                  Want to tip the DJ?
-                </p>
+                <p className="text-[10px] uppercase tracking-widest text-gray-500 block mb-2 text-center">Want to tip the DJ?</p>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
@@ -187,8 +261,8 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                     className="py-3 rounded font-bold tracking-wider text-xs transition"
                     style={{
                       background: tipChoice === "skip" ? "rgba(0, 137, 123, 0.15)" : "transparent",
-                      border: "1px solid " + (tipChoice === "skip" ? BRAND_GREEN : "rgba(255, 255, 255, 0.15)"),
-                      color: tipChoice === "skip" ? BRAND_GREEN : "#aaa",
+                      border: "1px solid " + (tipChoice === "skip" ? BRAND : "rgba(255, 255, 255, 0.15)"),
+                      color: tipChoice === "skip" ? BRAND : "#aaa",
                     }}
                   >
                     SKIP TIP
@@ -199,19 +273,28 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                     className="py-3 rounded font-bold tracking-wider text-xs transition"
                     style={{
                       background: tipChoice === "add" ? "rgba(0, 137, 123, 0.15)" : "transparent",
-                      border: "1px solid " + (tipChoice === "add" ? BRAND_GREEN : "rgba(255, 255, 255, 0.15)"),
-                      color: tipChoice === "add" ? BRAND_GREEN : "#aaa",
+                      border: "1px solid " + (tipChoice === "add" ? BRAND : "rgba(255, 255, 255, 0.15)"),
+                      color: tipChoice === "add" ? BRAND : "#aaa",
                     }}
                   >
                     ADD TIP
                   </button>
                 </div>
               </div>
-
-              {error && (
-                <p className="text-xs text-red-400">{error}</p>
-              )}
-            </form>
+              {error && <p className="text-xs text-red-400">{error}</p>}
+              <button
+                onClick={handleSongPageAction}
+                disabled={submitting || tipChoice === null}
+                className="w-full text-white font-bold tracking-wider text-sm py-4 rounded transition disabled:opacity-40"
+                style={{ background: tipChoice === null ? "#3a5d4d" : BRAND }}
+              >
+                {tipChoice === null
+                  ? "PICK SKIP OR ADD TIP ABOVE"
+                  : tipChoice === "skip"
+                  ? (submitting ? "SUBMITTING..." : "SUBMIT REQUEST")
+                  : "NEXT →"}
+              </button>
+            </div>
           )}
 
           {step === "tip" && (
@@ -224,12 +307,9 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                   {isTipOnly ? "DJs love it" : "Add to your request"}
                 </p>
               </div>
-
               {isTipOnly && (
                 <div>
-                  <label className="text-[10px] uppercase tracking-widest text-gray-500 block mb-2">
-                    Your Name (optional)
-                  </label>
+                  <label className="text-[10px] uppercase tracking-widest text-gray-500 block mb-2">Your Name (optional)</label>
                   <input
                     type="text"
                     value={patronName}
@@ -240,7 +320,6 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                   />
                 </div>
               )}
-
               <div className="grid grid-cols-2 gap-2">
                 {TIP_OPTIONS.map((amount) => (
                   <button
@@ -253,30 +332,19 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                       border: "1px solid rgba(0, 137, 123, 0.4)",
                       color: "white",
                     }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = "rgba(0, 137, 123, 0.25)";
-                      e.currentTarget.style.borderColor = BRAND_GREEN;
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = "rgba(0, 137, 123, 0.1)";
-                      e.currentTarget.style.borderColor = "rgba(0, 137, 123, 0.4)";
-                    }}
                   >
                     ${amount}
                   </button>
                 ))}
               </div>
               <div>
-                <p className="text-[10px] uppercase tracking-widest text-gray-500 block mb-2 text-center">
-                  Or custom amount
-                </p>
+                <p className="text-[10px] uppercase tracking-widest text-gray-500 block mb-2 text-center">Or custom amount</p>
                 <div className="flex gap-2">
                   <div className="flex-1 bg-zinc-900 border border-white/10 rounded flex items-center overflow-hidden">
                     <span className="px-3 py-3 text-gray-500">$</span>
                     <input
                       type="number"
                       min="1"
-                      step="1"
                       value={customTip}
                       onChange={(e) => setCustomTip(e.target.value)}
                       placeholder="0"
@@ -288,19 +356,40 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                     onClick={handleCustomTip}
                     disabled={submitting || !customTip}
                     className="text-white px-4 rounded font-semibold text-sm transition disabled:opacity-30"
-                    style={{ background: BRAND_GREEN }}
+                    style={{ background: BRAND }}
                   >
                     SEND
                   </button>
                 </div>
               </div>
-              {error && (
-                <p className="text-xs text-red-400 text-center">{error}</p>
+              {!isTipOnly && (
+                <button
+                  onClick={handleSkipTip}
+                  disabled={submitting}
+                  className="w-full py-2 text-gray-500 text-xs hover:text-gray-300 transition"
+                >
+                  {submitting ? "Submitting..." : "Skip tip, just send request"}
+                </button>
               )}
-              <p className="text-[10px] text-center text-gray-600">
-                Tips are not processed yet — payment coming soon. Your DJ will see the amount.
-              </p>
+              {error && <p className="text-xs text-red-400 text-center">{error}</p>}
             </div>
+          )}
+
+          {step === "payment" && clientSecret && (
+            <Elements
+              stripe={stripePromise}
+              options={{
+                clientSecret,
+                appearance: { theme: "night", variables: { colorPrimary: BRAND } },
+              }}
+            >
+              <CheckoutForm
+                amount={tipAmount}
+                djName={djName}
+                onSuccess={() => setStep("success")}
+                onCancel={() => setStep("tip")}
+              />
+            </Elements>
           )}
 
           {step === "success" && (
@@ -309,37 +398,25 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                 className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-5"
                 style={{ background: "rgba(0, 137, 123, 0.2)" }}
               >
-                <span className="text-3xl" style={{ color: BRAND_GREEN }}>✓</span>
+                <span className="text-3xl" style={{ color: BRAND }}>✓</span>
               </div>
               <p className="text-xl font-semibold text-white mb-2">
                 {isTipOnly ? "Tip sent!" : "Request sent!"}
               </p>
               <p className="text-sm text-gray-400 mb-1">
-                {tipAmount && tipAmount > 0 ? "$" + tipAmount + " to " + djName : "Sent"}
+                {tipAmount > 0 ? "$" + tipAmount + " tip to " + djName : "Sent to " + djName}
               </p>
-              <p className="text-xs text-gray-500 mt-6">Taking you to {djName}&apos;s page...</p>
+              <button
+                onClick={() => { window.location.href = "/dj/" + djSlug; }}
+                className="mt-6 px-6 py-2 rounded font-bold tracking-wider text-white text-sm"
+                style={{ background: BRAND }}
+              >
+                VIEW DJ PAGE
+              </button>
             </div>
           )}
 
         </div>
-
-        {step === "song" && (
-          <div className="px-5 py-4 border-t border-white/5 flex-shrink-0">
-            <button
-              onClick={handleSongPageAction}
-              disabled={submitting || tipChoice === null}
-              className="w-full text-white font-bold tracking-wider text-sm py-4 rounded transition disabled:opacity-40 disabled:cursor-not-allowed"
-              style={{ background: tipChoice === null ? "#3a5d4d" : BRAND_GREEN }}
-            >
-              {tipChoice === null
-                ? "PICK SKIP OR ADD TIP ABOVE"
-                : tipChoice === "skip"
-                ? (submitting ? "SUBMITTING..." : "SUBMIT REQUEST")
-                : "NEXT →"}
-            </button>
-          </div>
-        )}
-
       </div>
     </div>
   );
