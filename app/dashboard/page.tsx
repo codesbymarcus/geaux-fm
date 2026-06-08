@@ -482,30 +482,6 @@ export default function DashboardPage() {
         </section>
       </div>
 
-      <section className="mb-12">
-        <h2 className="text-xs uppercase tracking-widest text-gray-500 mb-4">Tips Received</h2>
-        <div className="bg-zinc-900 border border-white/5 rounded p-6">
-          {tips.length === 0 ? (
-            <p className="text-sm text-gray-500 text-center">No tips yet — share your profile link to start earning</p>
-          ) : (
-            <div>
-              <div className="flex justify-between items-center mb-4">
-                <p className="text-sm text-gray-400">Total earned</p>
-                <p className="text-lg font-bold" style={{ color: BRAND }}>${(tips.reduce((sum, t) => sum + t.amount, 0) / 100).toFixed(2)}</p>
-              </div>
-              <div className="space-y-2">
-                {tips.slice(0, 10).map((tip) => (
-                  <div key={tip.id} className="flex justify-between items-center py-2 border-b border-white/5 last:border-0">
-                    <p className="text-xs text-gray-500">{new Date(tip.created_at).toLocaleDateString()}</p>
-                    <p className="text-sm font-bold text-white">${(tip.amount / 100).toFixed(2)}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
-
       <div className="fixed bottom-0 left-0 right-0 bg-zinc-950 py-4 px-6 border-t border-white/5 z-10">
         <div className="max-w-3xl mx-auto flex items-center justify-between gap-4">
           <p className={"text-xs flex-1 " + (saveMessage === "Saved!" || saveMessage.includes("complete") ? "" : saveMessage.startsWith("Error") ? "text-red-400" : "text-gray-500")} style={{ color: (saveMessage === "Saved!" || saveMessage.includes("complete")) ? BRAND : undefined }}>{saveMessage}</p>
