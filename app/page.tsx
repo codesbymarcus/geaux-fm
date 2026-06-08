@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { supabase } from "./lib/supabase";
 import RequestModal from "./components/RequestModal";
+import TipModal from "./dj/[stage_name]/TipModal";
 
 type SearchResult = {
   id: string;
@@ -133,7 +134,7 @@ export default function LandingPage() {
   const [nearbyDJ, setNearbyDJ] = useState<SearchResult | null>(null);
   const [geoTried, setGeoTried] = useState(false);
   const [showRequestModal, setShowRequestModal] = useState(false);
-  const [modalMode, setModalMode] = useState<"request" | "tip">("request");
+  const [showTipModal, setShowTipModal] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -279,7 +280,7 @@ export default function LandingPage() {
 
             {nearbyDJ && !showDropdown ? (
               <div className="p-5 sm:p-6">
-                <div className="flex items-start gap-3 mb-4">
+                <Link href={"/dj/" + nearbyDJ.url_slug} className="flex items-start gap-3 mb-4 hover:opacity-80 transition">
                   <div className="w-14 h-12 sm:w-20 sm:h-16 rounded p-1.5 flex-shrink-0" style={{ background: "rgba(0, 137, 123, 0.1)", border: "1px solid rgba(0, 137, 123, 0.25)" }}>
                     <FullTurntable />
                   </div>
@@ -292,13 +293,13 @@ export default function LandingPage() {
                       </span>
                     </div>
                     <h2 className="text-lg sm:text-xl font-semibold text-white truncate">{nearbyDJ.stage_name}</h2>
-                    <p className="text-xs truncate" style={{ color: "rgba(0, 137, 123, 0.7)" }}>@{nearbyDJ.url_slug}</p>
+                    <p className="text-xs truncate" style={{ color: "rgba(0, 137, 123, 0.7)" }}>@{nearbyDJ.url_slug} →</p>
                   </div>
-                </div>
+                </Link>
 
                 <div className="grid grid-cols-2 gap-2 mb-3">
                   <button
-                    onClick={() => { setModalMode("request"); setShowRequestModal(true); }}
+                    onClick={() => setShowRequestModal(true)}
                     className="text-white px-4 py-3.5 rounded font-semibold tracking-wider text-xs transition flex items-center justify-center gap-2"
                     style={{ background: "#00897B" }}
                   >
@@ -306,7 +307,7 @@ export default function LandingPage() {
                     REQUEST SONG
                   </button>
                   <button
-                    onClick={() => { setModalMode("tip"); setShowRequestModal(true); }}
+                    onClick={() => setShowTipModal(true)}
                     className="bg-transparent text-white px-4 py-3.5 rounded font-semibold tracking-wider text-xs transition flex items-center justify-center gap-2"
                     style={{ border: "1px solid rgba(0, 137, 123, 0.5)" }}
                   >
@@ -464,8 +465,16 @@ export default function LandingPage() {
           djId={nearbyDJ.id}
           djName={nearbyDJ.stage_name}
           djSlug={nearbyDJ.url_slug}
-          startAtTip={modalMode === "tip"}
+          startAtTip={false}
           onClose={() => setShowRequestModal(false)}
+        />
+      )}
+
+      {showTipModal && nearbyDJ && (
+        <TipModal
+          djId={nearbyDJ.id}
+          djName={nearbyDJ.stage_name}
+          onClose={() => setShowTipModal(false)}
         />
       )}
     </div>
