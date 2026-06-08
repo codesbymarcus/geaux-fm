@@ -269,7 +269,7 @@ export default function DashboardPage() {
           <p className="text-xs uppercase tracking-widest text-gray-400 mb-1">Total Tips Earned</p>
           <p className="text-5xl font-bold text-white mb-1">${(tips.reduce((sum, t) => sum + t.amount, 0) / 100).toFixed(2)}</p>
           <p className="text-xs mb-4" style={{ color: "rgba(0,137,123,0.8)" }}>{tips.length} tip{tips.length !== 1 ? "s" : ""} received</p>
-          {tips.length > 0         <p className="text-sm text-gray-500 mb-12">Manage your profile, go live, and update your info.</p>        <p className="text-sm text-gray-500 mb-12">Manage your profile, go live, and update your info.</p> (
+          {tips.length > 0 && (
             <div className="space-y-2">
               {tips.slice(0, 3).map((tip) => (
                 <div key={tip.id} className="flex justify-between items-center py-1.5 border-b border-white/5 last:border-0">
@@ -279,7 +279,7 @@ export default function DashboardPage() {
               ))}
             </div>
           )}
-          {tips.length === 0         <p className="text-sm text-gray-500 mb-12">Manage your profile, go live, and update your info.</p>        <p className="text-sm text-gray-500 mb-12">Manage your profile, go live, and update your info.</p> (
+          {tips.length === 0 && (
             <p className="text-xs text-gray-500">Share your profile link to start earning tips 💸</p>
           )}
         </div>
