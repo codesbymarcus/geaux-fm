@@ -11,6 +11,14 @@ type Tip = {
   status: string;
 };
 
+type PendingTransfer = {
+  id: string;
+  amount: number;
+  dj_amount: number;
+  created_at: string;
+  status: string;
+};
+
 type SongRequest = {
   id: string;
   song_title: string;
@@ -60,7 +68,7 @@ export default function DashboardPage() {
 
   const [requests, setRequests] = useState<SongRequest[]>([]);
   const [tips, setTips] = useState<Tip[]>([]);
-  const [pendingTransfers, setPendingTransfers] = useState<{id: string; dj_amount: number; amount: number; created_at: string}[]>([]);
+  const [pendingTransfers, setPendingTransfers] = useState<PendingTransfer[]>([]);
 
   const sanitizeSlug = (input: string) => input.toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-");
   const autoGenerateSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -109,6 +117,21 @@ export default function DashboardPage() {
           .in("status", ["pending", "playing"])
           .order("created_at", { ascending: false });
         if (reqs) setRequests(reqs);
+
+        const { data: tipsData } = await supabase
+          .from("tips")
+          .select("*")
+          .eq("dj_id", dj.id)
+          .order("created_at", { ascending: false })
+          .limit(50);
+        if (tipsData) setTips(tipsData);
+
+        const { data: pendingData } = await supabase
+          .from("pending_transfers")
+          .select("*")
+          .eq("dj_id", dj.id)
+          .eq("status", "pending");
+        if (pendingData) setPendingTransfers(pendingData);
       }
       setLoading(false);
 
@@ -161,11 +184,7 @@ export default function DashboardPage() {
       const res = await fetch("/api/stripe/onboard", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          djId,
-          email: djEmail,
-          returnUrl: window.location.origin,
-        }),
+        body: JSON.stringify({ djId, email: djEmail, returnUrl: window.location.origin }),
       });
       const data = await res.json();
       if (data.success && data.onboardUrl) {
@@ -174,7 +193,7 @@ export default function DashboardPage() {
         setSaveMessage("Error: " + (data.error || "Could not start Stripe onboarding"));
         setStripeBusy(false);
       }
-    } catch (err) {
+    } catch {
       setSaveMessage("Error: Could not connect to Stripe");
       setStripeBusy(false);
     }
@@ -247,6 +266,8 @@ export default function DashboardPage() {
   }
 
   const pendingCount = requests.filter((r) => r.status === "pending").length;
+  const totalEarned = tips.reduce((sum, t) => sum + t.amount, 0);
+  const pendingAmount = pendingTransfers.reduce((sum, t) => sum + t.dj_amount, 0);
 
   return (
     <div className="min-h-screen bg-zinc-950 text-white">
@@ -266,9 +287,10 @@ export default function DashboardPage() {
         <h1 className="text-3xl font-light tracking-tight mb-2">Welcome back{stageName ? ", " + stageName : ""}</h1>
         <p className="text-sm text-gray-500 mb-8">Manage your profile, go live, and update your info.</p>
 
-        <div className="rounded-2xl p-6 mb-12 relative overflow-hidden" style={{ background: "linear-gradient(135deg, rgba(0,137,123,0.25) 0%, rgba(0,137,123,0.05) 100%)", border: "1px solid rgba(0,137,123,0.4)" }}>
+        {/* Earnings Hero Card */}
+        <div className="rounded-2xl p-6 mb-6 relative overflow-hidden" style={{ background: "linear-gradient(135deg, rgba(0,137,123,0.25) 0%, rgba(0,137,123,0.05) 100%)", border: "1px solid rgba(0,137,123,0.4)" }}>
           <p className="text-xs uppercase tracking-widest text-gray-400 mb-1">Total Tips Earned</p>
-          <p className="text-5xl font-bold text-white mb-1">${(tips.reduce((sum, t) => sum + t.amount, 0) / 100).toFixed(2)}</p>
+          <p className="text-5xl font-bold text-white mb-1">${(totalEarned / 100).toFixed(2)}</p>
           <p className="text-xs mb-4" style={{ color: "rgba(0,137,123,0.8)" }}>{tips.length} tip{tips.length !== 1 ? "s" : ""} received</p>
           {tips.length > 0 && (
             <div className="space-y-2">
@@ -285,11 +307,12 @@ export default function DashboardPage() {
           )}
         </div>
 
+        {/* Pending Transfer Warning */}
         {pendingTransfers.length > 0 && (
           <div className="rounded-2xl p-5 mb-8" style={{ background: "rgba(250,199,117,0.1)", border: "1px solid rgba(250,199,117,0.4)" }}>
-            <p className="font-bold text-white mb-1">💸 You have got money waiting!</p>
-            <p className="text-sm text-gray-300 mb-3">Someone tipped you but you have not connected your bank yet. Do not leave your bread, your paper, your dough, your pesos, your chicken on the table — connect now and get paid.</p>
-            <p className="text-xs text-yellow-300 mb-4">Amount waiting: ${(pendingTransfers.reduce((sum, t) => sum + t.dj_amount, 0) / 100).toFixed(2)}</p>
+            <p className="font-bold text-white mb-1">💸 You&apos;ve got money waiting!</p>
+            <p className="text-sm text-gray-300 mb-3">Someone tipped you but you haven&apos;t connected your bank yet. Don&apos;t leave your bread, your paper, your dough, your pesos, your chicken on the table — connect now and get paid.</p>
+            <p className="text-xs text-yellow-300 mb-4">Amount waiting: ${(pendingAmount / 100).toFixed(2)}</p>
             <button
               onClick={handleStripeConnect}
               disabled={stripeBusy}
@@ -301,7 +324,7 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {isLive         {isLive         {isLive && (        {isLive && ( (        {isLive         {isLive && (        {isLive && ( ( (
+        {isLive && (
           <section className="mb-12">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xs uppercase tracking-widest text-gray-500">Incoming Requests</h2>
@@ -363,12 +386,7 @@ export default function DashboardPage() {
               <>
                 <p className="text-sm font-bold mb-1">Connect your bank to receive tips</p>
                 <p className="text-xs text-gray-500 mb-4">Stripe handles all verification and payouts. Takes about 5 minutes.</p>
-                <button
-                  onClick={handleStripeConnect}
-                  disabled={stripeBusy}
-                  className="text-white font-bold tracking-wider text-sm py-3 px-6 rounded transition disabled:opacity-50"
-                  style={{ background: BRAND }}
-                >
+                <button onClick={handleStripeConnect} disabled={stripeBusy} className="text-white font-bold tracking-wider text-sm py-3 px-6 rounded transition disabled:opacity-50" style={{ background: BRAND }}>
                   {stripeBusy ? "STARTING..." : "CONNECT BANK ACCOUNT →"}
                 </button>
               </>
@@ -387,11 +405,7 @@ export default function DashboardPage() {
                   <p className="text-sm font-bold text-yellow-400">Verification pending</p>
                 </div>
                 <p className="text-xs text-gray-500 mb-4">Stripe is reviewing your info. This usually takes a few minutes to a few days.</p>
-                <button
-                  onClick={handleStripeConnect}
-                  disabled={stripeBusy}
-                  className="bg-white/5 border border-white/10 text-gray-300 text-xs font-bold tracking-wider py-2 px-4 rounded hover:bg-white/10 transition disabled:opacity-50"
-                >
+                <button onClick={handleStripeConnect} disabled={stripeBusy} className="bg-white/5 border border-white/10 text-gray-300 text-xs font-bold tracking-wider py-2 px-4 rounded hover:bg-white/10 transition disabled:opacity-50">
                   {stripeBusy ? "..." : "VIEW DETAILS"}
                 </button>
               </>
@@ -402,12 +416,7 @@ export default function DashboardPage() {
                   <p className="text-sm font-bold text-yellow-400">Onboarding incomplete</p>
                 </div>
                 <p className="text-xs text-gray-500 mb-4">You started Stripe onboarding but didn&apos;t finish. Pick up where you left off.</p>
-                <button
-                  onClick={handleStripeConnect}
-                  disabled={stripeBusy}
-                  className="text-white font-bold tracking-wider text-sm py-3 px-6 rounded transition disabled:opacity-50"
-                  style={{ background: BRAND }}
-                >
+                <button onClick={handleStripeConnect} disabled={stripeBusy} className="text-white font-bold tracking-wider text-sm py-3 px-6 rounded transition disabled:opacity-50" style={{ background: BRAND }}>
                   {stripeBusy ? "OPENING..." : "FINISH ONBOARDING →"}
                 </button>
               </>
@@ -427,24 +436,7 @@ export default function DashboardPage() {
                 <span className={"absolute top-1 w-5 h-5 rounded-full bg-white transition " + (isLive ? "left-8" : "left-1")} />
               </button>
             </div>
-
-            {pendingTransfers.length > 0 && (
-          <div className="rounded-2xl p-5 mb-8" style={{ background: "rgba(250,199,117,0.1)", border: "1px solid rgba(250,199,117,0.4)" }}>
-            <p className="font-bold text-white mb-1">💸 You have got money waiting!</p>
-            <p className="text-sm text-gray-300 mb-3">Someone tipped you but you have not connected your bank yet. Do not leave your bread, your paper, your dough, your pesos, your chicken on the table — connect now and get paid.</p>
-            <p className="text-xs text-yellow-300 mb-4">Amount waiting: ${(pendingTransfers.reduce((sum, t) => sum + t.dj_amount, 0) / 100).toFixed(2)}</p>
-            <button
-              onClick={handleStripeConnect}
-              disabled={stripeBusy}
-              className="px-6 py-2 rounded font-bold tracking-wider text-black text-sm transition disabled:opacity-50"
-              style={{ background: "#FAC775" }}
-            >
-              {stripeBusy ? "OPENING..." : "CONNECT BANK NOW →"}
-            </button>
-          </div>
-        )}
-
-        {isLive         {isLive         {isLive && (        {isLive && ( (        {isLive         {isLive && (        {isLive && ( ( (
+            {isLive && (
               <div className="mb-4 flex items-center gap-2 text-xs">
                 {geoStatus === "requesting" && (<><span className="w-1.5 h-1.5 bg-yellow-400 rounded-full animate-pulse" /><span className="text-yellow-400">Getting your location...</span></>)}
                 {geoStatus === "granted" && (<><span className="w-1.5 h-1.5 rounded-full" style={{ background: BRAND }} /><span style={{ color: BRAND }}>Location ON · Patrons nearby can find you</span></>)}
@@ -452,7 +444,6 @@ export default function DashboardPage() {
                 {geoStatus === "none" && (<><span className="w-1.5 h-1.5 bg-gray-500 rounded-full" /><span className="text-gray-400">Toggle live to enable location</span></>)}
               </div>
             )}
-
             <label className="block">
               <span className="text-xs uppercase tracking-widest text-gray-500 mb-2 block">Current Venue</span>
               <input type="text" value={currentVenue} onChange={(e) => setCurrentVenue(e.target.value)} placeholder="e.g. Dahlia Lounge" className="w-full bg-zinc-950 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition" />
