@@ -75,7 +75,7 @@ export default function TipModal({ djId, djName, onClose }: {
   djName: string;
   onClose?: () => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(!!onClose);
   const [amount, setAmount] = useState(10);
   const [customAmount, setCustomAmount] = useState("");
   const [clientSecret, setClientSecret] = useState("");
