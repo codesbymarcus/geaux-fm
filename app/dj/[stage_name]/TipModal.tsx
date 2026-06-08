@@ -47,9 +47,12 @@ function CheckoutForm({ amount, djName, onSuccess, onCancel }: {
 
   return (
     <div>
-      <p className="text-center text-gray-400 text-sm mb-6">
-        Sending <span className="text-white font-bold">${amount}</span> tip to {djName}
-      </p>
+      <div className="flex justify-between items-center mb-4">
+        <p className="text-gray-400 text-sm">
+          Sending <span className="text-white font-bold">${amount}</span> to {djName}
+        </p>
+        <button onClick={onCancel} className="text-gray-500 hover:text-white text-2xl leading-none">×</button>
+      </div>
       <PaymentElement />
       {error && <p className="text-red-400 text-xs mt-3">{error}</p>}
       <button
@@ -59,12 +62,6 @@ function CheckoutForm({ amount, djName, onSuccess, onCancel }: {
         style={{ background: BRAND }}
       >
         {processing ? "PROCESSING..." : `TIP $${amount}`}
-      </button>
-      <button
-        onClick={onCancel}
-        className="w-full mt-2 py-2 text-gray-500 text-xs hover:text-gray-300 transition"
-      >
-        Cancel
       </button>
     </div>
   );
@@ -118,7 +115,7 @@ export default function TipModal({ djId, djName, onClose }: {
     if (onClose) onClose();
   };
 
-  if (!open && !onClose) {
+  if (!open) {
     return (
       <button
         onClick={() => setOpen(true)}
@@ -130,15 +127,17 @@ export default function TipModal({ djId, djName, onClose }: {
     );
   }
 
-  if (!open) return null;
-
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
       <div className="bg-zinc-900 border border-white/10 rounded-2xl w-full max-w-sm p-6 max-h-[90vh] overflow-y-auto">
+
         {step === "amount" && (
           <>
-            <h2 className="text-center font-bold tracking-wider text-lg mb-1">TIP THE DJ</h2>
-            <p className="text-center text-gray-500 text-xs mb-6">{djName}</p>
+            <div className="flex justify-between items-center mb-1">
+              <h2 className="font-bold tracking-wider text-lg">TIP THE DJ</h2>
+              <button onClick={handleClose} className="text-gray-500 hover:text-white text-2xl leading-none">×</button>
+            </div>
+            <p className="text-gray-500 text-xs mb-6">{djName}</p>
             <div className="grid grid-cols-4 gap-2 mb-4">
               {PRESET_AMOUNTS.map((a) => (
                 <button
@@ -170,12 +169,6 @@ export default function TipModal({ djId, djName, onClose }: {
               style={{ background: BRAND }}
             >
               {loading ? "LOADING..." : `CONTINUE — $${finalAmount}`}
-            </button>
-            <button
-              onClick={handleClose}
-              className="w-full mt-2 py-2 text-gray-500 text-xs hover:text-gray-300 transition"
-            >
-              Cancel
             </button>
           </>
         )}
@@ -213,6 +206,7 @@ export default function TipModal({ djId, djName, onClose }: {
             </button>
           </div>
         )}
+
       </div>
     </div>
   );
