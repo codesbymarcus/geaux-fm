@@ -159,8 +159,8 @@ export default function DashboardPage() {
         }),
       });
       const data = await res.json();
-      if (data.success && data.onboardingUrl) {
-        window.location.href = data.onboardingUrl;
+      if (data.success && data.onboardUrl) {
+        window.location.href = data.onboardUrl;
       } else {
         setSaveMessage("Error: " + (data.error || "Could not start Stripe onboarding"));
         setStripeBusy(false);
