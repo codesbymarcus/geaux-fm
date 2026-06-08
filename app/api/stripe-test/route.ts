@@ -8,14 +8,12 @@ export async function GET() {
     }
 
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-    const account = await stripe.accounts.retrieve();
+    const balance = await stripe.balance.retrieve();
 
     return NextResponse.json({
       success: true,
-      account_id: account.id,
-      country: account.country,
-      business_name: account.business_profile?.name || "Not set",
       message: "Stripe is connected! 🎉",
+      available: balance.available,
     });
   } catch (error) {
     return NextResponse.json(
