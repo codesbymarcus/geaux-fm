@@ -408,10 +408,16 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
               </p>
               <button
                 onClick={() => { window.location.href = "/dj/" + djSlug; }}
-                className="mt-6 px-6 py-2 rounded font-bold tracking-wider text-white text-sm"
+                className="w-full mt-6 px-6 py-3 rounded font-bold tracking-wider text-white text-sm"
                 style={{ background: BRAND }}
               >
-                VIEW DJ PAGE
+                GO TO DJ PAGE →
+              </button>
+              <button
+                onClick={onClose}
+                className="w-full mt-2 py-2 text-gray-500 text-xs hover:text-gray-300 transition"
+              >
+                Stay here
               </button>
             </div>
           )}
