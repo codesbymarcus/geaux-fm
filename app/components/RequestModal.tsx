@@ -99,7 +99,8 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
     }
     setError("");
     if (tipChoice === "skip" || tipChoice === null) {
-      await submitRequest(0);
+      const ok = await submitRequest(0);
+      if (ok) setStep("success");
     } else {
       setStep("tip");
     }
