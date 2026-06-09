@@ -67,9 +67,10 @@ function CheckoutForm({ amount, djName, onSuccess, onCancel }: {
   );
 }
 
-export default function TipModal({ djId, djName, onClose }: {
+export default function TipModal({ djId, djName, djSlug, onClose }: {
   djId: string;
   djName: string;
+  djSlug?: string;
   onClose?: () => void;
 }) {
   const [open, setOpen] = useState(!!onClose);
@@ -113,6 +114,18 @@ export default function TipModal({ djId, djName, onClose }: {
     setAmount(10);
     setError("");
     if (onClose) onClose();
+  };
+
+  const handleSuccess = () => {
+    setStep("success");
+  };
+
+  const handleGoToProfile = () => {
+    if (djSlug) {
+      window.location.href = "/dj/" + djSlug;
+    } else {
+      handleClose();
+    }
   };
 
   if (!open) {
@@ -184,7 +197,7 @@ export default function TipModal({ djId, djName, onClose }: {
             <CheckoutForm
               amount={finalAmount}
               djName={djName}
-              onSuccess={() => setStep("success")}
+              onSuccess={handleSuccess}
               onCancel={handleClose}
             />
           </Elements>
@@ -198,12 +211,20 @@ export default function TipModal({ djId, djName, onClose }: {
               ${finalAmount} sent to {djName}. Keep the vibes going!
             </p>
             <button
-              onClick={handleClose}
-              className="px-6 py-2 rounded font-bold tracking-wider text-white text-sm"
+              onClick={handleGoToProfile}
+              className="w-full px-6 py-3 rounded font-bold tracking-wider text-white text-sm mb-2"
               style={{ background: BRAND }}
             >
-              CLOSE
+              {djSlug ? "GO TO DJ PAGE →" : "CLOSE"}
             </button>
+            {djSlug && (
+              <button
+                onClick={handleClose}
+                className="w-full py-2 text-gray-500 text-xs hover:text-gray-300 transition"
+              >
+                Stay here
+              </button>
+            )}
           </div>
         )}
 

@@ -471,7 +471,7 @@ export default function LandingPage() {
       )}
 
       {showTipModal && nearbyDJ && (
-        <TipModal
+        <TipModal djSlug={nearbyDJ.url_slug}
           djId={nearbyDJ.id}
           djName={nearbyDJ.stage_name}
           onClose={() => setShowTipModal(false)}
