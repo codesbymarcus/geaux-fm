@@ -26,7 +26,17 @@ export default function SigninPage() {
     }
 
     if (data.user) {
-      window.location.href = "/dashboard";
+      const { data: djData } = await supabase
+        .from("djs")
+        .select("id")
+        .eq("id", data.user.id)
+        .single();
+
+      if (djData) {
+        window.location.href = "/dashboard";
+      } else {
+        window.location.href = "/patron-dashboard";
+      }
     } else {
       setError("Sign in failed. Please try again.");
       setLoading(false);

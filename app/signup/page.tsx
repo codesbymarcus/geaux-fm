@@ -49,7 +49,11 @@ export default function SignupPage() {
         });
       }
 
-      router.push("/dashboard");
+      if (role === "dj") {
+        router.push("/dashboard");
+      } else {
+        router.push("/patron-dashboard");
+      }
     }
 
     setLoading(false);
