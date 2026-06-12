@@ -115,6 +115,8 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
     if (message.trim()) commentParts.push(message.trim());
     const comment = commentParts.join(" — ") || null;
 
+    const { data: { user } } = await supabase.auth.getUser();
+
     const insertData: Record<string, unknown> = {
       dj_id: djId,
       status: "pending",
@@ -124,6 +126,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
       comment: isTipOnly
         ? (patronName.trim() ? "Tip from " + patronName.trim() : "Tip")
         : comment,
+      patron_id: user?.id || null,
     };
 
     const { error: insertError } = await supabase.from("song_requests").insert(insertData);
