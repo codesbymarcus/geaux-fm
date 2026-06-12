@@ -164,6 +164,16 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
 
     const { data: { user } } = await supabase.auth.getUser();
 
+    let patronId = null;
+    if (user) {
+      const { data: patronRow } = await supabase
+        .from("patrons")
+        .select("id")
+        .eq("id", user.id)
+        .single();
+      if (patronRow) patronId = user.id;
+    }
+
     const insertData: Record<string, unknown> = {
       dj_id: djId,
       status: "pending",
@@ -173,7 +183,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
       comment: isTipOnly
         ? (patronName.trim() ? "Tip from " + patronName.trim() : "Tip")
         : comment,
-      patron_id: user?.id || null,
+      patron_id: patronId,
     };
 
     const { error: insertError } = await supabase.from("song_requests").insert(insertData);
