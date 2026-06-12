@@ -181,7 +181,7 @@ export default function PatronDashboard() {
                 className="px-4 py-2 rounded font-bold text-xs tracking-wider text-white transition"
                 style={{ background: BRAND }}
               >
-                VIEW &rarr;
+                VIEW
               </a>
             </div>
           </div>
