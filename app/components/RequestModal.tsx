@@ -1,6 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+
+type iTunesResult = {
+  trackName: string;
+  artistName: string;
+  artworkUrl60: string;
+};
 import { supabase } from "../lib/supabase";
 import { loadStripe } from "@stripe/stripe-js";
 import {
@@ -89,8 +95,49 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
   const [clientSecret, setClientSecret] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [songSuggestions, setSongSuggestions] = useState<iTunesResult[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [searchingTunes, setSearchingTunes] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
 
   const isTipOnly = startAtTip;
+
+  useEffect(() => {
+    if (songTitle.trim().length < 2) {
+      setSongSuggestions([]);
+      return;
+    }
+    const timeout = setTimeout(async () => {
+      setSearchingTunes(true);
+      try {
+        const res = await fetch(
+          "https://itunes.apple.com/search?term=" + encodeURIComponent(songTitle) + "&entity=song&limit=5"
+        );
+        const data = await res.json();
+        setSongSuggestions(data.results || []);
+        setShowSuggestions(true);
+      } catch {}
+      setSearchingTunes(false);
+    }, 400);
+    return () => clearTimeout(timeout);
+  }, [songTitle]);
+
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
+        setShowSuggestions(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, []);
+
+  const handleSelectSong = (result: iTunesResult) => {
+    setSongTitle(result.trackName);
+    setArtist(result.artistName);
+    setShowSuggestions(false);
+    setSongSuggestions([]);
+  };
 
   const handleSongPageAction = async () => {
     if (!songTitle.trim()) {
@@ -211,17 +258,38 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
 
           {step === "song" && (
             <div className="space-y-4">
-              <div>
+              <div ref={searchRef} className="relative">
                 <label className="text-[10px] uppercase tracking-widest text-gray-500 block mb-2">Song Title *</label>
                 <input
                   type="text"
                   value={songTitle}
-                  onChange={(e) => setSongTitle(e.target.value)}
+                  onChange={(e) => { setSongTitle(e.target.value); setShowSuggestions(true); }}
                   placeholder="What do you want to hear?"
                   autoFocus
                   style={{ color: "white" }}
                   className="w-full bg-zinc-900 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none transition"
                 />
+                {searchingTunes && (
+                  <p className="text-xs text-gray-500 mt-1">Searching...</p>
+                )}
+                {showSuggestions && songSuggestions.length > 0 && (
+                  <div className="absolute z-50 w-full bg-zinc-900 border border-white/10 rounded-lg mt-1 overflow-hidden shadow-2xl">
+                    {songSuggestions.map((result, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => handleSelectSong(result)}
+                        className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition border-b border-white/5 last:border-0 text-left"
+                      >
+                        <img src={result.artworkUrl60} alt="" className="w-10 h-10 rounded flex-shrink-0" />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-bold text-white truncate">{result.trackName}</p>
+                          <p className="text-xs text-gray-400 truncate">{result.artistName}</p>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
               <div>
                 <label className="text-[10px] uppercase tracking-widest text-gray-500 block mb-2">Artist</label>
