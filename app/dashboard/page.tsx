@@ -28,6 +28,13 @@ type SongRequest = {
   created_at: string;
 };
 
+type LoyalPatron = {
+  patron_id: string;
+  display_name: string | null;
+  request_count: number;
+  tip_count: number;
+};
+
 type StripeStatus = {
   connected: boolean;
   onboardingComplete: boolean;
@@ -69,6 +76,7 @@ export default function DashboardPage() {
   const [requests, setRequests] = useState<SongRequest[]>([]);
   const [tips, setTips] = useState<Tip[]>([]);
   const [pendingTransfers, setPendingTransfers] = useState<PendingTransfer[]>([]);
+  const [loyalPatrons, setLoyalPatrons] = useState<LoyalPatron[]>([]);
 
   const sanitizeSlug = (input: string) => input.toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-");
   const autoGenerateSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -132,6 +140,33 @@ export default function DashboardPage() {
           .eq("dj_id", dj.id)
           .eq("status", "pending");
         if (pendingData) setPendingTransfers(pendingData);
+
+        // Fetch loyal patrons
+        const { data: reqData } = await supabase
+          .from("song_requests")
+          .select("patron_id, patrons(display_name)")
+          .eq("dj_id", dj.id)
+          .not("patron_id", "is", null);
+
+        if (reqData) {
+          const patronMap: Record<string, LoyalPatron> = {};
+          reqData.forEach((r: any) => {
+            if (!r.patron_id) return;
+            if (!patronMap[r.patron_id]) {
+              patronMap[r.patron_id] = {
+                patron_id: r.patron_id,
+                display_name: r.patrons?.display_name || null,
+                request_count: 0,
+                tip_count: 0,
+              };
+            }
+            patronMap[r.patron_id].request_count++;
+          });
+          const sorted = Object.values(patronMap)
+            .sort((a, b) => b.request_count - a.request_count)
+            .slice(0, 5);
+          setLoyalPatrons(sorted);
+        }
       }
       setLoading(false);
 
@@ -322,6 +357,33 @@ export default function DashboardPage() {
               {stripeBusy ? "OPENING..." : "CONNECT BANK NOW →"}
             </button>
           </div>
+        )}
+
+        {loyalPatrons.length > 0 && (
+          <section className="mb-12">
+            <h2 className="text-xs uppercase tracking-widest text-gray-500 mb-4">Your Loyal Patrons</h2>
+            <div className="bg-zinc-900 border border-white/5 rounded p-6">
+              <p className="text-xs text-gray-500 mb-4">These are your regulars — show them some love tonight.</p>
+              <div className="space-y-3">
+                {loyalPatrons.map((p, i) => (
+                  <div key={p.patron_id} className="flex items-center justify-between py-2 border-b border-white/5 last:border-0">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black flex-shrink-0" style={{ background: "rgba(0,137,123,0.3)", color: BRAND }}>
+                        {p.display_name ? p.display_name.charAt(0).toUpperCase() : "?"}
+                      </div>
+                      <div>
+                        <p className="text-sm font-bold text-white">{p.display_name || "Anonymous"}</p>
+                        <p className="text-xs text-gray-500">{p.request_count} request{p.request_count !== 1 ? "s" : ""}</p>
+                      </div>
+                    </div>
+                    {i === 0 && (
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: "rgba(250,199,117,0.2)", color: "#FAC775" }}>TOP FAN</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
         )}
 
         {isLive && (
