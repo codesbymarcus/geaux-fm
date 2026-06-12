@@ -181,7 +181,7 @@ export default function PatronDashboard() {
                 className="px-4 py-2 rounded font-bold text-xs tracking-wider text-white transition"
                 style={{ background: BRAND }}
               >
-                VIEW →
+                VIEW &rarr;
               </a>
             </div>
           </div>
@@ -213,7 +213,7 @@ export default function PatronDashboard() {
               <p className="text-sm text-gray-500 mb-2">No requests yet</p>
               <p className="text-xs text-gray-600">Find a live DJ and request a song!</p>
               <a href="/" className="inline-block mt-4 px-6 py-2 rounded font-bold text-xs tracking-wider text-white" style={{ background: BRAND }}>
-                FIND A DJ →
+                FIND A DJ &rarr;
               </a>
             </div>
           ) : (
