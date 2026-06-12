@@ -144,7 +144,7 @@ export default function DashboardPage() {
         // Fetch loyal patrons
         const { data: reqData } = await supabase
           .from("song_requests")
-          .select("patron_id, patrons(display_name)")
+          .select("patron_id, tip_amount, patrons(display_name)")
           .eq("dj_id", dj.id)
           .not("patron_id", "is", null);
 
@@ -161,6 +161,9 @@ export default function DashboardPage() {
               };
             }
             patronMap[r.patron_id].request_count++;
+            if (r.tip_amount && r.tip_amount > 0) {
+              patronMap[r.patron_id].tip_count += r.tip_amount;
+            }
           });
           const sorted = Object.values(patronMap)
             .sort((a, b) => b.request_count - a.request_count)
@@ -373,7 +376,10 @@ export default function DashboardPage() {
                       </div>
                       <div>
                         <p className="text-sm font-bold text-white">{p.display_name || "Anonymous"}</p>
-                        <p className="text-xs text-gray-500">{p.request_count} request{p.request_count !== 1 ? "s" : ""}</p>
+                        <p className="text-xs text-gray-500">
+                          {p.request_count} request{p.request_count !== 1 ? "s" : ""}
+                          {p.tip_count > 0 && <span style={{ color: BRAND }}> · ${p.tip_count.toFixed(2)} tipped</span>}
+                        </p>
                       </div>
                     </div>
                     {i === 0 && (
