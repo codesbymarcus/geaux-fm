@@ -176,7 +176,7 @@ export default function PatronDashboard() {
                 <p className="text-lg font-bold text-white">{favDJ.name}</p>
                 <p className="text-xs text-gray-500">{favDJ.count} requests sent</p>
               </div>
-              
+              <a
                 href={"/dj/" + favDJ.slug}
                 className="px-4 py-2 rounded font-bold text-xs tracking-wider text-white transition"
                 style={{ background: BRAND }}
