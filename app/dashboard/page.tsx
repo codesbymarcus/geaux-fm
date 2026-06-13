@@ -79,6 +79,7 @@ export default function DashboardPage() {
   const [pendingTransfers, setPendingTransfers] = useState<PendingTransfer[]>([]);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [showQRFullscreen, setShowQRFullscreen] = useState(false);
   const [loyalPatrons, setLoyalPatrons] = useState<LoyalPatron[]>([]);
 
   const sanitizeSlug = (input: string) => input.toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-");
@@ -660,12 +661,42 @@ export default function DashboardPage() {
         </section>
       </div>
 
+      {showQRFullscreen && (
+        <div
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-zinc-950"
+          onClick={() => setShowQRFullscreen(false)}
+        >
+          <p className="text-xs uppercase tracking-widest text-gray-500 mb-8">Scan to request a song or tip</p>
+          <div className="bg-white p-6 rounded-2xl mb-8">
+            <QRCodeSVG
+              value={"https://thats-my-dj.vercel.app/dj/" + urlSlug}
+              size={240}
+              bgColor="#ffffff"
+              fgColor="#000000"
+              level="H"
+            />
+          </div>
+          <p className="text-lg font-bold mb-2">{stageName}</p>
+          <p className="text-sm text-gray-500 mb-12">godj.app/dj/{urlSlug}</p>
+          <p className="text-xs text-gray-600">Tap anywhere to close</p>
+        </div>
+      )}
+
       <div className="fixed bottom-0 left-0 right-0 bg-zinc-950 py-4 px-6 border-t border-white/5 z-10">
         <div className="max-w-3xl mx-auto flex items-center justify-between gap-4">
           <p className={"text-xs flex-1 " + (saveMessage === "Saved!" || saveMessage.includes("complete") ? "" : saveMessage.startsWith("Error") ? "text-red-400" : "text-gray-500")} style={{ color: (saveMessage === "Saved!" || saveMessage.includes("complete")) ? BRAND : undefined }}>{saveMessage}</p>
-          <button onClick={handleSave} disabled={saving} className="px-8 py-4 bg-white text-black font-bold tracking-wider text-sm rounded hover:bg-gray-200 transition disabled:opacity-50 disabled:cursor-not-allowed">
-            {saving ? "SAVING..." : "SAVE CHANGES"}
-          </button>
+          <div className="flex gap-3">
+            <button
+              onClick={() => setShowQRFullscreen(true)}
+              className="px-6 py-4 rounded font-bold tracking-wider text-white text-sm transition"
+              style={{ background: BRAND }}
+            >
+              SHOW QR
+            </button>
+            <button onClick={handleSave} disabled={saving} className="px-8 py-4 bg-white text-black font-bold tracking-wider text-sm rounded hover:bg-gray-200 transition disabled:opacity-50 disabled:cursor-not-allowed">
+              {saving ? "SAVING..." : "SAVE CHANGES"}
+            </button>
+          </div>
         </div>
       </div>
     </div>
