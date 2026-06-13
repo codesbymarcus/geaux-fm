@@ -102,10 +102,15 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
   const [searchingTunes, setSearchingTunes] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
   const artistRef = useRef<HTMLDivElement>(null);
+  const justSelected = useRef(false);
 
   const isTipOnly = startAtTip;
 
   useEffect(() => {
+    if (justSelected.current) {
+      justSelected.current = false;
+      return;
+    }
     if (songTitle.trim().length < 2) {
       setSongSuggestions([]);
       return;
@@ -156,6 +161,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
   }, []);
 
   const handleSelectSong = (result: iTunesResult) => {
+    justSelected.current = true;
     setSongTitle(result.trackName);
     setArtist(result.artistName);
     setShowSongSuggestions(false);
