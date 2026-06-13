@@ -172,6 +172,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
     setShowArtistSuggestions(false);
     setSongSuggestions([]);
     setArtistSuggestions([]);
+    setTimeout(() => { justSelected.current = false; }, 1000);
   };
 
   const handleSongPageAction = async () => {
