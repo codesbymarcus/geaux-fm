@@ -108,7 +108,6 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
 
   useEffect(() => {
     if (justSelected.current) {
-      justSelected.current = false;
       return;
     }
     if (songTitle.trim().length < 2) {
@@ -130,7 +129,6 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
 
   useEffect(() => {
     if (justSelected.current) {
-      justSelected.current = false;
       return;
     }
     if (artist.trim().length < 2) {
