@@ -14,107 +14,10 @@ type SearchResult = {
   current_venue: string | null;
   latitude: number | null;
   longitude: number | null;
+  avatar_url?: string | null;
+  now_playing?: string | null;
   distance_mi?: number;
 };
-
-const FullTurntable = () => (
-  <svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
-    <rect x="2" y="2" width="116" height="96" rx="4" fill="#2a2a2a" stroke="#444" strokeWidth="0.5" />
-    <rect x="6" y="6" width="108" height="88" rx="2" fill="#0a0a0a" />
-    <circle cx="50" cy="50" r="3" fill="#444" />
-    <circle cx="50" cy="50" r="1.5" fill="#666" />
-    <g style={{ animation: "spin-vinyl 4s linear infinite", transformOrigin: "50px 50px" }}>
-      <circle cx="50" cy="50" r="36" fill="#0a0a0a" stroke="#00897B" strokeWidth="0.6" />
-      <circle cx="50" cy="50" r="32" fill="none" stroke="#1a4a30" strokeWidth="0.3" />
-      <circle cx="50" cy="50" r="26" fill="none" stroke="#1a4a30" strokeWidth="0.3" />
-      <circle cx="50" cy="50" r="20" fill="none" stroke="#1a4a30" strokeWidth="0.3" />
-      <path d="M 50 50 L 50 14 A 36 36 0 0 1 80 35 Z" fill="rgba(0, 137, 123, 0.18)" />
-      <circle cx="50" cy="50" r="12" fill="#00897B" />
-      <circle cx="50" cy="50" r="2" fill="#0a0a0a" />
-    </g>
-    <line x1="100" y1="20" x2="72" y2="42" stroke="#888" strokeWidth="1.4" strokeLinecap="round" />
-    <circle cx="100" cy="20" r="3" fill="#666" stroke="#999" strokeWidth="0.4" />
-    <circle cx="72" cy="42" r="1.8" fill="#aaa" />
-    <rect x="92" y="62" width="22" height="2" rx="1" fill="#333" />
-    <rect x="92" y="68" width="22" height="2" rx="1" fill="#333" />
-    <rect x="92" y="74" width="22" height="2" rx="1" fill="#333" />
-    <circle cx="100" cy="84" r="3" fill="#1D9E75" />
-  </svg>
-);
-
-const MiniBoxedTurntable = () => (
-  <div className="w-9 h-9 bg-zinc-900 border border-zinc-700 rounded flex items-center justify-center flex-shrink-0 p-0.5">
-    <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-      <g style={{ animation: "spin-vinyl 4s linear infinite", transformOrigin: "40px 40px" }}>
-        <circle cx="40" cy="40" r="32" fill="#0a0a0a" stroke="#00897B" strokeWidth="1" />
-        <path d="M 40 40 L 40 8 A 32 32 0 0 1 65 24 Z" fill="rgba(0, 137, 123, 0.2)" />
-        <circle cx="40" cy="40" r="11" fill="#00897B" />
-        <circle cx="40" cy="40" r="2" fill="#0a0a0a" />
-      </g>
-    </svg>
-  </div>
-);
-
-const DancingPatrons = () => (
-  <svg viewBox="0 0 180 130" xmlns="http://www.w3.org/2000/svg" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
-    <g style={{ animation: "patron-dance-1 1.3s ease-in-out infinite", transformOrigin: "30px 120px" }}>
-      <circle cx="30" cy="20" r="9" fill="none" stroke="#00897B" strokeWidth="2.5" />
-      <line x1="30" y1="29" x2="30" y2="70" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
-      <line x1="30" y1="38" x2="10" y2="22" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
-      <line x1="30" y1="40" x2="48" y2="18" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
-      <line x1="30" y1="70" x2="20" y2="110" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
-      <line x1="30" y1="70" x2="40" y2="110" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
-    </g>
-    <g style={{ animation: "patron-dance-2 1.5s ease-in-out infinite", transformOrigin: "90px 120px" }}>
-      <circle cx="90" cy="22" r="9" fill="none" stroke="#00897B" strokeWidth="2.5" />
-      <line x1="90" y1="31" x2="90" y2="72" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
-      <line x1="90" y1="40" x2="72" y2="24" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
-      <line x1="90" y1="40" x2="108" y2="20" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
-      <line x1="90" y1="72" x2="82" y2="112" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
-      <line x1="90" y1="72" x2="100" y2="112" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
-    </g>
-    <g style={{ animation: "patron-dance-3 1.2s ease-in-out infinite", transformOrigin: "150px 120px" }}>
-      <circle cx="150" cy="20" r="9" fill="none" stroke="#00897B" strokeWidth="2.5" />
-      <line x1="150" y1="29" x2="150" y2="70" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
-      <line x1="150" y1="38" x2="132" y2="18" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
-      <line x1="150" y1="40" x2="170" y2="24" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
-      <line x1="150" y1="70" x2="140" y2="110" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
-      <line x1="150" y1="70" x2="160" y2="110" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
-    </g>
-  </svg>
-);
-
-const StickFigureDJ = () => (
-  <svg viewBox="0 0 180 130" xmlns="http://www.w3.org/2000/svg" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
-    <g style={{ animation: "dj-bob 1.6s ease-in-out infinite" }}>
-      <circle cx="90" cy="28" r="10" fill="none" stroke="#00897B" strokeWidth="2.5" />
-      <path d="M 80 28 Q 82 16 90 16 Q 98 16 100 28" fill="none" stroke="#00897B" strokeWidth="2" />
-      <line x1="90" y1="38" x2="90" y2="68" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
-      <line x1="90" y1="46" x2="60" y2="72" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
-      <line x1="90" y1="46" x2="120" y2="72" stroke="#00897B" strokeWidth="3" strokeLinecap="round" />
-    </g>
-    <rect x="20" y="80" width="140" height="36" rx="3" fill="#1a1a1a" stroke="#00897B" strokeWidth="1" />
-    <g style={{ animation: "spin-vinyl 4s linear infinite", transformOrigin: "45px 98px" }}>
-      <circle cx="45" cy="98" r="12" fill="#0a0a0a" stroke="#00897B" strokeWidth="0.8" />
-      <path d="M 45 98 L 45 86 A 12 12 0 0 1 56 94 Z" fill="rgba(0, 137, 123, 0.25)" />
-      <circle cx="45" cy="98" r="4" fill="#00897B" />
-      <circle cx="45" cy="98" r="0.8" fill="#0a0a0a" />
-    </g>
-    <rect x="78" y="88" width="24" height="22" rx="2" fill="#222" stroke="#444" strokeWidth="0.5" />
-    <circle cx="84" cy="94" r="1" fill="#1D9E75" />
-    <circle cx="90" cy="94" r="1" fill="#FAC775" />
-    <circle cx="96" cy="94" r="1" fill="#666" />
-    <line x1="82" y1="100" x2="86" y2="100" stroke="#00897B" strokeWidth="0.6" />
-    <line x1="88" y1="100" x2="92" y2="100" stroke="#00897B" strokeWidth="0.6" />
-    <line x1="94" y1="100" x2="98" y2="100" stroke="#00897B" strokeWidth="0.6" />
-    <g style={{ animation: "spin-vinyl 4.5s linear infinite", transformOrigin: "135px 98px" }}>
-      <circle cx="135" cy="98" r="12" fill="#0a0a0a" stroke="#00897B" strokeWidth="0.8" />
-      <path d="M 135 98 L 135 86 A 12 12 0 0 1 146 94 Z" fill="rgba(0, 137, 123, 0.25)" />
-      <circle cx="135" cy="98" r="4" fill="#00897B" />
-      <circle cx="135" cy="98" r="0.8" fill="#0a0a0a" />
-    </g>
-  </svg>
-);
 
 function calcDistanceMi(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 3958.8;
@@ -153,21 +56,15 @@ export default function LandingPage() {
 
         const { data } = await supabase
           .from("djs")
-          .select("id, stage_name, url_slug, is_live, current_venue, latitude, longitude")
+          .select("id, stage_name, url_slug, is_live, current_venue, latitude, longitude, avatar_url, now_playing")
           .eq("is_live", true);
 
-        if (!data || data.length === 0) {
-          setGeoTried(true);
-          return;
-        }
+        if (!data || data.length === 0) { setGeoTried(true); return; }
 
         if (patronLat !== null && patronLng !== null) {
           const withDistance: SearchResult[] = data
             .filter((d) => d.latitude !== null && d.longitude !== null)
-            .map((d) => ({
-              ...d,
-              distance_mi: calcDistanceMi(patronLat!, patronLng!, d.latitude!, d.longitude!),
-            }))
+            .map((d) => ({ ...d, distance_mi: calcDistanceMi(patronLat!, patronLng!, d.latitude!, d.longitude!) }))
             .sort((a, b) => (a.distance_mi || 0) - (b.distance_mi || 0));
 
           if (withDistance.length > 0 && (withDistance[0].distance_mi || 0) < 50) {
@@ -185,17 +82,14 @@ export default function LandingPage() {
   }, []);
 
   useEffect(() => {
-    if (query.trim().length < 2) {
-      setResults([]);
-      return;
-    }
+    if (query.trim().length < 2) { setResults([]); return; }
     const timeoutId = setTimeout(async () => {
       setSearching(true);
       const cleanQuery = query.trim();
       const filter = "stage_name.ilike.%" + cleanQuery + "%,url_slug.ilike.%" + cleanQuery + "%,current_venue.ilike.%" + cleanQuery + "%";
       const { data } = await supabase
         .from("djs")
-        .select("id, stage_name, url_slug, is_live, current_venue, latitude, longitude")
+        .select("id, stage_name, url_slug, is_live, current_venue, latitude, longitude, avatar_url, now_playing")
         .eq("is_live", true)
         .or(filter)
         .limit(5);
@@ -218,19 +112,14 @@ export default function LandingPage() {
 
   const handleGo = () => {
     const trimmed = query.trim().toLowerCase().replace(/^@/, "");
-    if (trimmed) {
-      window.location.href = "/dj/" + trimmed;
-    }
+    if (trimmed) window.location.href = "/dj/" + trimmed;
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      if (results.length > 0) {
-        window.location.href = "/dj/" + results[0].url_slug;
-      } else {
-        handleGo();
-      }
+      if (results.length > 0) window.location.href = "/dj/" + results[0].url_slug;
+      else handleGo();
     }
   };
 
@@ -242,104 +131,127 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-white flex flex-col">
+    <div className="min-h-screen bg-black text-white flex flex-col" style={{ fontFamily: "'Inter', sans-serif" }}>
       <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
         @keyframes spin-vinyl { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        @keyframes patron-dance-1 { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-4px) rotate(1deg); } }
-        @keyframes patron-dance-2 { 0%, 100% { transform: translateY(-3px) rotate(1.5deg); } 50% { transform: translateY(0) rotate(-1.5deg); } }
-        @keyframes patron-dance-3 { 0%, 100% { transform: translateY(-1px) rotate(-2deg); } 50% { transform: translateY(-5px) rotate(2deg); } }
-        @keyframes dj-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+        @keyframes pulse-glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+        .glow-teal { box-shadow: 0 0 40px rgba(0, 137, 123, 0.3); }
+        .text-glow { text-shadow: 0 0 40px rgba(0, 137, 123, 0.5); }
       `}</style>
 
-      <header className="border-b border-white/5 px-6 py-4">
-        <div className="flex justify-between items-center max-w-5xl mx-auto">
-          <span className="text-xs font-bold tracking-[0.3em] text-white">T·M·D</span>
-          <div className="flex gap-5 items-center text-xs text-gray-500">
-            <Link href="/signup" className="hover:text-white transition hidden sm:inline">For DJs</Link>
-            <Link href="/signin" className="text-white underline hover:no-underline">Sign in</Link>
-          </div>
+      {/* Header */}
+      <header className="px-6 py-5 flex justify-between items-center max-w-6xl mx-auto w-full">
+        <div className="flex items-center gap-2">
+          <div className="w-2 h-2 rounded-full" style={{ background: "#00897B", animation: "pulse-glow 2s ease-in-out infinite" }} />
+          <span className="text-sm font-black tracking-[0.3em] uppercase">That&apos;s My DJ</span>
+        </div>
+        <div className="flex items-center gap-6">
+          <Link href="/signup" className="text-xs font-bold tracking-widest uppercase text-gray-400 hover:text-white transition">For DJs</Link>
+          <Link href="/signin" className="text-xs font-bold tracking-widest uppercase px-4 py-2 rounded-full border border-white/20 hover:border-white/60 transition">Sign In</Link>
         </div>
       </header>
 
       <main className="flex-1">
-        <div className="max-w-3xl mx-auto px-6 pt-12 sm:pt-16 pb-6 text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full mb-6" style={{ background: "rgba(0, 137, 123, 0.1)", border: "1px solid rgba(0, 137, 123, 0.35)" }}>
-            <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#00897B" }} />
-            <span className="text-[10px] sm:text-xs font-medium tracking-[0.25em] uppercase" style={{ color: "#00897B" }}>Go DJ</span>
+        {/* Hero */}
+        <div className="max-w-6xl mx-auto px-6 pt-16 pb-12">
+          <div className="max-w-4xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-8" style={{ background: "rgba(0,137,123,0.15)", border: "1px solid rgba(0,137,123,0.4)" }}>
+              <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#00897B", animation: "pulse-glow 1.5s ease-in-out infinite" }} />
+              <span className="text-xs font-bold tracking-[0.2em] uppercase" style={{ color: "#00897B" }}>Live Now</span>
+            </div>
+
+            <h1 className="text-6xl sm:text-8xl font-black tracking-tight leading-none mb-6 uppercase">
+              That&apos;s<br />
+              <span style={{ color: "#00897B" }} className="text-glow">My DJ.</span>
+            </h1>
+
+            <p className="text-lg sm:text-xl text-gray-400 font-medium max-w-lg leading-relaxed">
+              Request a song. Tip the DJ.<br />Keep the party going all night.
+            </p>
           </div>
-          <h1 className="text-white text-4xl sm:text-6xl font-semibold tracking-tight leading-none mb-4 sm:mb-6">
-            That&apos;s My DJ.
-          </h1>
-          <p className="text-sm sm:text-lg text-gray-400 leading-relaxed max-w-md mx-auto">
-            Request a song. Tip the DJ. Keep the party going.
-          </p>
         </div>
 
-        <div className="max-w-3xl mx-auto px-6 pb-8">
-          <div ref={containerRef} className="rounded-lg relative" style={{ background: "linear-gradient(180deg, rgba(0, 137, 123, 0.08) 0%, rgba(0, 137, 123, 0.03) 100%)", border: "1px solid rgba(0, 137, 123, 0.3)" }}>
+        {/* DJ Card */}
+        <div className="max-w-6xl mx-auto px-6 pb-16">
+          <div ref={containerRef} className="max-w-xl">
 
             {nearbyDJ && !showDropdown ? (
-              <div className="p-5 sm:p-6">
-                <Link href={"/dj/" + nearbyDJ.url_slug} className="flex items-start gap-3 mb-4 hover:opacity-80 transition">
-                  <div className="w-14 h-12 sm:w-20 sm:h-16 rounded p-1.5 flex-shrink-0" style={{ background: "rgba(0, 137, 123, 0.1)", border: "1px solid rgba(0, 137, 123, 0.25)" }}>
-                    <FullTurntable />
+              <div className="rounded-2xl overflow-hidden glow-teal" style={{ background: "linear-gradient(135deg, rgba(0,137,123,0.12) 0%, rgba(0,0,0,0.8) 100%)", border: "1px solid rgba(0,137,123,0.35)" }}>
+                {/* DJ Info */}
+                <Link href={"/dj/" + nearbyDJ.url_slug} className="flex items-center gap-4 p-5 pb-4 hover:opacity-80 transition">
+                  <div className="flex-shrink-0">
+                    {nearbyDJ.avatar_url ? (
+                      <img src={nearbyDJ.avatar_url} alt={nearbyDJ.stage_name} className="w-16 h-16 rounded-xl object-cover" />
+                    ) : (
+                      <div className="w-16 h-16 rounded-xl flex items-center justify-center text-xl font-black" style={{ background: "rgba(0,137,123,0.3)", color: "#00897B" }}>
+                        {nearbyDJ.stage_name.charAt(0).toUpperCase()}
+                      </div>
+                    )}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: "#00897B" }} />
-                      <span className="text-[10px] tracking-[0.25em] uppercase font-medium truncate" style={{ color: "#00897B" }}>
-                        {nearbyDJ.current_venue ? "Live at " + nearbyDJ.current_venue : "Live now"}
+                      <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: "#00897B", animation: "pulse-glow 1.5s ease-in-out infinite" }} />
+                      <span className="text-xs font-bold uppercase tracking-widest truncate" style={{ color: "#00897B" }}>
+                        {nearbyDJ.current_venue ? "Live at " + nearbyDJ.current_venue : "Live Now"}
                         {nearbyDJ.distance_mi !== undefined && nearbyDJ.distance_mi < 50 ? " · " + formatDistance(nearbyDJ.distance_mi) : ""}
                       </span>
                     </div>
-                    <h2 className="text-lg sm:text-xl font-semibold text-white truncate">{nearbyDJ.stage_name}</h2>
-                    <p className="text-xs truncate" style={{ color: "rgba(0, 137, 123, 0.7)" }}>@{nearbyDJ.url_slug} →</p>
+                    <h2 className="text-xl font-black text-white truncate">{nearbyDJ.stage_name}</h2>
+                    <p className="text-xs text-gray-500">@{nearbyDJ.url_slug}</p>
                   </div>
+                  <span className="text-gray-600 text-lg">›</span>
                 </Link>
 
-                <div className="grid grid-cols-2 gap-2 mb-3">
+                {/* Now Playing */}
+                {nearbyDJ.now_playing && (
+                  <div className="mx-5 mb-4 px-4 py-2.5 rounded-xl flex items-center gap-3" style={{ background: "rgba(0,137,123,0.1)", border: "1px solid rgba(0,137,123,0.2)" }}>
+                    <div className="flex gap-0.5 items-end flex-shrink-0">
+                      {[1,2,3,4].map(i => (
+                        <div key={i} className="w-0.5 rounded-full" style={{ background: "#00897B", height: (8 + i * 3) + "px", animation: `pulse-glow ${0.8 + i * 0.15}s ease-in-out infinite` }} />
+                      ))}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs text-gray-500 uppercase tracking-widest">Now Playing</p>
+                      <p className="text-sm font-bold text-white truncate">{nearbyDJ.now_playing}</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Action Buttons */}
+                <div className="grid grid-cols-2 gap-3 p-5 pt-2">
                   <button
                     onClick={() => setShowRequestModal(true)}
-                    className="text-white px-4 py-3.5 rounded font-semibold tracking-wider text-xs transition flex items-center justify-center gap-2"
+                    className="py-4 rounded-xl font-black text-sm tracking-widest uppercase text-white transition hover:opacity-90 flex items-center justify-center gap-2"
                     style={{ background: "#00897B" }}
                   >
-                    <span>🎵</span>
-                    REQUEST SONG
+                    <span>♪</span> Request
                   </button>
                   <button
                     onClick={() => setShowTipModal(true)}
-                    className="bg-transparent text-white px-4 py-3.5 rounded font-semibold tracking-wider text-xs transition flex items-center justify-center gap-2"
-                    style={{ border: "1px solid rgba(0, 137, 123, 0.5)" }}
+                    className="py-4 rounded-xl font-black text-sm tracking-widest uppercase transition hover:opacity-90 flex items-center justify-center gap-2"
+                    style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.15)", color: "white" }}
                   >
-                    <span>♡</span>
-                    TIP
-                    <span>$</span>
+                    <span>♡</span> Tip DJ
                   </button>
                 </div>
 
                 <button
                   onClick={() => setShowDropdown(true)}
-                  className="text-xs transition w-full text-center py-1"
-                  style={{ color: "rgba(0, 137, 123, 0.7)" }}
+                  className="w-full pb-4 text-center text-xs font-medium transition"
+                  style={{ color: "rgba(0,137,123,0.6)" }}
                 >
-                  Somewhere else? Search →
+                  Different DJ? Search →
                 </button>
               </div>
             ) : (
-              <div className="p-5 sm:p-6">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded p-1 flex-shrink-0" style={{ background: "rgba(0, 137, 123, 0.1)", border: "1px solid rgba(0, 137, 123, 0.25)" }}>
-                    <FullTurntable />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h2 className="text-base sm:text-lg font-semibold text-white">Find your DJ</h2>
-                    <p className="text-[10px] sm:text-xs truncate" style={{ color: "rgba(0, 137, 123, 0.65)" }}>Search by DJ, venue, or city</p>
-                  </div>
-                </div>
-
+              <div className="rounded-2xl p-5" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)" }}>
+                <p className="text-sm font-bold mb-1">Find your DJ</p>
+                <p className="text-xs text-gray-500 mb-4">Search by name, venue, or city</p>
                 <div className="relative">
-                  <div className="bg-zinc-950 rounded flex items-center overflow-hidden mb-2" style={{ border: "1px solid rgba(0, 137, 123, 0.3)" }}>
-                    <span className="pl-3 pr-1" style={{ color: "rgba(0, 137, 123, 0.45)" }}>🔍</span>
+                  <div className="flex items-center rounded-xl overflow-hidden" style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)" }}>
+                    <span className="pl-4 text-gray-500">⌕</span>
                     <input
                       type="text"
                       value={query}
@@ -348,115 +260,113 @@ export default function LandingPage() {
                       onKeyDown={handleKeyDown}
                       placeholder="DJ name, venue, or city…"
                       autoComplete="off"
-                      style={{ color: "white" }}
-                      className="flex-1 bg-transparent px-2 py-3 text-sm focus:outline-none w-full"
+                      className="flex-1 bg-transparent px-3 py-4 text-sm focus:outline-none text-white placeholder-gray-600"
                     />
                     <button
                       onClick={handleGo}
-                      className="text-white px-4 py-3 font-semibold tracking-wider text-xs transition whitespace-nowrap m-0.5 rounded"
+                      className="m-1.5 px-5 py-2.5 rounded-lg text-white text-xs font-black tracking-widest uppercase"
                       style={{ background: "#00897B" }}
                     >
                       GO
                     </button>
                   </div>
 
-                  {showDropdown && query.trim().length >= 2 ? (
-                    <div className="bg-zinc-900 rounded-lg shadow-2xl overflow-hidden" style={{ border: "1px solid rgba(0, 137, 123, 0.5)", boxShadow: "0 20px 40px rgba(0, 0, 0, 0.8)" }}>
+                  {showDropdown && query.trim().length >= 2 && (
+                    <div className="absolute w-full mt-2 rounded-xl overflow-hidden shadow-2xl z-50" style={{ background: "#111", border: "1px solid rgba(255,255,255,0.1)" }}>
                       {searching && results.length === 0 ? (
-                        <div className="px-4 py-3 text-sm text-gray-400">Searching live DJs...</div>
+                        <div className="px-4 py-3 text-sm text-gray-500">Searching live DJs...</div>
                       ) : results.length === 0 ? (
-                        <div className="px-4 py-3 text-sm text-gray-400">No live DJs match. Press GO to go to that handle anyway.</div>
+                        <div className="px-4 py-3 text-sm text-gray-500">No live DJs found. Try GO to visit their page.</div>
                       ) : (
-                        <ul className="list-none m-0 p-0">
-                          {results.map(function (dj) {
-                            const href = "/dj/" + dj.url_slug;
-                            const subtitle = dj.current_venue ? "@" + dj.url_slug + " · " + dj.current_venue : "@" + dj.url_slug;
-                            return (
-                              <li key={dj.id}>
-                                <Link href={href} className="block px-3 py-3 border-b border-zinc-800 last:border-b-0 transition" style={{ }}>
-                                  <div className="flex items-center gap-3">
-                                    <MiniBoxedTurntable />
-                                    <div className="flex-1 min-w-0">
-                                      <div className="flex items-center gap-2">
-                                        <span className="text-sm font-semibold text-white truncate">{dj.stage_name}</span>
-                                        <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-full flex-shrink-0" style={{ background: "rgba(0, 137, 123, 0.2)" }}>
-                                          <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "#00897B" }} />
-                                          <span className="text-[9px] uppercase tracking-wider font-bold" style={{ color: "#00897B" }}>Live</span>
-                                        </span>
-                                      </div>
-                                      <p className="text-xs text-gray-400 truncate">{subtitle}</p>
-                                    </div>
-                                    <span className="text-gray-500 ml-1">→</span>
-                                  </div>
-                                </Link>
-                              </li>
-                            );
-                          })}
-                        </ul>
+                        results.map((dj) => (
+                          <Link key={dj.id} href={"/dj/" + dj.url_slug} className="flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition border-b border-white/5 last:border-0">
+                            {dj.avatar_url ? (
+                              <img src={dj.avatar_url} alt={dj.stage_name} className="w-9 h-9 rounded-lg object-cover flex-shrink-0" />
+                            ) : (
+                              <div className="w-9 h-9 rounded-lg flex items-center justify-center text-sm font-black flex-shrink-0" style={{ background: "rgba(0,137,123,0.3)", color: "#00897B" }}>
+                                {dj.stage_name.charAt(0).toUpperCase()}
+                              </div>
+                            )}
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-bold text-white truncate">{dj.stage_name}</p>
+                              <p className="text-xs text-gray-500 truncate">{dj.current_venue ? "Live at " + dj.current_venue : "@" + dj.url_slug}</p>
+                            </div>
+                            <div className="flex items-center gap-1 flex-shrink-0">
+                              <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#00897B" }} />
+                              <span className="text-xs font-bold" style={{ color: "#00897B" }}>LIVE</span>
+                            </div>
+                          </Link>
+                        ))
                       )}
                     </div>
-                  ) : null}
+                  )}
                 </div>
-
                 {nearbyDJ && (
                   <button
                     onClick={() => { setShowDropdown(false); setQuery(""); }}
-                    className="text-xs transition w-full text-center py-1 mt-2"
-                    style={{ color: "rgba(0, 137, 123, 0.7)" }}
+                    className="mt-3 text-xs font-medium transition"
+                    style={{ color: "rgba(0,137,123,0.6)" }}
                   >
-                    ← Back to live nearby
+                    ← Back to nearby DJ
                   </button>
                 )}
               </div>
             )}
 
+            {!geoTried && (
+              <p className="text-xs text-gray-600 mt-3 text-center">Finding live DJs near you...</p>
+            )}
           </div>
-          {!geoTried && (
-            <p className="text-center text-xs text-gray-600 mt-2">Looking for live DJs nearby...</p>
-          )}
         </div>
 
-        <div className="max-w-3xl mx-auto px-6 pb-16">
-          <div className="text-center mb-6">
-            <p className="text-white text-lg font-semibold mb-2">Get the App</p>
-            <div className="flex justify-center gap-24 sm:gap-32">
-              <span className="text-2xl leading-none" style={{ color: "#00897B" }}>↙</span>
-              <span className="text-2xl leading-none" style={{ color: "#00897B" }}>↘</span>
+        {/* How it works */}
+        <div className="border-t border-white/5">
+          <div className="max-w-6xl mx-auto px-6 py-20">
+            <p className="text-xs font-black uppercase tracking-[0.3em] text-gray-600 mb-12">How it works</p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
+              {[
+                { num: "01", title: "Find Your DJ", desc: "Scan the QR code at the venue or search by DJ name, venue, or city." },
+                { num: "02", title: "Request a Song", desc: "Tell the DJ what you want to hear. Add a tip to move your request up." },
+                { num: "03", title: "Keep the Party Going", desc: "Tip the DJ directly. Every dollar goes to keeping the vibe alive." },
+              ].map((step) => (
+                <div key={step.num}>
+                  <p className="text-5xl font-black mb-4" style={{ color: "rgba(0,137,123,0.3)" }}>{step.num}</p>
+                  <h3 className="text-lg font-black mb-2 uppercase tracking-wide">{step.title}</h3>
+                  <p className="text-sm text-gray-500 leading-relaxed">{step.desc}</p>
+                </div>
+              ))}
             </div>
           </div>
+        </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <Link href="/signup" className="block bg-zinc-900/70 border border-white/5 rounded-lg p-4 sm:p-5 hover:border-white/20 transition">
-              <div className="h-24 sm:h-32 flex items-end justify-center mb-3">
-                <DancingPatrons />
-              </div>
-              <p className="text-[10px] tracking-[0.3em] uppercase text-gray-500 font-bold mb-3 text-center">Patrons</p>
-              <ul className="list-none p-0 m-0 space-y-1.5 text-center">
-                <li className="text-white text-xs">Request songs live</li>
-                <li className="text-white text-xs">Tip the DJ</li>
-                <li className="text-xs font-medium" style={{ color: "#00897B" }}>Life of the party</li>
-              </ul>
-            </Link>
-
-            <Link href="/signup" className="block bg-zinc-900/70 border border-white/5 rounded-lg p-4 sm:p-5 hover:border-white/20 transition">
-              <div className="h-24 sm:h-32 flex items-end justify-center mb-3">
-                <StickFigureDJ />
-              </div>
-              <p className="text-[10px] tracking-[0.3em] uppercase text-gray-500 font-bold mb-3 text-center">DJs</p>
-              <ul className="list-none p-0 m-0 space-y-1.5 text-center">
-                <li className="text-white text-xs">Song requests live</li>
-                <li className="text-white text-xs">Receive tips</li>
-                <li className="text-xs font-medium" style={{ color: "#00897B" }}>Connect with the crowd</li>
-              </ul>
+        {/* For DJs CTA */}
+        <div className="border-t border-white/5">
+          <div className="max-w-6xl mx-auto px-6 py-20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8">
+            <div>
+              <p className="text-xs font-black uppercase tracking-[0.3em] text-gray-600 mb-3">For DJs</p>
+              <h2 className="text-4xl font-black uppercase tracking-tight leading-none mb-3">
+                Get paid<br />
+                <span style={{ color: "#00897B" }}>to do what<br />you love.</span>
+              </h2>
+              <p className="text-sm text-gray-500 max-w-sm leading-relaxed">
+                Accept tips directly from your crowd. No middleman. Set up in 5 minutes, get paid to your bank on a rolling schedule.
+              </p>
+            </div>
+            <Link
+              href="/signup"
+              className="flex-shrink-0 px-8 py-4 rounded-xl font-black text-sm tracking-widest uppercase text-white transition hover:opacity-90 glow-teal"
+              style={{ background: "#00897B" }}
+            >
+              Join as a DJ →
             </Link>
           </div>
         </div>
       </main>
 
-      <footer className="border-t border-white/5 px-6 py-4">
-        <div className="flex justify-between items-center max-w-5xl mx-auto text-[10px] text-gray-600">
-          <span>© 2026 That&apos;s My DJ</span>
-          <span>v1.0 — Beta</span>
+      <footer className="border-t border-white/5 px-6 py-6">
+        <div className="max-w-6xl mx-auto flex justify-between items-center">
+          <span className="text-xs font-black tracking-[0.3em] uppercase text-gray-600">That&apos;s My DJ</span>
+          <span className="text-xs text-gray-700">© 2026 TMD · Beta</span>
         </div>
       </footer>
 
@@ -471,9 +381,10 @@ export default function LandingPage() {
       )}
 
       {showTipModal && nearbyDJ && (
-        <TipModal djSlug={nearbyDJ.url_slug}
+        <TipModal
           djId={nearbyDJ.id}
           djName={nearbyDJ.stage_name}
+          djSlug={nearbyDJ.url_slug}
           onClose={() => setShowTipModal(false)}
         />
       )}
