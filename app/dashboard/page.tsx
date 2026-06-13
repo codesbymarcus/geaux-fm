@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 
@@ -609,6 +610,39 @@ export default function DashboardPage() {
             <div className="flex gap-2">
               <input type="text" value={newGenre} onChange={(e) => setNewGenre(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), handleAddGenre())} placeholder="e.g. House" className="flex-1 bg-zinc-950 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition" />
               <button onClick={handleAddGenre} className="px-6 bg-white text-black text-xs font-bold tracking-widest rounded hover:bg-gray-200 transition">ADD</button>
+            </div>
+          </div>
+        </section>
+
+        <section className="mb-12">
+          <h2 className="text-xs uppercase tracking-widest text-gray-500 mb-4">Your QR Code</h2>
+          <div className="bg-zinc-900 border border-white/5 rounded p-6">
+            <p className="text-xs text-gray-500 mb-4">Display this at your gig — patrons scan it to request songs and tip you instantly.</p>
+            <div className="flex flex-col sm:flex-row items-center gap-6">
+              <div className="bg-white p-4 rounded-xl flex-shrink-0">
+                <QRCodeSVG
+                  value={"https://thats-my-dj.vercel.app/dj/" + urlSlug}
+                  size={160}
+                  bgColor="#ffffff"
+                  fgColor="#000000"
+                  level="H"
+                />
+              </div>
+              <div>
+                <p className="text-sm font-bold mb-1">godj.app/dj/{urlSlug}</p>
+                <p className="text-xs text-gray-500 mb-4">Share this link or let patrons scan the QR code</p>
+                <button
+                  onClick={() => {
+                    navigator.clipboard.writeText("https://thats-my-dj.vercel.app/dj/" + urlSlug);
+                    setSaveMessage("Link copied!");
+                    setTimeout(() => setSaveMessage(""), 2000);
+                  }}
+                  className="text-xs font-bold tracking-wider px-4 py-2 rounded transition text-white"
+                  style={{ background: BRAND }}
+                >
+                  COPY LINK
+                </button>
+              </div>
             </div>
           </div>
         </section>
