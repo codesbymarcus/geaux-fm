@@ -96,40 +96,59 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [songSuggestions, setSongSuggestions] = useState<iTunesResult[]>([]);
-  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [showSongSuggestions, setShowSongSuggestions] = useState(false);
+  const [artistSuggestions, setArtistSuggestions] = useState<string[]>([]);
+  const [showArtistSuggestions, setShowArtistSuggestions] = useState(false);
   const [searchingTunes, setSearchingTunes] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
+  const artistRef = useRef<HTMLDivElement>(null);
 
   const isTipOnly = startAtTip;
 
   useEffect(() => {
-    const query = songTitle.trim() || artist.trim();
-    if (query.length < 2) {
+    if (songTitle.trim().length < 2) {
       setSongSuggestions([]);
       return;
     }
     const timeout = setTimeout(async () => {
-      setSearchingTunes(true);
       try {
-        const searchTerm = songTitle.trim() && artist.trim()
-          ? songTitle.trim() + " " + artist.trim()
-          : query;
         const res = await fetch(
-          "https://itunes.apple.com/search?term=" + encodeURIComponent(searchTerm) + "&entity=song&limit=5"
+          "https://itunes.apple.com/search?term=" + encodeURIComponent(songTitle.trim()) + "&entity=song&limit=5"
         );
         const data = await res.json();
         setSongSuggestions(data.results || []);
-        setShowSuggestions(true);
+        setShowSongSuggestions(true);
       } catch {}
-      setSearchingTunes(false);
     }, 400);
     return () => clearTimeout(timeout);
-  }, [songTitle, artist]);
+  }, [songTitle]);
+
+  useEffect(() => {
+    if (artist.trim().length < 2) {
+      setArtistSuggestions([]);
+      return;
+    }
+    const timeout = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          "https://itunes.apple.com/search?term=" + encodeURIComponent(artist.trim()) + "&entity=musicArtist&limit=5"
+        );
+        const data = await res.json();
+        const names = (data.results || []).map((r: any) => r.artistName).filter((v: string, i: number, a: string[]) => a.indexOf(v) === i);
+        setArtistSuggestions(names);
+        setShowArtistSuggestions(true);
+      } catch {}
+    }, 400);
+    return () => clearTimeout(timeout);
+  }, [artist]);
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
       if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
-        setShowSuggestions(false);
+        setShowSongSuggestions(false);
+      }
+      if (artistRef.current && !artistRef.current.contains(e.target as Node)) {
+        setShowArtistSuggestions(false);
       }
     }
     document.addEventListener("mousedown", handleClick);
@@ -277,16 +296,13 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                 <input
                   type="text"
                   value={songTitle}
-                  onChange={(e) => { setSongTitle(e.target.value); setShowSuggestions(true); }}
+                  onChange={(e) => { setSongTitle(e.target.value); setShowSongSuggestions(true); }}
                   placeholder="What do you want to hear?"
                   autoFocus
                   style={{ color: "white" }}
                   className="w-full bg-zinc-900 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none transition"
                 />
-                {searchingTunes && (
-                  <p className="text-xs text-gray-500 mt-1">Searching...</p>
-                )}
-                {showSuggestions && songSuggestions.length > 0 && (
+                {showSongSuggestions && songSuggestions.length > 0 && (
                   <div className="absolute z-50 w-full bg-zinc-900 border border-white/10 rounded-lg mt-1 overflow-hidden shadow-2xl">
                     {songSuggestions.map((result, i) => (
                       <button
@@ -305,16 +321,30 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                   </div>
                 )}
               </div>
-              <div>
+              <div ref={artistRef} className="relative">
                 <label className="text-[10px] uppercase tracking-widest text-gray-500 block mb-2">Artist</label>
                 <input
                   type="text"
                   value={artist}
-                  onChange={(e) => { setArtist(e.target.value); setShowSuggestions(true); }}
+                  onChange={(e) => { setArtist(e.target.value); setShowArtistSuggestions(true); }}
                   placeholder="Who's it by? (optional)"
                   style={{ color: "white" }}
                   className="w-full bg-zinc-900 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none transition"
                 />
+                {showArtistSuggestions && artistSuggestions.length > 0 && (
+                  <div className="absolute z-50 w-full bg-zinc-900 border border-white/10 rounded-lg mt-1 overflow-hidden shadow-2xl">
+                    {artistSuggestions.map((name, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => { setArtist(name); setShowArtistSuggestions(false); }}
+                        className="w-full px-4 py-3 text-left text-sm text-white hover:bg-white/5 transition border-b border-white/5 last:border-0"
+                      >
+                        {name}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
               <div>
                 <label className="text-[10px] uppercase tracking-widest text-gray-500 block mb-2">Your Name</label>
