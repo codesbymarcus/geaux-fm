@@ -158,7 +158,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
   const handleSelectSong = (result: iTunesResult) => {
     setSongTitle(result.trackName);
     setArtist(result.artistName);
-    setShowSuggestions(false);
+    setShowSongSuggestions(false);
     setSongSuggestions([]);
   };
 
