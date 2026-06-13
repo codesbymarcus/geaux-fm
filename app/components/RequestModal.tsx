@@ -129,6 +129,10 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
   }, [songTitle]);
 
   useEffect(() => {
+    if (justSelected.current) {
+      justSelected.current = false;
+      return;
+    }
     if (artist.trim().length < 2) {
       setArtistSuggestions([]);
       return;
@@ -343,7 +347,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                       <button
                         key={i}
                         type="button"
-                        onClick={() => { setArtist(name); setShowArtistSuggestions(false); }}
+                        onClick={() => { justSelected.current = true; setArtist(name); setShowArtistSuggestions(false); }}
                         className="w-full px-4 py-3 text-left text-sm text-white hover:bg-white/5 transition border-b border-white/5 last:border-0"
                       >
                         {name}
