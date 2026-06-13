@@ -113,7 +113,7 @@ export default async function DJProfilePage({
 
         {dj.is_live ? (
           <div className="space-y-3">
-            <RequestSongButton djId={dj.id} djName={dj.stage_name} />
+            <RequestSongButton djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
             <TipModal djId={dj.id} djName={dj.stage_name} />
           </div>
         ) : (
