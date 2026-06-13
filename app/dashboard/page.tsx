@@ -76,6 +76,8 @@ export default function DashboardPage() {
   const [requests, setRequests] = useState<SongRequest[]>([]);
   const [tips, setTips] = useState<Tip[]>([]);
   const [pendingTransfers, setPendingTransfers] = useState<PendingTransfer[]>([]);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [loyalPatrons, setLoyalPatrons] = useState<LoyalPatron[]>([]);
 
   const sanitizeSlug = (input: string) => input.toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-");
@@ -247,6 +249,29 @@ export default function DashboardPage() {
   };
 
   const handleRemoveGenre = (genre: string) => { setGenres(genres.filter((g) => g !== genre)); };
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !djId) return;
+    setUploadingAvatar(true);
+    const ext = file.name.split(".").pop();
+    const path = djId + "/avatar." + ext;
+    const { error: uploadError } = await supabase.storage
+      .from("avatars")
+      .upload(path, file, { upsert: true });
+    if (uploadError) {
+      setSaveMessage("Error uploading photo: " + uploadError.message);
+      setUploadingAvatar(false);
+      return;
+    }
+    const { data } = supabase.storage.from("avatars").getPublicUrl(path);
+    const url = data.publicUrl + "?t=" + Date.now();
+    await supabase.from("djs").update({ avatar_url: url }).eq("id", djId);
+    setAvatarUrl(url);
+    setUploadingAvatar(false);
+    setSaveMessage("Photo updated!");
+    setTimeout(() => setSaveMessage(""), 3000);
+  };
 
   const handleSave = async () => {
     if (!djId) { setSaveMessage("Error: No DJ ID loaded"); return; }
@@ -522,6 +547,33 @@ export default function DashboardPage() {
         <section className="mb-12">
           <h2 className="text-xs uppercase tracking-widest text-gray-500 mb-4">Profile</h2>
           <div className="bg-zinc-900 border border-white/5 rounded p-6 space-y-4">
+            <div className="flex items-center gap-4">
+              <div className="relative flex-shrink-0">
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt="Profile" className="w-20 h-20 rounded-full object-cover border-2 border-white/10" />
+                ) : (
+                  <div className="w-20 h-20 rounded-full bg-zinc-800 border-2 border-white/10 flex items-center justify-center text-2xl font-black text-gray-600">
+                    {stageName ? stageName.charAt(0).toUpperCase() : "?"}
+                  </div>
+                )}
+              </div>
+              <div>
+                <p className="text-sm font-bold mb-1">Profile Photo</p>
+                <p className="text-xs text-gray-500 mb-2">Shown on your DJ profile page</p>
+                <label className="cursor-pointer">
+                  <span className="text-xs font-bold tracking-wider px-4 py-2 rounded transition" style={{ background: uploadingAvatar ? "#333" : BRAND, color: "white" }}>
+                    {uploadingAvatar ? "UPLOADING..." : "UPLOAD PHOTO"}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleAvatarUpload}
+                    disabled={uploadingAvatar}
+                  />
+                </label>
+              </div>
+            </div>
             <label className="block">
               <span className="text-xs uppercase tracking-widest text-gray-500 mb-2 block">Stage Name</span>
               <input type="text" value={stageName} onChange={(e) => setStageName(e.target.value)} placeholder="DJ Marcus X" className="w-full bg-zinc-950 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition" />
