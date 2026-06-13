@@ -78,9 +78,13 @@ export default async function DJProfilePage({
 
       <div className="max-w-2xl mx-auto px-6 py-16">
         <div className="flex justify-center mb-8">
-          <div className="w-32 h-32 rounded-full bg-gradient-to-br from-zinc-800 to-zinc-900 border-2 border-zinc-700 flex items-center justify-center">
-            <span className="text-4xl font-black text-white/30">{dj.stage_name.charAt(0).toUpperCase()}</span>
-          </div>
+          {dj.avatar_url ? (
+            <img src={dj.avatar_url} alt={dj.stage_name} className="w-32 h-32 rounded-full object-cover border-2 border-zinc-700" />
+          ) : (
+            <div className="w-32 h-32 rounded-full bg-gradient-to-br from-zinc-800 to-zinc-900 border-2 border-zinc-700 flex items-center justify-center">
+              <span className="text-4xl font-black text-white/30">{dj.stage_name.charAt(0).toUpperCase()}</span>
+            </div>
+          )}
         </div>
 
         {dj.is_live ? (
