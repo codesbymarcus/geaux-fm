@@ -169,7 +169,9 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
     setSongTitle(result.trackName);
     setArtist(result.artistName);
     setShowSongSuggestions(false);
+    setShowArtistSuggestions(false);
     setSongSuggestions([]);
+    setArtistSuggestions([]);
   };
 
   const handleSongPageAction = async () => {
