@@ -58,6 +58,7 @@ export default function DashboardPage() {
   const [bio, setBio] = useState("");
   const [isLive, setIsLive] = useState(false);
   const [currentVenue, setCurrentVenue] = useState("");
+  const [nowPlaying, setNowPlaying] = useState("");
   const [genres, setGenres] = useState<string[]>([]);
   const [newGenre, setNewGenre] = useState("");
   const [instagram, setInstagram] = useState("");
@@ -282,7 +283,7 @@ export default function DashboardPage() {
     setSaveMessage("Saving...");
 
     const updatePayload: Record<string, unknown> = {
-      stage_name: stageName, url_slug: urlSlug.toLowerCase(), bio, is_live: isLive,
+      stage_name: stageName, url_slug: urlSlug.toLowerCase(), bio, is_live: isLive, now_playing: isLive ? nowPlaying : '',
       current_venue: currentVenue, genres, instagram, tiktok, soundcloud, spotify, facebook, youtube,
     };
 
@@ -543,6 +544,19 @@ export default function DashboardPage() {
               <span className="text-xs uppercase tracking-widest text-gray-500 mb-2 block">Current Venue</span>
               <input type="text" value={currentVenue} onChange={(e) => setCurrentVenue(e.target.value)} placeholder="e.g. Dahlia Lounge" className="w-full bg-zinc-950 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition" />
             </label>
+            {isLive && (
+              <label className="block">
+                <span className="text-xs uppercase tracking-widest text-gray-500 mb-2 block">Now Playing</span>
+                <input
+                  type="text"
+                  value={nowPlaying}
+                  onChange={(e) => setNowPlaying(e.target.value)}
+                  placeholder="e.g. Levels — Avicii"
+                  className="w-full bg-zinc-950 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition"
+                />
+                <p className="text-xs text-gray-600 mt-1">Shows live on your profile. Clears when you go offline.</p>
+              </label>
+            )}
           </div>
         </section>
 

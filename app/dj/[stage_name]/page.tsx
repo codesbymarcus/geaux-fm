@@ -88,11 +88,18 @@ export default async function DJProfilePage({
         </div>
 
         {dj.is_live ? (
-          <div className="flex justify-center mb-6">
+          <div className="flex flex-col items-center mb-6 gap-3">
             <div className="inline-flex items-center gap-3 px-5 py-2 bg-gradient-to-r from-green-500/20 via-green-400/30 to-green-500/20 border border-green-400/40 rounded-full">
               <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
               <span className="text-xs uppercase tracking-widest text-green-400 font-bold">{liveText}</span>
             </div>
+            {dj.now_playing && (
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full" style={{ background: "rgba(0,137,123,0.1)", border: "1px solid rgba(0,137,123,0.3)" }}>
+                <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "#00897B" }} />
+                <span className="text-xs font-medium" style={{ color: "#00897B" }}>Now Playing:</span>
+                <span className="text-xs text-white font-bold">{dj.now_playing}</span>
+              </div>
+            )}
           </div>
         ) : (
           <div className="flex items-center justify-center gap-2 mb-6">
