@@ -162,11 +162,7 @@ export default async function DJProfilePage({
             <div className="flex flex-wrap justify-center gap-3">
               {activeSocials.map((social) => (
                 
-                  key={social.name}
-                  href={social.url || "#"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={social.name}
+                  key={social.name} href={social.url || "#"} target="_blank" rel="noopener noreferrer" title={social.name}
                   className="w-12 h-12 rounded-xl flex items-center justify-center transition"
                   style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "#6B7280" }}
                 >
