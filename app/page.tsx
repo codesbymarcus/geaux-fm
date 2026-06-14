@@ -231,7 +231,7 @@ export default function LandingPage() {
                   <button
                     onClick={() => setShowTipModal(true)}
                     className="py-4 rounded-xl font-black text-sm tracking-widest uppercase transition hover:opacity-90 flex items-center justify-center gap-2"
-                    style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.15)", color: "white" }}
+                    style={{ background: "transparent", border: "1px solid rgba(0,137,123,0.5)", color: "#00897B" }}
                   >
                     <span>♡</span> Tip DJ
                   </button>

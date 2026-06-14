@@ -59,7 +59,7 @@ function CheckoutForm({ amount, djName, onSuccess, onCancel }: {
         onClick={handleSubmit}
         disabled={processing || !stripe}
         className="w-full mt-6 py-3 rounded font-bold tracking-wider text-white text-sm transition disabled:opacity-50"
-        style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.15)", color: "white" }}
+        style={{ background: "transparent", border: "1px solid rgba(0,137,123,0.5)", color: "#00897B" }}
       >
         {processing ? "PROCESSING..." : `TIP $${amount}`}
       </button>
