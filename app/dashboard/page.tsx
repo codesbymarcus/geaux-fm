@@ -88,7 +88,9 @@ export default function DashboardPage() {
   const [clearingHistory, setClearingHistory] = useState(false);
   const [requestSearch, setRequestSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
-  const [filterTip, setFilterTip] = useState("all");
+  const [showFilters, setShowFilters] = useState(false);
+  const [tipMin, setTipMin] = useState("");
+  const [tipMax, setTipMax] = useState("");
   const [selectedRequest, setSelectedRequest] = useState<SongRequest | null>(null);
 
   const sanitizeSlug = (input: string) => input.toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-");
@@ -738,49 +740,84 @@ export default function DashboardPage() {
               className="w-full bg-zinc-950 border border-white/10 rounded px-4 py-2.5 text-sm text-white focus:outline-none focus:border-white/30 transition mb-3"
             />
 
-            {/* Filters */}
-            <div className="flex flex-wrap gap-2 mb-4">
-              <div className="flex gap-1">
-                {["all", "played", "declined", "pending"].map((s) => (
-                  <button
-                    key={s}
-                    onClick={() => setFilterStatus(s)}
-                    className="text-xs px-3 py-1 rounded-full font-bold transition capitalize"
-                    style={{
-                      background: filterStatus === s ? "#00897B" : "rgba(255,255,255,0.05)",
-                      color: filterStatus === s ? "white" : "#6B7280",
-                      border: filterStatus === s ? "1px solid #00897B" : "1px solid rgba(255,255,255,0.1)"
-                    }}
-                  >
-                    {s === "all" ? "All" : s.charAt(0).toUpperCase() + s.slice(1)}
-                  </button>
-                ))}
-              </div>
-              <div className="flex gap-1">
-                {[
-                  { key: "all", label: "Any tip" },
-                  { key: "tipped", label: "Tipped" },
-                  { key: "notipped", label: "No tip" },
-                  { key: "2", label: "$2+" },
-                  { key: "5", label: "$5+" },
-                  { key: "10", label: "$10+" },
-                  { key: "20", label: "$20+" },
-                ].map((t) => (
-                  <button
-                    key={t.key}
-                    onClick={() => setFilterTip(t.key)}
-                    className="text-xs px-3 py-1 rounded-full font-bold transition"
-                    style={{
-                      background: filterTip === t.key ? "rgba(0,137,123,0.3)" : "rgba(255,255,255,0.05)",
-                      color: filterTip === t.key ? "#00897B" : "#6B7280",
-                      border: filterTip === t.key ? "1px solid rgba(0,137,123,0.5)" : "1px solid rgba(255,255,255,0.1)"
-                    }}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
+            {/* Filter toggle */}
+            <div className="flex items-center justify-between mb-3">
+              <button
+                onClick={() => setShowFilters(!showFilters)}
+                className="flex items-center gap-2 text-xs font-bold tracking-wider transition"
+                style={{ color: showFilters ? "#00897B" : "#6B7280" }}
+              >
+                <span>{showFilters ? "▲" : "▼"}</span>
+                FILTERS
+                {(filterStatus !== "all" || tipMin || tipMax) && (
+                  <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#00897B" }} />
+                )}
+              </button>
+              {(filterStatus !== "all" || tipMin || tipMax) && (
+                <button
+                  onClick={() => { setFilterStatus("all"); setTipMin(""); setTipMax(""); }}
+                  className="text-xs text-gray-500 hover:text-white transition"
+                >
+                  Clear filters
+                </button>
+              )}
             </div>
+
+            {showFilters && (
+              <div className="bg-zinc-950 border border-white/10 rounded-xl p-4 mb-4 space-y-4">
+                {/* Status filter */}
+                <div>
+                  <p className="text-xs uppercase tracking-widest text-gray-500 mb-2">Status</p>
+                  <div className="flex flex-wrap gap-2">
+                    {["all", "played", "declined", "pending", "playing"].map((s) => (
+                      <button
+                        key={s}
+                        onClick={() => setFilterStatus(s)}
+                        className="text-xs px-3 py-1.5 rounded-lg font-bold transition capitalize"
+                        style={{
+                          background: filterStatus === s ? "#00897B" : "rgba(255,255,255,0.05)",
+                          color: filterStatus === s ? "white" : "#6B7280",
+                          border: filterStatus === s ? "1px solid #00897B" : "1px solid rgba(255,255,255,0.1)"
+                        }}
+                      >
+                        {s === "all" ? "All" : s.charAt(0).toUpperCase() + s.slice(1)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Tip range filter */}
+                <div>
+                  <p className="text-xs uppercase tracking-widest text-gray-500 mb-2">Tip Range</p>
+                  <div className="flex items-center gap-2">
+                    <div className="flex items-center bg-zinc-900 border border-white/10 rounded-lg overflow-hidden flex-1">
+                      <span className="pl-3 text-gray-500 text-sm">$</span>
+                      <input
+                        type="number"
+                        min="0"
+                        value={tipMin}
+                        onChange={(e) => setTipMin(e.target.value)}
+                        placeholder="Min"
+                        className="flex-1 bg-transparent px-2 py-2 text-sm text-white focus:outline-none"
+                      />
+                    </div>
+                    <span className="text-gray-500 text-xs font-bold">TO</span>
+                    <div className="flex items-center bg-zinc-900 border border-white/10 rounded-lg overflow-hidden flex-1">
+                      <span className="pl-3 text-gray-500 text-sm">$</span>
+                      <input
+                        type="number"
+                        min="0"
+                        value={tipMax}
+                        onChange={(e) => setTipMax(e.target.value)}
+                        placeholder="Max"
+                        className="flex-1 bg-transparent px-2 py-2 text-sm text-white focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                  <p className="text-xs text-gray-600 mt-1">Leave blank to show all tip amounts</p>
+                </div>
+              </div>
+            )}
 
             {allRequests.length === 0 ? (
               <p className="text-sm text-gray-500 text-center py-4">No requests yet</p>
@@ -791,11 +828,9 @@ export default function DashboardPage() {
                   (req.artist && req.artist.toLowerCase().includes(requestSearch.toLowerCase()));
                 const matchStatus = filterStatus === "all" || req.status === filterStatus;
                 const tip = req.tip_amount ?? 0;
-                const matchTip =
-                  filterTip === "all" ? true :
-                  filterTip === "tipped" ? tip > 0 :
-                  filterTip === "notipped" ? tip === 0 :
-                  tip >= parseFloat(filterTip);
+                const min = tipMin !== "" ? parseFloat(tipMin) : null;
+                const max = tipMax !== "" ? parseFloat(tipMax) : null;
+                const matchTip = (min === null || tip >= min) && (max === null || tip <= max);
                 return matchSearch && matchStatus && matchTip;
               });
               return filtered.length === 0 ? (
