@@ -710,7 +710,7 @@ export default function DashboardPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2 ml-2 flex-shrink-0">
-                      {req.tip_amount > 0 && (
+                      {(req.tip_amount ?? 0) > 0 && (
                         <span className="text-xs font-bold" style={{ color: "#00897B" }}>${req.tip_amount}</span>
                       )}
                       <span className="text-xs px-2 py-0.5 rounded-full" style={{
