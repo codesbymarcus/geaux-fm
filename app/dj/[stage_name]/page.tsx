@@ -18,42 +18,37 @@ export default async function DJProfilePage({
 
   if (error || !dj) {
     return (
-      <div className="min-h-screen bg-zinc-950 text-white flex items-center justify-center px-6">
+      <div className="min-h-screen bg-black text-white flex items-center justify-center px-6">
         <div className="text-center">
-          <p className="text-xs uppercase tracking-widest text-gray-500 mb-4">Sorry</p>
-          <h1 className="text-4xl font-light tracking-tight mb-4">DJ not found.</h1>
-          <p className="text-gray-400 mb-8">We could not find a DJ at /{decodedSlug}</p>
-          <a href="/" className="text-white underline hover:no-underline">Back to home</a>
+          <p className="text-xs uppercase tracking-widest text-gray-600 mb-4">404</p>
+          <h1 className="text-5xl font-black uppercase tracking-tight mb-4">DJ not found.</h1>
+          <p className="text-gray-500 mb-8">No DJ at /{decodedSlug}</p>
+          <a href="/" className="text-white underline hover:no-underline text-sm">Back to home</a>
         </div>
       </div>
     );
   }
 
   const cleanHandle = (handle: string) => handle.replace("@", "");
-  const liveText = dj.current_venue ? "Live now at " + dj.current_venue : "Live now";
+  const liveText = dj.current_venue ? "Live at " + dj.current_venue : "Live Now";
 
   const InstagramIcon = () => (
-    <svg viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
   );
-
   const TikTokIcon = () => (
-    <svg viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5.8 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.84-.1z"/></svg>
+    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5.8 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.84-.1z"/></svg>
   );
-
   const SoundCloudIcon = () => (
-    <svg viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6"><path d="M7 17.939h-1v-8.068c.308-.231.639-.429 1-.566v8.634zm3 0h1v-9.224c-.298-.198-.633-.346-1-.43v9.654zm-2 0h1v-9.654c-.367.084-.702.232-1 .43v9.224zm-4 0h1v-7.348c-.4.219-.739.526-1 .897v6.451zm-2-2.066c-.523.65-.79 1.41-.79 2.066h1.58c0-.656-.267-1.416-.79-2.066zm10-5.452v7.518h7.027c1.628-.182 2.973-1.527 2.973-3.255 0-1.812-1.469-3.281-3.281-3.281-.295 0-.581.04-.853.114-.222-2.071-1.969-3.683-4.103-3.683-.682 0-1.323.169-1.889.461.054.244.116.481.126.681l-.04 1.445z"/></svg>
+    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><path d="M7 17.939h-1v-8.068c.308-.231.639-.429 1-.566v8.634zm3 0h1v-9.224c-.298-.198-.633-.346-1-.43v9.654zm-2 0h1v-9.654c-.367.084-.702.232-1 .43v9.224zm-4 0h1v-7.348c-.4.219-.739.526-1 .897v6.451zm-2-2.066c-.523.65-.79 1.41-.79 2.066h1.58c0-.656-.267-1.416-.79-2.066zm10-5.452v7.518h7.027c1.628-.182 2.973-1.527 2.973-3.255 0-1.812-1.469-3.281-3.281-3.281-.295 0-.581.04-.853.114-.222-2.071-1.969-3.683-4.103-3.683-.682 0-1.323.169-1.889.461.054.244.116.481.126.681l-.04 1.445z"/></svg>
   );
-
   const SpotifyIcon = () => (
-    <svg viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.78-.179-.9-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.42 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.78-.179-.9-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.42 1.56-.299.421-1.02.599-1.559.3z"/></svg>
   );
-
   const FacebookIcon = () => (
-    <svg viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
   );
-
   const YouTubeIcon = () => (
-    <svg viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
   );
 
   const socials = [
@@ -64,88 +59,128 @@ export default async function DJProfilePage({
     { name: "Facebook", url: dj.facebook ? "https://facebook.com/" + cleanHandle(dj.facebook) : null, icon: <FacebookIcon /> },
     { name: "YouTube", url: dj.youtube ? "https://youtube.com/" + cleanHandle(dj.youtube) : null, icon: <YouTubeIcon /> },
   ];
-
   const activeSocials = socials.filter((s) => s.url);
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-white">
-      <header className="border-b border-white/5 px-6 py-4">
-        <div className="flex justify-between items-center max-w-4xl mx-auto">
-          <a href="/" className="text-sm font-bold tracking-widest">TMD</a>
-          <a href="/signin" className="text-xs text-gray-400 hover:text-white">Sign in</a>
-        </div>
+    <div className="min-h-screen bg-black text-white">
+      <style>{`
+        @keyframes pulse-glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        @keyframes eq-bar { 0%, 100% { transform: scaleY(0.4); } 50% { transform: scaleY(1); } }
+      `}</style>
+
+      {/* Header */}
+      <header className="px-6 py-5 flex justify-between items-center">
+        <a href="/" className="text-xs font-black tracking-[0.3em] uppercase text-white">T·M·D</a>
+        <a href="/signin" className="text-xs font-bold text-gray-600 hover:text-white transition">Sign in</a>
       </header>
 
-      <div className="max-w-2xl mx-auto px-6 py-16">
-        <div className="flex justify-center mb-8">
-          {dj.avatar_url ? (
-            <img src={dj.avatar_url} alt={dj.stage_name} className="w-32 h-32 rounded-full object-cover border-2 border-zinc-700" />
+      {/* Hero Section */}
+      <div className="max-w-2xl mx-auto px-6 pt-8 pb-12">
+
+        {/* Avatar + Name */}
+        <div className="flex flex-col items-center mb-8">
+          <div className="relative mb-6">
+            {dj.avatar_url ? (
+              <img src={dj.avatar_url} alt={dj.stage_name} className="w-28 h-28 rounded-2xl object-cover" />
+            ) : (
+              <div className="w-28 h-28 rounded-2xl flex items-center justify-center text-4xl font-black" style={{ background: "rgba(0,137,123,0.2)", color: "#00897B" }}>
+                {dj.stage_name.charAt(0).toUpperCase()}
+              </div>
+            )}
+            {dj.is_live && (
+              <div className="absolute -bottom-2 -right-2 w-6 h-6 rounded-full border-2 border-black flex items-center justify-center" style={{ background: "#00897B" }}>
+                <span className="w-2 h-2 rounded-full bg-white" style={{ animation: "pulse-glow 1.5s ease-in-out infinite" }} />
+              </div>
+            )}
+          </div>
+
+          <h1 className="text-4xl sm:text-5xl font-black uppercase tracking-tight text-center mb-2">{dj.stage_name}</h1>
+          <p className="text-xs text-gray-600 mb-4">@{dj.url_slug}</p>
+
+          {/* Live Status */}
+          {dj.is_live ? (
+            <div className="flex flex-col items-center gap-2">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full" style={{ background: "rgba(0,137,123,0.12)", border: "1px solid rgba(0,137,123,0.35)" }}>
+                <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#00897B", animation: "pulse-glow 1.5s ease-in-out infinite" }} />
+                <span className="text-xs font-black uppercase tracking-widest" style={{ color: "#00897B" }}>{liveText}</span>
+              </div>
+              {dj.now_playing && (
+                <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                  <div className="flex gap-0.5 items-end flex-shrink-0">
+                    {[1,2,3,4].map((i) => (
+                      <div key={i} className="w-0.5 rounded-full" style={{ background: "#00897B", height: (6 + i * 2) + "px", animation: `eq-bar ${0.7 + i * 0.15}s ease-in-out infinite` }} />
+                    ))}
+                  </div>
+                  <span className="text-xs text-gray-400">Now Playing:</span>
+                  <span className="text-xs font-black text-white">{dj.now_playing}</span>
+                </div>
+              )}
+            </div>
           ) : (
-            <div className="w-32 h-32 rounded-full bg-gradient-to-br from-zinc-800 to-zinc-900 border-2 border-zinc-700 flex items-center justify-center">
-              <span className="text-4xl font-black text-white/30">{dj.stage_name.charAt(0).toUpperCase()}</span>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
+              <span className="w-1.5 h-1.5 bg-gray-700 rounded-full" />
+              <span className="text-xs text-gray-600 uppercase tracking-widest font-bold">Off Stage</span>
             </div>
           )}
         </div>
 
-        {dj.is_live ? (
-          <div className="flex flex-col items-center mb-6 gap-3">
-            <div className="inline-flex items-center gap-3 px-5 py-2 bg-gradient-to-r from-green-500/20 via-green-400/30 to-green-500/20 border border-green-400/40 rounded-full">
-              <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-              <span className="text-xs uppercase tracking-widest text-green-400 font-bold">{liveText}</span>
-            </div>
-            {dj.now_playing && (
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full" style={{ background: "rgba(0,137,123,0.1)", border: "1px solid rgba(0,137,123,0.3)" }}>
-                <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "#00897B" }} />
-                <span className="text-xs font-medium" style={{ color: "#00897B" }}>Now Playing:</span>
-                <span className="text-xs text-white font-bold">{dj.now_playing}</span>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="flex items-center justify-center gap-2 mb-6">
-            <span className="w-2 h-2 bg-gray-600 rounded-full" />
-            <span className="text-xs uppercase tracking-widest text-gray-500">Off stage</span>
-          </div>
-        )}
-
-        <h1 className="text-5xl font-light tracking-tight text-center mb-4">{dj.stage_name}</h1>
-
+        {/* Bio */}
         {dj.bio && (
-          <p className="text-gray-400 text-center text-lg mb-8 leading-relaxed">{dj.bio}</p>
+          <p className="text-gray-400 text-center text-base mb-6 leading-relaxed max-w-md mx-auto">{dj.bio}</p>
         )}
 
+        {/* Genres */}
         {dj.genres && dj.genres.length > 0 && (
-          <div className="flex flex-wrap justify-center gap-2 mb-12">
+          <div className="flex flex-wrap justify-center gap-2 mb-10">
             {dj.genres.map((genre: string) => (
-              <span key={genre} className="text-xs uppercase tracking-widest px-3 py-1 border border-zinc-700 rounded-full text-gray-300">{genre}</span>
+              <span key={genre} className="text-xs font-black uppercase tracking-widest px-3 py-1.5 rounded-full" style={{ background: "rgba(0,137,123,0.12)", border: "1px solid rgba(0,137,123,0.25)", color: "#00897B" }}>
+                {genre}
+              </span>
             ))}
           </div>
         )}
 
+        {/* Action Buttons */}
         {dj.is_live ? (
-          <div className="space-y-3">
+          <div className="space-y-3 max-w-sm mx-auto">
             <RequestSongButton djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
-            <TipModal djId={dj.id} djName={dj.stage_name} />
+            <TipModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
           </div>
         ) : (
-          <div className="text-center">
-            <button disabled className="w-full bg-zinc-900 text-gray-500 font-bold tracking-wider text-sm py-5 rounded cursor-not-allowed mb-4">DJ IS OFFLINE</button>
-            <p className="text-xs text-gray-500">Come back when {dj.stage_name} is on stage</p>
+          <div className="text-center max-w-sm mx-auto">
+            <div className="py-5 rounded-2xl mb-4" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
+              <p className="text-sm font-black text-gray-600 uppercase tracking-widest">DJ IS OFFLINE</p>
+            </div>
+            <p className="text-xs text-gray-700">Check back when {dj.stage_name} is on stage</p>
           </div>
         )}
 
+        {/* Socials */}
         {activeSocials.length > 0 && (
           <div className="mt-16 pt-10 border-t border-white/5">
-            <p className="text-xs uppercase tracking-widest text-gray-500 text-center mb-6">Follow {dj.stage_name}</p>
-            <div className="flex flex-wrap justify-center gap-4">
+            <p className="text-xs uppercase tracking-widest text-gray-700 text-center mb-6">Follow {dj.stage_name}</p>
+            <div className="flex flex-wrap justify-center gap-3">
               {activeSocials.map((social) => (
-                <a key={social.name} href={social.url || "#"} target="_blank" rel="noopener noreferrer" title={social.name} className="w-14 h-14 rounded-full border border-zinc-700 hover:border-white hover:bg-white/5 flex items-center justify-center transition text-gray-300 hover:text-white">
+                
+                  key={social.name}
+                  href={social.url || "#"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={social.name}
+                  className="w-12 h-12 rounded-xl flex items-center justify-center transition"
+                  style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "#6B7280" }}
+                >
                   {social.icon}
                 </a>
               ))}
             </div>
           </div>
         )}
+
+        {/* Footer */}
+        <div className="mt-16 text-center">
+          <a href="/" className="text-xs font-black tracking-widest uppercase text-gray-800 hover:text-gray-600 transition">That&apos;s My DJ</a>
+        </div>
       </div>
     </div>
   );
