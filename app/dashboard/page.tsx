@@ -27,6 +27,7 @@ type SongRequest = {
   comment: string | null;
   status: string;
   created_at: string;
+  tip_amount?: number;
 };
 
 type LoyalPatron = {
