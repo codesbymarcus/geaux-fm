@@ -87,6 +87,8 @@ export default function DashboardPage() {
   const [allRequests, setAllRequests] = useState<SongRequest[]>([]);
   const [clearingHistory, setClearingHistory] = useState(false);
   const [requestSearch, setRequestSearch] = useState("");
+  const [filterStatus, setFilterStatus] = useState("all");
+  const [filterTip, setFilterTip] = useState("all");
   const [selectedRequest, setSelectedRequest] = useState<SongRequest | null>(null);
 
   const sanitizeSlug = (input: string) => input.toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-");
@@ -727,54 +729,104 @@ export default function DashboardPage() {
             )}
           </div>
           <div className="bg-zinc-900 border border-white/5 rounded p-6">
+            {/* Search */}
             <input
               type="text"
               value={requestSearch}
               onChange={(e) => setRequestSearch(e.target.value)}
               placeholder="Search songs, artists..."
-              className="w-full bg-zinc-950 border border-white/10 rounded px-4 py-2.5 text-sm text-white focus:outline-none focus:border-white/30 transition mb-4"
+              className="w-full bg-zinc-950 border border-white/10 rounded px-4 py-2.5 text-sm text-white focus:outline-none focus:border-white/30 transition mb-3"
             />
+
+            {/* Filters */}
+            <div className="flex flex-wrap gap-2 mb-4">
+              <div className="flex gap-1">
+                {["all", "played", "declined", "pending"].map((s) => (
+                  <button
+                    key={s}
+                    onClick={() => setFilterStatus(s)}
+                    className="text-xs px-3 py-1 rounded-full font-bold transition capitalize"
+                    style={{
+                      background: filterStatus === s ? "#00897B" : "rgba(255,255,255,0.05)",
+                      color: filterStatus === s ? "white" : "#6B7280",
+                      border: filterStatus === s ? "1px solid #00897B" : "1px solid rgba(255,255,255,0.1)"
+                    }}
+                  >
+                    {s === "all" ? "All" : s.charAt(0).toUpperCase() + s.slice(1)}
+                  </button>
+                ))}
+              </div>
+              <div className="flex gap-1">
+                {[
+                  { key: "all", label: "Any tip" },
+                  { key: "tipped", label: "Tipped" },
+                  { key: "notipped", label: "No tip" },
+                  { key: "2", label: "$2+" },
+                  { key: "5", label: "$5+" },
+                  { key: "10", label: "$10+" },
+                  { key: "20", label: "$20+" },
+                ].map((t) => (
+                  <button
+                    key={t.key}
+                    onClick={() => setFilterTip(t.key)}
+                    className="text-xs px-3 py-1 rounded-full font-bold transition"
+                    style={{
+                      background: filterTip === t.key ? "rgba(0,137,123,0.3)" : "rgba(255,255,255,0.05)",
+                      color: filterTip === t.key ? "#00897B" : "#6B7280",
+                      border: filterTip === t.key ? "1px solid rgba(0,137,123,0.5)" : "1px solid rgba(255,255,255,0.1)"
+                    }}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {allRequests.length === 0 ? (
               <p className="text-sm text-gray-500 text-center py-4">No requests yet</p>
-            ) : (
-              <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
-                {allRequests
-                  .filter((req) =>
-                    requestSearch.trim() === "" ||
-                    req.song_title.toLowerCase().includes(requestSearch.toLowerCase()) ||
-                    (req.artist && req.artist.toLowerCase().includes(requestSearch.toLowerCase()))
-                  )
-                  .map((req) => (
-                  <div key={req.id} onClick={() => setSelectedRequest(req)} className="flex items-center justify-between py-2 border-b border-white/5 last:border-0 cursor-pointer hover:bg-white/5 rounded px-2 -mx-2 transition">
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-bold text-white truncate">{req.song_title}</p>
-                      <div className="flex items-center gap-2">
-                        {req.artist && <p className="text-xs text-gray-500 truncate">{req.artist}</p>}
-                        <p className="text-xs text-gray-600">{new Date(req.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</p>
+            ) : (() => {
+              const filtered = allRequests.filter((req) => {
+                const matchSearch = requestSearch.trim() === "" ||
+                  req.song_title.toLowerCase().includes(requestSearch.toLowerCase()) ||
+                  (req.artist && req.artist.toLowerCase().includes(requestSearch.toLowerCase()));
+                const matchStatus = filterStatus === "all" || req.status === filterStatus;
+                const tip = req.tip_amount ?? 0;
+                const matchTip =
+                  filterTip === "all" ? true :
+                  filterTip === "tipped" ? tip > 0 :
+                  filterTip === "notipped" ? tip === 0 :
+                  tip >= parseFloat(filterTip);
+                return matchSearch && matchStatus && matchTip;
+              });
+              return filtered.length === 0 ? (
+                <p className="text-sm text-gray-500 text-center py-4">No requests match your filters</p>
+              ) : (
+                <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                  {filtered.map((req) => (
+                    <div key={req.id} onClick={() => setSelectedRequest(req)} className="flex items-center justify-between py-2 border-b border-white/5 last:border-0 cursor-pointer hover:bg-white/5 rounded px-2 -mx-2 transition">
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-bold text-white truncate">{req.song_title}</p>
+                        <div className="flex items-center gap-2">
+                          {req.artist && <p className="text-xs text-gray-500 truncate">{req.artist}</p>}
+                          <p className="text-xs text-gray-600">{new Date(req.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 ml-2 flex-shrink-0">
+                        {(req.tip_amount ?? 0) > 0 && (
+                          <span className="text-xs font-bold" style={{ color: "#00897B" }}>${req.tip_amount}</span>
+                        )}
+                        <span className="text-xs px-2 py-0.5 rounded-full" style={{
+                          background: req.status === "played" ? "rgba(0,137,123,0.2)" : req.status === "playing" ? "rgba(250,199,117,0.2)" : req.status === "declined" ? "rgba(248,113,113,0.2)" : "rgba(255,255,255,0.05)",
+                          color: req.status === "played" ? "#00897B" : req.status === "playing" ? "#FAC775" : req.status === "declined" ? "#f87171" : "#6B7280"
+                        }}>
+                          {req.status}
+                        </span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 ml-2 flex-shrink-0">
-                      {(req.tip_amount ?? 0) > 0 && (
-                        <span className="text-xs font-bold" style={{ color: "#00897B" }}>${req.tip_amount}</span>
-                      )}
-                      <span className="text-xs px-2 py-0.5 rounded-full" style={{
-                        background: req.status === "played" ? "rgba(0,137,123,0.2)" : req.status === "playing" ? "rgba(250,199,117,0.2)" : req.status === "declined" ? "rgba(248,113,113,0.2)" : "rgba(255,255,255,0.05)",
-                        color: req.status === "played" ? "#00897B" : req.status === "playing" ? "#FAC775" : req.status === "declined" ? "#f87171" : "#6B7280"
-                      }}>
-                        {req.status}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-                {allRequests.filter((req) =>
-                  requestSearch.trim() === "" ||
-                  req.song_title.toLowerCase().includes(requestSearch.toLowerCase()) ||
-                  (req.artist && req.artist.toLowerCase().includes(requestSearch.toLowerCase()))
-                ).length === 0 && (
-                  <p className="text-sm text-gray-500 text-center py-4">No results for "{requestSearch}"</p>
-                )}
-              </div>
-            )}
+                  ))}
+                </div>
+              );
+            })()}
           </div>
         </section>
 
@@ -831,22 +883,13 @@ export default function DashboardPage() {
                 <p className="text-sm text-white">{new Date(selectedRequest.created_at).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}</p>
               </div>
 
-              <div className="flex gap-2 pt-2">
-                <button
-                  onClick={() => { updateRequestStatus(selectedRequest.id, "played"); setSelectedRequest({...selectedRequest, status: "played"}); }}
-                  className="flex-1 py-2.5 rounded-xl text-xs font-black tracking-wider transition"
-                  style={{ background: "rgba(0,137,123,0.2)", border: "1px solid rgba(0,137,123,0.4)", color: "#00897B" }}
-                >
-                  MARK PLAYED
-                </button>
-                <button
-                  onClick={() => { updateRequestStatus(selectedRequest.id, "declined"); setSelectedRequest(null); }}
-                  className="flex-1 py-2.5 rounded-xl text-xs font-black tracking-wider transition"
-                  style={{ background: "rgba(248,113,113,0.1)", border: "1px solid rgba(248,113,113,0.3)", color: "#f87171" }}
-                >
-                  DECLINE
-                </button>
-              </div>
+              <button
+                onClick={() => setSelectedRequest(null)}
+                className="w-full py-3 rounded-xl text-xs font-black tracking-wider text-white transition mt-2"
+                style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.1)" }}
+              >
+                CLOSE
+              </button>
             </div>
           </div>
         </div>
