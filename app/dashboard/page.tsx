@@ -82,6 +82,7 @@ export default function DashboardPage() {
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [showQRFullscreen, setShowQRFullscreen] = useState(false);
   const [loyalPatrons, setLoyalPatrons] = useState<LoyalPatron[]>([]);
+  const [allRequests, setAllRequests] = useState<SongRequest[]>([]);
 
   const sanitizeSlug = (input: string) => input.toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-");
   const autoGenerateSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -145,6 +146,14 @@ export default function DashboardPage() {
           .eq("dj_id", dj.id)
           .eq("status", "pending");
         if (pendingData) setPendingTransfers(pendingData);
+
+        const { data: allReqData } = await supabase
+          .from("song_requests")
+          .select("*")
+          .eq("dj_id", dj.id)
+          .order("created_at", { ascending: false })
+          .limit(50);
+        if (allReqData) setAllRequests(allReqData);
 
         // Fetch loyal patrons
         const { data: reqData } = await supabase
@@ -659,6 +668,61 @@ export default function DashboardPage() {
                 </button>
               </div>
             </div>
+          </div>
+        </section>
+
+        <section className="mb-12">
+          <h2 className="text-xs uppercase tracking-widest text-gray-500 mb-4">Tips History</h2>
+          <div className="bg-zinc-900 border border-white/5 rounded p-6">
+            {tips.length === 0 ? (
+              <p className="text-sm text-gray-500 text-center py-4">No tips yet</p>
+            ) : (
+              <div className="space-y-2">
+                {tips.map((tip) => (
+                  <div key={tip.id} className="flex items-center justify-between py-2 border-b border-white/5 last:border-0">
+                    <div>
+                      <p className="text-sm font-bold text-white">${(tip.amount / 100).toFixed(2)}</p>
+                      <p className="text-xs text-gray-500">{new Date(tip.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}</p>
+                    </div>
+                    <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: "rgba(0,137,123,0.2)", color: "#00897B" }}>Received</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="mb-12">
+          <h2 className="text-xs uppercase tracking-widest text-gray-500 mb-4">Request History</h2>
+          <div className="bg-zinc-900 border border-white/5 rounded p-6">
+            {allRequests.length === 0 ? (
+              <p className="text-sm text-gray-500 text-center py-4">No requests yet</p>
+            ) : (
+              <div className="space-y-2">
+                {allRequests.map((req) => (
+                  <div key={req.id} className="flex items-center justify-between py-2 border-b border-white/5 last:border-0">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-bold text-white truncate">{req.song_title}</p>
+                      <div className="flex items-center gap-2">
+                        {req.artist && <p className="text-xs text-gray-500 truncate">{req.artist}</p>}
+                        <p className="text-xs text-gray-600">{new Date(req.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 ml-2 flex-shrink-0">
+                      {req.tip_amount > 0 && (
+                        <span className="text-xs font-bold" style={{ color: "#00897B" }}>${req.tip_amount}</span>
+                      )}
+                      <span className="text-xs px-2 py-0.5 rounded-full" style={{
+                        background: req.status === "played" ? "rgba(0,137,123,0.2)" : req.status === "playing" ? "rgba(250,199,117,0.2)" : req.status === "declined" ? "rgba(248,113,113,0.2)" : "rgba(255,255,255,0.05)",
+                        color: req.status === "played" ? "#00897B" : req.status === "playing" ? "#FAC775" : req.status === "declined" ? "#f87171" : "#6B7280"
+                      }}>
+                        {req.status}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
