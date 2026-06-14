@@ -84,6 +84,7 @@ export default function DashboardPage() {
   const [showQRFullscreen, setShowQRFullscreen] = useState(false);
   const [loyalPatrons, setLoyalPatrons] = useState<LoyalPatron[]>([]);
   const [allRequests, setAllRequests] = useState<SongRequest[]>([]);
+  const [clearingHistory, setClearingHistory] = useState(false);
 
   const sanitizeSlug = (input: string) => input.toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-");
   const autoGenerateSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -283,6 +284,22 @@ export default function DashboardPage() {
     setAvatarUrl(url);
     setUploadingAvatar(false);
     setSaveMessage("Photo updated!");
+    setTimeout(() => setSaveMessage(""), 3000);
+  };
+
+  const handleClearHistory = async () => {
+    if (!djId) return;
+    const confirmed = window.confirm("Are you sure you want to clear your request history? This cannot be undone.");
+    if (!confirmed) return;
+    setClearingHistory(true);
+    await supabase
+      .from("song_requests")
+      .delete()
+      .eq("dj_id", djId)
+      .in("status", ["played", "declined"]);
+    setAllRequests((prev) => prev.filter((r) => r.status !== "played" && r.status !== "declined"));
+    setClearingHistory(false);
+    setSaveMessage("Request history cleared.");
     setTimeout(() => setSaveMessage(""), 3000);
   };
 
@@ -678,7 +695,7 @@ export default function DashboardPage() {
             {tips.length === 0 ? (
               <p className="text-sm text-gray-500 text-center py-4">No tips yet</p>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
                 {tips.map((tip) => (
                   <div key={tip.id} className="flex items-center justify-between py-2 border-b border-white/5 last:border-0">
                     <div>
@@ -694,12 +711,23 @@ export default function DashboardPage() {
         </section>
 
         <section className="mb-12">
-          <h2 className="text-xs uppercase tracking-widest text-gray-500 mb-4">Request History</h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xs uppercase tracking-widest text-gray-500">Request History</h2>
+            {allRequests.length > 0 && (
+              <button
+                onClick={handleClearHistory}
+                disabled={clearingHistory}
+                className="text-xs text-red-400 hover:text-red-300 font-bold tracking-wider transition disabled:opacity-50"
+              >
+                {clearingHistory ? "CLEARING..." : "CLEAR HISTORY"}
+              </button>
+            )}
+          </div>
           <div className="bg-zinc-900 border border-white/5 rounded p-6">
             {allRequests.length === 0 ? (
               <p className="text-sm text-gray-500 text-center py-4">No requests yet</p>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
                 {allRequests.map((req) => (
                   <div key={req.id} className="flex items-center justify-between py-2 border-b border-white/5 last:border-0">
                     <div className="flex-1 min-w-0">
