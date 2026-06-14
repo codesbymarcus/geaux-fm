@@ -85,6 +85,7 @@ export default function DashboardPage() {
   const [loyalPatrons, setLoyalPatrons] = useState<LoyalPatron[]>([]);
   const [allRequests, setAllRequests] = useState<SongRequest[]>([]);
   const [clearingHistory, setClearingHistory] = useState(false);
+  const [requestSearch, setRequestSearch] = useState("");
 
   const sanitizeSlug = (input: string) => input.toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-");
   const autoGenerateSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -724,17 +725,30 @@ export default function DashboardPage() {
             )}
           </div>
           <div className="bg-zinc-900 border border-white/5 rounded p-6">
+            <input
+              type="text"
+              value={requestSearch}
+              onChange={(e) => setRequestSearch(e.target.value)}
+              placeholder="Search songs, artists..."
+              className="w-full bg-zinc-950 border border-white/10 rounded px-4 py-2.5 text-sm text-white focus:outline-none focus:border-white/30 transition mb-4"
+            />
             {allRequests.length === 0 ? (
               <p className="text-sm text-gray-500 text-center py-4">No requests yet</p>
             ) : (
               <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
-                {allRequests.map((req) => (
+                {allRequests
+                  .filter((req) =>
+                    requestSearch.trim() === "" ||
+                    req.song_title.toLowerCase().includes(requestSearch.toLowerCase()) ||
+                    (req.artist && req.artist.toLowerCase().includes(requestSearch.toLowerCase()))
+                  )
+                  .map((req) => (
                   <div key={req.id} className="flex items-center justify-between py-2 border-b border-white/5 last:border-0">
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-bold text-white truncate">{req.song_title}</p>
                       <div className="flex items-center gap-2">
                         {req.artist && <p className="text-xs text-gray-500 truncate">{req.artist}</p>}
-                        <p className="text-xs text-gray-600">{new Date(req.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</p>
+                        <p className="text-xs text-gray-600">{new Date(req.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 ml-2 flex-shrink-0">
@@ -750,6 +764,13 @@ export default function DashboardPage() {
                     </div>
                   </div>
                 ))}
+                {allRequests.filter((req) =>
+                  requestSearch.trim() === "" ||
+                  req.song_title.toLowerCase().includes(requestSearch.toLowerCase()) ||
+                  (req.artist && req.artist.toLowerCase().includes(requestSearch.toLowerCase()))
+                ).length === 0 && (
+                  <p className="text-sm text-gray-500 text-center py-4">No results for "{requestSearch}"</p>
+                )}
               </div>
             )}
           </div>
