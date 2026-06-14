@@ -28,6 +28,7 @@ type SongRequest = {
   status: string;
   created_at: string;
   tip_amount?: number;
+  patron_id?: string | null;
 };
 
 type LoyalPatron = {
@@ -86,6 +87,7 @@ export default function DashboardPage() {
   const [allRequests, setAllRequests] = useState<SongRequest[]>([]);
   const [clearingHistory, setClearingHistory] = useState(false);
   const [requestSearch, setRequestSearch] = useState("");
+  const [selectedRequest, setSelectedRequest] = useState<SongRequest | null>(null);
 
   const sanitizeSlug = (input: string) => input.toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-");
   const autoGenerateSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -743,7 +745,7 @@ export default function DashboardPage() {
                     (req.artist && req.artist.toLowerCase().includes(requestSearch.toLowerCase()))
                   )
                   .map((req) => (
-                  <div key={req.id} className="flex items-center justify-between py-2 border-b border-white/5 last:border-0">
+                  <div key={req.id} onClick={() => setSelectedRequest(req)} className="flex items-center justify-between py-2 border-b border-white/5 last:border-0 cursor-pointer hover:bg-white/5 rounded px-2 -mx-2 transition">
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-bold text-white truncate">{req.song_title}</p>
                       <div className="flex items-center gap-2">
@@ -788,6 +790,67 @@ export default function DashboardPage() {
           </div>
         </section>
       </div>
+
+      {selectedRequest && (
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4" onClick={() => setSelectedRequest(null)}>
+          <div className="bg-zinc-900 border border-white/10 rounded-2xl w-full max-w-sm p-6" onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-between items-start mb-5">
+              <div>
+                <p className="text-xs uppercase tracking-widest text-gray-500 mb-1">Song Request</p>
+                <p className="text-xl font-black text-white">{selectedRequest.song_title}</p>
+                {selectedRequest.artist && <p className="text-sm text-gray-400">{selectedRequest.artist}</p>}
+              </div>
+              <button onClick={() => setSelectedRequest(null)} className="text-gray-500 hover:text-white text-2xl leading-none">x</button>
+            </div>
+
+            <div className="space-y-3">
+              {selectedRequest.comment && (
+                <div className="bg-white/5 rounded-xl p-4">
+                  <p className="text-xs uppercase tracking-widest text-gray-500 mb-1">Message</p>
+                  <p className="text-sm text-white italic">"{selectedRequest.comment}"</p>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="bg-white/5 rounded-xl p-3">
+                  <p className="text-xs uppercase tracking-widest text-gray-500 mb-1">Tip</p>
+                  <p className="text-lg font-black" style={{ color: (selectedRequest.tip_amount ?? 0) > 0 ? "#00897B" : "#6B7280" }}>
+                    {(selectedRequest.tip_amount ?? 0) > 0 ? "$" + selectedRequest.tip_amount : "No tip"}
+                  </p>
+                </div>
+                <div className="bg-white/5 rounded-xl p-3">
+                  <p className="text-xs uppercase tracking-widest text-gray-500 mb-1">Status</p>
+                  <p className="text-sm font-black capitalize" style={{
+                    color: selectedRequest.status === "played" ? "#00897B" : selectedRequest.status === "playing" ? "#FAC775" : selectedRequest.status === "declined" ? "#f87171" : "#6B7280"
+                  }}>{selectedRequest.status}</p>
+                </div>
+              </div>
+
+              <div className="bg-white/5 rounded-xl p-3">
+                <p className="text-xs uppercase tracking-widest text-gray-500 mb-1">Received</p>
+                <p className="text-sm text-white">{new Date(selectedRequest.created_at).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}</p>
+              </div>
+
+              <div className="flex gap-2 pt-2">
+                <button
+                  onClick={() => { updateRequestStatus(selectedRequest.id, "played"); setSelectedRequest({...selectedRequest, status: "played"}); }}
+                  className="flex-1 py-2.5 rounded-xl text-xs font-black tracking-wider transition"
+                  style={{ background: "rgba(0,137,123,0.2)", border: "1px solid rgba(0,137,123,0.4)", color: "#00897B" }}
+                >
+                  MARK PLAYED
+                </button>
+                <button
+                  onClick={() => { updateRequestStatus(selectedRequest.id, "declined"); setSelectedRequest(null); }}
+                  className="flex-1 py-2.5 rounded-xl text-xs font-black tracking-wider transition"
+                  style={{ background: "rgba(248,113,113,0.1)", border: "1px solid rgba(248,113,113,0.3)", color: "#f87171" }}
+                >
+                  DECLINE
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {showQRFullscreen && (
         <div
