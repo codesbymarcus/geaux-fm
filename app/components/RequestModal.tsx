@@ -171,6 +171,22 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
         const names = (data.results || []).map((r: any) => r.artistName).filter((v: string, i: number, a: string[]) => a.indexOf(v) === i);
         setArtistSuggestions(names);
         setShowArtistSuggestions(true);
+
+        // Also pre-load songs for this artist showing recent first
+        if (songTitle.trim().length < 2) {
+          const [popRes, recRes] = await Promise.all([
+            fetch("https://itunes.apple.com/search?term=" + encodeURIComponent(artist.trim()) + "&entity=song&limit=25&sort=popular"),
+            fetch("https://itunes.apple.com/search?term=" + encodeURIComponent(artist.trim()) + "&entity=song&limit=25&sort=recent"),
+          ]);
+          const [popData, recData] = await Promise.all([popRes.json(), recRes.json()]);
+          const seen = new Set<number>();
+          const combined = [...(recData.results || []), ...(popData.results || [])].filter((r: any) => {
+            if (seen.has(r.trackId)) return false;
+            seen.add(r.trackId);
+            return true;
+          });
+          setSongSuggestions(combined);
+        }
       } catch {}
     }, 400);
     return () => clearTimeout(timeout);
