@@ -123,6 +123,7 @@ export default function DJProfilePage() {
         <a href="/" className="text-xs font-black tracking-[0.3em] uppercase text-white">T·M·D</a>
         <div className="flex items-center gap-4">
           <a href="/" className="text-xs font-bold text-gray-600 hover:text-white transition">Home</a>
+          <a href="/patron-dashboard" className="text-xs font-bold text-gray-600 hover:text-white transition">My Profile</a>
           <a href="/signin" className="text-xs font-bold text-gray-600 hover:text-white transition">Sign in</a>
         </div>
       </header>

@@ -546,12 +546,12 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                 </div>
                 <p className="text-2xl font-black text-white mb-2">{isTipOnly ? "Tip sent!" : "Request sent!"}</p>
                 <p className="text-sm text-gray-500 mb-8">{tipAmount > 0 ? "$" + tipAmount + " tip sent to " + djName : "Sent to " + djName}</p>
-                <button onClick={() => { window.location.href = "/dj/" + djSlug; }}
+                <button onClick={() => { window.location.href = "/"; }}
                   className="w-full py-4 rounded-xl font-black tracking-widest text-white text-sm mb-3 transition"
                   style={{ background: BRAND }}>
-                  GO TO DJ PAGE
+                  GO HOME
                 </button>
-                <button onClick={onClose} className="w-full py-2 text-gray-600 text-xs hover:text-gray-400 transition">Stay here</button>
+                <button onClick={onClose} className="w-full py-2 text-gray-600 text-xs hover:text-gray-400 transition">Stay on DJ page</button>
               </div>
             )}
 
