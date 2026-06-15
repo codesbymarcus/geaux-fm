@@ -177,20 +177,19 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
 
   const handleSelectAlbum = async (alb: { name: string; artist: string; id: string }) => {
     justSelected.current = true;
+    // Batch: keep panel showing, switch to loading songs immediately
     setAlbum(alb.name);
     setArtist(alb.artist);
-    // Show loading immediately without hiding panel
     setAlbumResults([]);
+    setPanelTitle("Loading " + alb.name + "...");
     setSearching(true);
-    setPanelTitle("Loading songs from " + alb.name + "...");
-    // Keep panel open by setting a placeholder song result
-    setSongResults([]);
-    setActiveField("song");
     const data = await searchSpotify("album:" + alb.name + " artist:" + alb.artist, "track");
     const tracks = (data?.tracks?.items || []).sort((a: SpotifyTrack, b: SpotifyTrack) => b.popularity - a.popularity);
-    setSongResults(tracks);
-    setPanelTitle(tracks.length + " songs from " + alb.name);
+    // Single state flush — no intermediate empty state
     setSearching(false);
+    setSongResults(tracks);
+    setActiveField("song");
+    setPanelTitle(tracks.length + " songs · " + alb.name);
     setTimeout(() => { justSelected.current = false; }, 500);
   };
 
@@ -201,7 +200,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
     setAlbumResults([]);
   };
 
-  const showPanel = activeField !== null && (songResults.length > 0 || artistResults.length > 0 || albumResults.length > 0 || searching);
+  const showPanel = activeField !== null && (searching || songResults.length > 0 || artistResults.length > 0 || albumResults.length > 0);
 
   const submitRequest = async (finalTip: number) => {
     setSubmitting(true);
@@ -269,7 +268,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
     <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center" onClick={onClose}>
       <div
         className="bg-zinc-950 rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md flex flex-col"
-        style={{ border: "1px solid rgba(0,137,123,0.3)", maxHeight: "92vh" }}
+        style={{ border: "1px solid rgba(0,137,123,0.3)", height: "92vh", maxHeight: "92vh" }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -331,7 +330,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
 
                 {/* Unified Search Panel */}
                 {showPanel && (
-                  <div className="rounded-xl overflow-hidden" style={{ border: "1px solid rgba(255,255,255,0.08)", background: "#0a0a0a" }}>
+                  <div className="rounded-xl overflow-hidden" style={{ border: "1px solid rgba(255,255,255,0.08)", background: "#0a0a0a", minHeight: "200px" }}>
                     {/* Panel header */}
                     <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/5">
                       <p className="text-xs font-black uppercase tracking-widest" style={{ color: searching ? "#6B7280" : BRAND }}>
