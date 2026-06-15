@@ -50,6 +50,8 @@ export default function PatronDashboard() {
   const [saveMessage, setSaveMessage] = useState("");
   const [activeTab, setActiveTab] = useState<"activity" | "settings">("activity");
   const [sendingReceipt, setSendingReceipt] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 10;
   const [receiptMessage, setReceiptMessage] = useState("");
   const [receiptMonth, setReceiptMonth] = useState(() => {
     const now = new Date();
@@ -224,7 +226,6 @@ export default function PatronDashboard() {
             { label: "Requests", value: totalCount, color: "white" },
             { label: "Played", value: playedCount, color: BRAND },
             { label: "Pending", value: pendingCount, color: "#FAC775" },
-            { label: "Tipped", value: "$" + totalTipped.toFixed(0), color: BRAND },
           ].map(s => (
             <div key={s.label} className="rounded-xl p-3 text-center" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
               <p className="text-xl font-black mb-0.5" style={{ color: s.color }}>{s.value}</p>
@@ -336,9 +337,7 @@ export default function PatronDashboard() {
                         </div>
                       </div>
                       <div className="flex items-center gap-2 ml-3 flex-shrink-0">
-                        {(req.tip_amount || 0) > 0 && (
-                          <span className="text-xs font-black" style={{ color: BRAND }}>${req.tip_amount}</span>
-                        )}
+
                         {req.status === "played" && (
                           <span className="text-base font-black" style={{ color: BRAND }}>✓</span>
                         )}
