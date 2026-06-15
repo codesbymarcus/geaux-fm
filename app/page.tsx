@@ -339,6 +339,30 @@ export default function LandingPage() {
           </div>
         </div>
 
+        {/* Patron CTA */}
+        <div className="border-t border-white/5">
+          <div className="max-w-6xl mx-auto px-6 py-20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8">
+            <div>
+              <p className="text-xs font-black uppercase tracking-[0.3em] text-gray-600 mb-3">For Patrons</p>
+              <h2 className="text-4xl font-black uppercase tracking-tight leading-none mb-3">
+                Be part<br />
+                <span style={{ color: "#00897B" }}>of the night.</span>
+              </h2>
+              <p className="text-sm text-gray-500 max-w-sm leading-relaxed">
+                Request songs, tip your DJ, and track your night. Create a free account and never lose your request history.
+              </p>
+            </div>
+            <div className="flex flex-col gap-3 flex-shrink-0">
+              <Link href="/signup" className="px-8 py-4 rounded-xl font-black text-sm tracking-widest uppercase text-white transition hover:opacity-90" style={{ background: "#00897B" }}>
+                Sign Up Free →
+              </Link>
+              <Link href="/signin" className="px-8 py-4 rounded-xl font-black text-sm tracking-widest uppercase text-center transition hover:opacity-90" style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", color: "white" }}>
+                Sign In
+              </Link>
+            </div>
+          </div>
+        </div>
+
         {/* For DJs CTA */}
         <div className="border-t border-white/5">
           <div className="max-w-6xl mx-auto px-6 py-20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8">
