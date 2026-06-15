@@ -251,7 +251,8 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
 
   const handlePickTip = async (amount: number) => {
     setTipAmount(amount);
-    // Start payment first - request only inserted after payment succeeds
+    const ok = await submitRequest(amount);
+    if (!ok) return;
     await startStripePayment(amount);
   };
 
@@ -259,6 +260,8 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
     const amt = parseFloat(customTip);
     if (isNaN(amt) || amt < 1) { setError("Enter a valid amount ($1+)"); return; }
     setTipAmount(amt);
+    const ok = await submitRequest(amt);
+    if (!ok) return;
     await startStripePayment(amt);
   };
 
