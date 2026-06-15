@@ -191,11 +191,7 @@ export default function DJProfilePage() {
                         <div className="w-2 h-2 rounded-full" style={{ background: "#00897B" }} />
                       </div>
                     </div>
-                    {/* Tonearm */}
-                    <div className="absolute" style={{ top: "-8px", right: "-12px", width: "40px", height: "60px", transformOrigin: "top right", transform: "rotate(-20deg)" }}>
-                      <div style={{ width: "2px", height: "50px", background: "rgba(255,255,255,0.3)", borderRadius: "1px", marginLeft: "19px" }} />
-                      <div style={{ width: "12px", height: "2px", background: "rgba(255,255,255,0.3)", borderRadius: "1px", marginTop: "-2px" }} />
-                    </div>
+
                   </div>
                   {/* Now Playing info */}
                   <div className="flex flex-col items-center gap-2">
