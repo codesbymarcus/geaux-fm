@@ -42,6 +42,7 @@ function CheckoutForm({ amount, djName, onSuccess, onCancel }: {
     const { error: confirmError } = await stripe.confirmPayment({ elements, redirect: "if_required" });
     if (confirmError) { setError(confirmError.message || "Payment failed"); setProcessing(false); }
     else { onSuccess(); }
+    // Request is inserted by webhook after payment succeeds
   };
 
   return (
@@ -232,7 +233,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
     try {
       const res = await fetch("/api/stripe/create-payment-intent", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ djId, amount: Math.round(amount * 100) }),
+        body: JSON.stringify({ djId, amount: Math.round(amount * 100), songTitle: songTitle.trim(), artist: artist.trim() || null, comment: message.trim() || null, patronName: patronName.trim() || null }),
       });
       const data = await res.json();
       if (data.clientSecret) { setClientSecret(data.clientSecret); setStep("payment"); }
@@ -250,8 +251,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
 
   const handlePickTip = async (amount: number) => {
     setTipAmount(amount);
-    const ok = await submitRequest(amount);
-    if (!ok) return;
+    // Start payment first - request only inserted after payment succeeds
     await startStripePayment(amount);
   };
 
@@ -259,8 +259,6 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
     const amt = parseFloat(customTip);
     if (isNaN(amt) || amt < 1) { setError("Enter a valid amount ($1+)"); return; }
     setTipAmount(amt);
-    const ok = await submitRequest(amt);
-    if (!ok) return;
     await startStripePayment(amt);
   };
 
