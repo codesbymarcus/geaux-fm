@@ -45,9 +45,7 @@ export default function DJProfilePage() {
     if (!dj?.id) return;
     const channel = supabase
       .channel("dj_profile_" + dj.id)
-      .on("postgres_changes", {
-        event: "UPDATE", schema: "public", table: "djs"
-      }, (payload) => {
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "djs" }, (payload) => {
         if (payload.new && (payload.new as any).id === dj.id) {
           setDj((prev) => prev ? { ...prev, ...(payload.new as DJ) } : prev);
         }
@@ -121,16 +119,12 @@ export default function DJProfilePage() {
         @keyframes spin-vinyl { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
       `}</style>
 
-      {/* Header */}
       <header className="px-6 py-5 flex justify-between items-center">
         <a href="/" className="text-xs font-black tracking-[0.3em] uppercase text-white">T·M·D</a>
         <a href="/signin" className="text-xs font-bold text-gray-600 hover:text-white transition">Sign in</a>
       </header>
 
-      {/* Hero Section */}
       <div className="max-w-2xl mx-auto px-6 pt-8 pb-12">
-
-        {/* Avatar + Name */}
         <div className="flex flex-col items-center mb-8">
           <div className="relative mb-6">
             {dj.avatar_url ? (
@@ -150,17 +144,39 @@ export default function DJProfilePage() {
           <h1 className="text-4xl sm:text-5xl font-black uppercase tracking-tight text-center mb-2">{dj.stage_name}</h1>
           <p className="text-xs text-gray-600 mb-4">@{dj.url_slug}</p>
 
-          {/* Live Status */}
           {dj.is_live ? (
-            <div className="flex flex-col items-center gap-2">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full" style={{ background: "rgba(0,137,123,0.12)", border: "1px solid rgba(0,137,123,0.35)" }}>
-                <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#00897B", animation: "pulse-glow 1.5s ease-in-out infinite" }} />
-                <span className="text-xs font-black uppercase tracking-widest" style={{ color: "#00897B" }}>{liveText}</span>
-              </div>
-              {dj.now_playing && (
-                <SpinningRecord artUrl={dj.now_playing_art || null} nowPlaying={dj.now_playing} />
-              )}
-              {/* Action Buttons */}
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4" style={{ background: "rgba(0,137,123,0.12)", border: "1px solid rgba(0,137,123,0.35)" }}>
+              <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#00897B", animation: "pulse-glow 1.5s ease-in-out infinite" }} />
+              <span className="text-xs font-black uppercase tracking-widest" style={{ color: "#00897B" }}>{liveText}</span>
+            </div>
+          ) : (
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
+              <span className="w-1.5 h-1.5 bg-gray-700 rounded-full" />
+              <span className="text-xs text-gray-600 uppercase tracking-widest font-bold">Off Stage</span>
+            </div>
+          )}
+
+          {dj.now_playing && (
+            <div className="mb-6">
+              <SpinningRecord artUrl={dj.now_playing_art || null} nowPlaying={dj.now_playing} />
+            </div>
+          )}
+        </div>
+
+        {dj.bio && (
+          <p className="text-gray-400 text-center text-base mb-6 leading-relaxed max-w-md mx-auto">{dj.bio}</p>
+        )}
+
+        {dj.genres && dj.genres.length > 0 && (
+          <div className="flex flex-wrap justify-center gap-2 mb-10">
+            {dj.genres.map((genre: string) => (
+              <span key={genre} className="text-xs font-black uppercase tracking-widest px-3 py-1.5 rounded-full" style={{ background: "rgba(0,137,123,0.12)", border: "1px solid rgba(0,137,123,0.25)", color: "#00897B" }}>
+                {genre}
+              </span>
+            ))}
+          </div>
+        )}
+
         {dj.is_live ? (
           <div className="space-y-3 max-w-sm mx-auto">
             <RequestSongButton djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
@@ -175,7 +191,6 @@ export default function DJProfilePage() {
           </div>
         )}
 
-        {/* Socials */}
         {activeSocials.length > 0 && (
           <div className="mt-16 pt-10 border-t border-white/5">
             <p className="text-xs uppercase tracking-widest text-gray-700 text-center mb-6">Follow {dj.stage_name}</p>
@@ -183,8 +198,7 @@ export default function DJProfilePage() {
               {activeSocials.map((social) => (
                 <a key={social.name} href={social.url || "#"} target="_blank" rel="noopener noreferrer" title={social.name}
                   className="w-12 h-12 rounded-xl flex items-center justify-center transition"
-                  style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "#6B7280" }}
-                >
+                  style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "#6B7280" }}>
                   {social.icon}
                 </a>
               ))}
@@ -192,7 +206,6 @@ export default function DJProfilePage() {
           </div>
         )}
 
-        {/* Footer */}
         <div className="mt-16 text-center">
           <a href="/" className="text-xs font-black tracking-widest uppercase text-gray-800 hover:text-gray-600 transition">That&apos;s My DJ</a>
         </div>
