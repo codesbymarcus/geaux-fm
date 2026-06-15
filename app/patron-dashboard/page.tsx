@@ -49,6 +49,12 @@ export default function PatronDashboard() {
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
   const [activeTab, setActiveTab] = useState<"activity" | "settings">("activity");
+  const [sendingReceipt, setSendingReceipt] = useState(false);
+  const [receiptMessage, setReceiptMessage] = useState("");
+  const [receiptMonth, setReceiptMonth] = useState(() => {
+    const now = new Date();
+    return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+  });
 
   useEffect(() => {
     async function loadProfile() {
@@ -97,6 +103,38 @@ export default function PatronDashboard() {
     }, 2000);
     return () => { supabase.removeChannel(channel); clearInterval(poll); };
   }, [patron]);
+
+  const handleReceiptRequest = async () => {
+    if (!patron) return;
+    setSendingReceipt(true);
+    setReceiptMessage("");
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user?.email) { setReceiptMessage("No email on file."); setSendingReceipt(false); return; }
+    const [year, month] = receiptMonth.split("-");
+    const startDate = new Date(parseInt(year), parseInt(month) - 1, 1).toISOString();
+    const endDate = new Date(parseInt(year), parseInt(month), 1).toISOString();
+    const { data: monthRequests } = await supabase
+      .from("song_requests")
+      .select("*, djs(stage_name)")
+      .eq("patron_id", patron.id)
+      .gt("created_at", startDate)
+      .lt("created_at", endDate)
+      .order("created_at", { ascending: false });
+    const tippedRequests = (monthRequests || []).filter(r => (r.tip_amount || 0) > 0);
+    const total = tippedRequests.reduce((sum: number, r: any) => sum + (r.tip_amount || 0), 0);
+    if (tippedRequests.length === 0) {
+      setReceiptMessage("No tips found for " + new Date(parseInt(year), parseInt(month)-1).toLocaleDateString("en-US", { month: "long", year: "numeric" }));
+      setSendingReceipt(false);
+      return;
+    }
+    const monthName = new Date(parseInt(year), parseInt(month)-1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    const lines = tippedRequests.map((r: any) => r.song_title + " @ " + (r.djs?.stage_name || "DJ") + " — $" + r.tip_amount).join("%0A");
+    const subject = "TMD Receipt — " + monthName;
+    const body = "Your TMD tip receipt for " + monthName + "%0A%0A" + lines + "%0A%0ATotal: $" + total.toFixed(2) + "%0A%0AThank you for supporting live DJs!";
+    window.location.href = "mailto:" + user.email + "?subject=" + subject + "&body=" + body;
+    setReceiptMessage("Opening your email app...");
+    setSendingReceipt(false);
+  };
 
   const handleSave = async () => {
     if (!patron) return;
@@ -336,6 +374,25 @@ export default function PatronDashboard() {
                 {saving ? "SAVING..." : "SAVE CHANGES"}
               </button>
             </div>
+            <div className="rounded-2xl p-5" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+              <p className="text-xs uppercase tracking-widest text-gray-600 mb-4">Monthly Receipt</p>
+              <p className="text-xs text-gray-600 mb-4">Request a receipt of your tips for any month — sent to your email.</p>
+              <div className="flex gap-2 mb-3">
+                <input
+                  type="month"
+                  value={receiptMonth}
+                  onChange={(e) => setReceiptMonth(e.target.value)}
+                  className="flex-1 bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition"
+                />
+                <button onClick={handleReceiptRequest} disabled={sendingReceipt}
+                  className="px-5 py-3 rounded-xl font-black text-xs tracking-widest uppercase text-white transition disabled:opacity-50"
+                  style={{ background: BRAND }}>
+                  {sendingReceipt ? "..." : "EMAIL ME"}
+                </button>
+              </div>
+              {receiptMessage && <p className="text-xs" style={{ color: receiptMessage.includes("No tips") ? "#f87171" : BRAND }}>{receiptMessage}</p>}
+            </div>
+
             <div className="rounded-2xl p-5" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
               <p className="text-xs uppercase tracking-widest text-gray-600 mb-4">Account</p>
               <button onClick={handleSignOut} className="text-xs font-black text-red-500 hover:text-red-400 tracking-wider uppercase transition">
