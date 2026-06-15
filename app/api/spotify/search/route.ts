@@ -28,11 +28,10 @@ export async function GET(request: NextRequest) {
   if (!q) return NextResponse.json({ error: "Missing query" }, { status: 400 });
   try {
     const token = await getSpotifyToken();
-    const params = new URLSearchParams({ q, type, limit: "20" });
-    const res = await fetch(
-      "https://api.spotify.com/v1/search?" + params.toString(),
-      { headers: { Authorization: "Bearer " + token } }
-    );
+    const searchUrl = "https://api.spotify.com/v1/search?q=" + encodeURIComponent(q) + "&type=" + encodeURIComponent(type) + "&limit=10";
+    console.error("Spotify search URL:", searchUrl);
+    const res = await fetch(searchUrl, { headers: { Authorization: "Bearer " + token } });
+    console.error("Spotify search status:", res.status);
     const data = await res.json();
     return NextResponse.json(data);
   } catch (error) {
