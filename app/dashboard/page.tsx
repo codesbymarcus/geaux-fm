@@ -46,7 +46,7 @@ type StripeStatus = {
 };
 
 const BRAND = "#00897B";
-type Tab = "live" | "history" | "profile" | "settings";
+type Tab = "live" | "money" | "history" | "profile" | "settings";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -271,6 +271,7 @@ export default function DashboardPage() {
 
   const tabs: { id: Tab; label: string; dot?: boolean }[] = [
     { id: "live", label: "Live", dot: isLive },
+    { id: "money", label: "Money" },
     { id: "history", label: "History" },
     { id: "profile", label: "Profile" },
     { id: "settings", label: "Settings" },
@@ -335,19 +336,97 @@ export default function DashboardPage() {
         {/* LIVE TAB */}
         {activeTab === "live" && (
           <div className="space-y-6">
-            {/* Earnings Hero */}
-            <div className="rounded-2xl p-6" style={{ background: "linear-gradient(135deg, rgba(0,137,123,0.2) 0%, rgba(0,0,0,0.5) 100%)", border: "1px solid rgba(0,137,123,0.35)" }}>
-              <p className="text-xs uppercase tracking-widest text-gray-500 mb-1">Total Tips Earned</p>
-              <p className="text-5xl font-black text-white mb-1">${(totalEarned / 100).toFixed(2)}</p>
-              <p className="text-xs" style={{ color: "rgba(0,137,123,0.8)" }}>{tips.length} tip{tips.length !== 1 ? "s" : ""} received</p>
-              {tips.length === 0 && <p className="text-xs text-gray-600 mt-2">Share your profile link to start earning</p>}
+            {/* Live Toggle - TOP */}
+            <div className="rounded-2xl p-5" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <p className="font-black text-white mb-0.5">{isLive ? "You are LIVE" : "You are off stage"}</p>
+                  <p className="text-xs text-gray-500">{isLive ? "Patrons can request songs and tip you" : "Toggle on when you start your set"}</p>
+                </div>
+                <button onClick={handleToggleLive} className="relative w-14 h-7 rounded-full transition flex-shrink-0" style={{ background: isLive ? BRAND : "#27272a" }}>
+                  <span className={"absolute top-1 w-5 h-5 rounded-full bg-white transition-all " + (isLive ? "left-8" : "left-1")} />
+                </button>
+              </div>
+              {isLive && (
+                <div className="text-xs mb-4">
+                  {geoStatus === "requesting" && <p className="text-yellow-400">Getting your location...</p>}
+                  {geoStatus === "granted" && <p style={{ color: BRAND }}>● Location ON · Patrons nearby can find you</p>}
+                  {geoStatus === "denied" && <p className="text-gray-500">Location OFF · Patrons need your direct link</p>}
+                </div>
+              )}
+              <div className="space-y-3">
+                <div>
+                  <p className="text-xs uppercase tracking-widest text-gray-600 mb-1.5">Current Venue</p>
+                  <input type="text" value={currentVenue} onChange={(e) => setCurrentVenue(e.target.value)} placeholder="e.g. Dahlia Lounge" className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-white/25 transition" />
+                </div>
+                {isLive && (
+                  <div>
+                    <p className="text-xs uppercase tracking-widest text-gray-600 mb-1.5">Now Playing</p>
+                    <input type="text" value={nowPlaying} onChange={(e) => setNowPlaying(e.target.value)} placeholder="e.g. Levels — Avicii" className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-white/25 transition" />
+                    <p className="text-xs text-gray-700 mt-1">Shows live on your profile page</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Incoming Requests - PROMINENT */}
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-xs uppercase tracking-widest text-gray-500">Incoming Requests</p>
+                {pendingCount > 0 && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: BRAND }} />
+                    <span className="text-xs font-black uppercase tracking-widest" style={{ color: BRAND }}>{pendingCount} new</span>
+                  </div>
+                )}
+              </div>
+              <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                {requests.length === 0 ? (
+                  <div className="text-center py-10">
+                    <p className="text-sm text-gray-600 mb-1">{isLive ? "No requests yet" : "Go live to receive requests"}</p>
+                    <p className="text-xs text-gray-700">{isLive ? "Share godj.app/dj/" + urlSlug : "Toggle live above to start"}</p>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-white/5">
+                    {requests.map((req) => (
+                      <div key={req.id} className="p-4" style={{ background: req.status === "playing" ? "rgba(0,137,123,0.05)" : "transparent" }}>
+                        <div className="flex justify-between items-start mb-3">
+                          <div className="flex-1">
+                            <p className="font-black text-white">{req.song_title}</p>
+                            {req.artist && <p className="text-sm text-gray-500">{req.artist}</p>}
+                            {req.comment && <p className="text-xs text-gray-600 italic mt-1">"{req.comment}"</p>}
+                            {(req.tip_amount ?? 0) > 0 && <p className="text-xs font-black mt-1" style={{ color: BRAND }}>${req.tip_amount} tip</p>}
+                          </div>
+                          <div className="text-right ml-3 flex-shrink-0">
+                            <p className="text-xs text-gray-600">{formatTimeAgo(req.created_at)}</p>
+                            {req.status === "playing" && <p className="text-xs font-black mt-1" style={{ color: BRAND }}>● PLAYING</p>}
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          {req.status === "pending" && (
+                            <button onClick={() => updateRequestStatus(req.id, "playing", req)} className="flex-1 py-2 rounded-lg text-xs font-black tracking-wider uppercase transition" style={{ background: "rgba(0,137,123,0.2)", border: "1px solid rgba(0,137,123,0.4)", color: BRAND }}>
+                              Playing Now
+                            </button>
+                          )}
+                          <button onClick={() => updateRequestStatus(req.id, "played", req)} className="flex-1 py-2 rounded-lg text-xs font-black tracking-wider uppercase transition" style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", color: "#9CA3AF" }}>
+                            Played
+                          </button>
+                          <button onClick={() => updateRequestStatus(req.id, "declined", req)} className="flex-1 py-2 rounded-lg text-xs font-black tracking-wider uppercase transition" style={{ background: "rgba(248,113,113,0.08)", border: "1px solid rgba(248,113,113,0.2)", color: "#f87171" }}>
+                            Decline
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Pending Transfer Warning */}
             {pendingTransfers.length > 0 && (
               <div className="rounded-2xl p-5" style={{ background: "rgba(250,199,117,0.08)", border: "1px solid rgba(250,199,117,0.3)" }}>
                 <p className="font-black text-white mb-1">💸 Money waiting for you</p>
-                <p className="text-sm text-gray-400 mb-3">Someone tipped you but you haven&apos;t connected your bank yet. Don&apos;t leave your bread, your paper, your dough, your pesos, your chicken on the table.</p>
+                <p className="text-sm text-gray-400 mb-3">Don&apos;t leave your bread on the table — connect your bank now.</p>
                 <p className="text-sm font-black text-yellow-300 mb-4">${(pendingAmount / 100).toFixed(2)} waiting</p>
                 <button onClick={handleStripeConnect} disabled={stripeBusy} className="px-5 py-2.5 rounded-xl font-black text-black text-xs tracking-widest uppercase transition disabled:opacity-50" style={{ background: "#FAC775" }}>
                   {stripeBusy ? "OPENING..." : "CONNECT BANK NOW"}
@@ -355,7 +434,7 @@ export default function DashboardPage() {
               </div>
             )}
 
-            {/* Live Toggle */}
+            {/* Loyal Patrons */}
             <div className="rounded-2xl p-5" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
               <div className="flex items-center justify-between mb-4">
                 <div>
@@ -469,6 +548,219 @@ export default function DashboardPage() {
                     ))}
                   </div>
                 </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* MONEY TAB */}
+        {activeTab === "money" && (
+          <div className="space-y-6">
+            {/* Total Earnings Hero */}
+            <div className="rounded-2xl p-6" style={{ background: "linear-gradient(135deg, rgba(0,137,123,0.25) 0%, rgba(0,0,0,0.8) 100%)", border: "1px solid rgba(0,137,123,0.4)" }}>
+              <p className="text-xs uppercase tracking-widest text-gray-500 mb-1">Total Earned</p>
+              <p className="text-6xl font-black text-white mb-2">${(totalEarned / 100).toFixed(2)}</p>
+              <div className="flex gap-6">
+                <div>
+                  <p className="text-xs text-gray-600">Tips</p>
+                  <p className="text-lg font-black text-white">{tips.length}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-600">Avg Tip</p>
+                  <p className="text-lg font-black text-white">${tips.length > 0 ? (totalEarned / tips.length / 100).toFixed(2) : "0.00"}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-600">Best Tip</p>
+                  <p className="text-lg font-black" style={{ color: BRAND }}>${tips.length > 0 ? (Math.max(...tips.map(t => t.amount)) / 100).toFixed(2) : "0.00"}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Earnings Chart */}
+            {tips.length > 0 && (() => {
+              // Build last 14 days of earnings
+              const days: { label: string; amount: number; date: string }[] = [];
+              for (let i = 13; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const dateStr = d.toISOString().split("T")[0];
+                const dayTotal = tips
+                  .filter(t => t.created_at.startsWith(dateStr))
+                  .reduce((sum, t) => sum + t.amount, 0);
+                days.push({ label: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }), amount: dayTotal / 100, date: dateStr });
+              }
+              const maxAmount = Math.max(...days.map(d => d.amount), 1);
+              const chartHeight = 80;
+              const points = days.map((d, i) => {
+                const x = (i / (days.length - 1)) * 100;
+                const y = chartHeight - (d.amount / maxAmount) * chartHeight;
+                return x + "," + y;
+              }).join(" ");
+              const areaPoints = "0," + chartHeight + " " + points + " 100," + chartHeight;
+
+              return (
+                <div className="rounded-2xl p-5" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                  <p className="text-xs uppercase tracking-widest text-gray-500 mb-4">Last 14 Days</p>
+                  <svg viewBox={"0 0 100 " + chartHeight} className="w-full" style={{ height: "100px" }} preserveAspectRatio="none">
+                    <defs>
+                      <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#00897B" stopOpacity="0.4" />
+                        <stop offset="100%" stopColor="#00897B" stopOpacity="0" />
+                      </linearGradient>
+                    </defs>
+                    <polygon points={areaPoints} fill="url(#chartGrad)" />
+                    <polyline points={points} fill="none" stroke="#00897B" strokeWidth="0.8" />
+                    {days.map((d, i) => {
+                      const x = (i / (days.length - 1)) * 100;
+                      const y = chartHeight - (d.amount / maxAmount) * chartHeight;
+                      return d.amount > 0 ? <circle key={i} cx={x} cy={y} r="1.2" fill="#00897B" /> : null;
+                    })}
+                  </svg>
+                  <div className="flex justify-between mt-2">
+                    <p className="text-xs text-gray-700">{days[0].label}</p>
+                    <p className="text-xs text-gray-700">{days[days.length - 1].label}</p>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Top Earning Songs */}
+            {(() => {
+              const songMap: Record<string, { title: string; artist: string | null; total: number; count: number }> = {};
+              allRequests.forEach(r => {
+                if (!r.tip_amount || r.tip_amount === 0) return;
+                const key = r.song_title + (r.artist ? "_" + r.artist : "");
+                if (!songMap[key]) songMap[key] = { title: r.song_title, artist: r.artist, total: 0, count: 0 };
+                songMap[key].total += r.tip_amount;
+                songMap[key].count++;
+              });
+              const topSongs = Object.values(songMap).sort((a, b) => b.total - a.total).slice(0, 5);
+              if (topSongs.length === 0) return null;
+              return (
+                <div>
+                  <p className="text-xs uppercase tracking-widest text-gray-500 mb-3">Top Earning Songs</p>
+                  <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                    {topSongs.map((song, i) => (
+                      <div key={i} className="flex items-center justify-between px-5 py-3 border-b border-white/5 last:border-0">
+                        <div className="flex items-center gap-3 flex-1 min-w-0">
+                          <span className="text-xs font-black w-5 text-gray-600">#{i + 1}</span>
+                          <div className="min-w-0">
+                            <p className="text-sm font-black text-white truncate">{song.title}</p>
+                            {song.artist && <p className="text-xs text-gray-600 truncate">{song.artist}</p>}
+                          </div>
+                        </div>
+                        <div className="text-right flex-shrink-0 ml-3">
+                          <p className="text-sm font-black" style={{ color: BRAND }}>${song.total.toFixed(2)}</p>
+                          <p className="text-xs text-gray-700">{song.count} tip{song.count !== 1 ? "s" : ""}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Best Days */}
+            {(() => {
+              const dayMap: Record<string, number> = {};
+              tips.forEach(t => {
+                const day = new Date(t.created_at).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+                dayMap[day] = (dayMap[day] || 0) + t.amount;
+              });
+              const bestDays = Object.entries(dayMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+              if (bestDays.length === 0) return null;
+              const maxDay = bestDays[0][1];
+              return (
+                <div>
+                  <p className="text-xs uppercase tracking-widest text-gray-500 mb-3">Best Days</p>
+                  <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                    {bestDays.map(([day, amount], i) => (
+                      <div key={i} className="px-5 py-3 border-b border-white/5 last:border-0">
+                        <div className="flex justify-between items-center mb-1">
+                          <p className="text-xs font-black text-white">{day}</p>
+                          <p className="text-sm font-black" style={{ color: BRAND }}>${(amount / 100).toFixed(2)}</p>
+                        </div>
+                        <div className="w-full rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.05)", height: "4px" }}>
+                          <div className="h-full rounded-full" style={{ background: BRAND, width: (amount / maxDay * 100) + "%" }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Calendar Heatmap */}
+            {(() => {
+              const today = new Date();
+              const weeks: { date: string; amount: number }[][] = [];
+              let currentWeek: { date: string; amount: number }[] = [];
+              // Start from 10 weeks ago
+              const start = new Date(today);
+              start.setDate(start.getDate() - 69);
+              // Align to Sunday
+              start.setDate(start.getDate() - start.getDay());
+              const tipByDay: Record<string, number> = {};
+              tips.forEach(t => {
+                const day = t.created_at.split("T")[0];
+                tipByDay[day] = (tipByDay[day] || 0) + t.amount;
+              });
+              const maxDay = Math.max(...Object.values(tipByDay), 1);
+              for (let d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) {
+                const dateStr = d.toISOString().split("T")[0];
+                currentWeek.push({ date: dateStr, amount: tipByDay[dateStr] || 0 });
+                if (currentWeek.length === 7) { weeks.push(currentWeek); currentWeek = []; }
+              }
+              if (currentWeek.length > 0) weeks.push(currentWeek);
+              return (
+                <div>
+                  <p className="text-xs uppercase tracking-widest text-gray-500 mb-3">Earnings Calendar</p>
+                  <div className="rounded-2xl p-5" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                    <div className="flex gap-1">
+                      {weeks.map((week, wi) => (
+                        <div key={wi} className="flex flex-col gap-1 flex-1">
+                          {week.map((day, di) => {
+                            const intensity = day.amount > 0 ? Math.max(0.15, day.amount / maxDay) : 0;
+                            const isToday = day.date === today.toISOString().split("T")[0];
+                            return (
+                              <div
+                                key={di}
+                                title={day.date + (day.amount > 0 ? ": $" + (day.amount / 100).toFixed(2) : "")}
+                                className="rounded-sm aspect-square"
+                                style={{
+                                  background: day.amount > 0 ? "rgba(0,137,123," + intensity + ")" : "rgba(255,255,255,0.04)",
+                                  border: isToday ? "1px solid rgba(0,137,123,0.8)" : "none",
+                                }}
+                              />
+                            );
+                          })}
+                        </div>
+                      ))}
+                    </div>
+                    <div className="flex items-center justify-between mt-3">
+                      <p className="text-xs text-gray-700">10 weeks ago</p>
+                      <div className="flex items-center gap-1">
+                        <p className="text-xs text-gray-700 mr-1">Less</p>
+                        {[0.05, 0.2, 0.4, 0.7, 1].map((o, i) => (
+                          <div key={i} className="w-3 h-3 rounded-sm" style={{ background: "rgba(0,137,123," + o + ")" }} />
+                        ))}
+                        <p className="text-xs text-gray-700 ml-1">More</p>
+                      </div>
+                      <p className="text-xs text-gray-700">Today</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Pending payout warning */}
+            {pendingTransfers.length > 0 && (
+              <div className="rounded-2xl p-5" style={{ background: "rgba(250,199,117,0.08)", border: "1px solid rgba(250,199,117,0.3)" }}>
+                <p className="font-black text-white mb-1">💸 ${(pendingAmount / 100).toFixed(2)} waiting</p>
+                <p className="text-xs text-gray-500 mb-3">Connect your bank to collect your tips.</p>
+                <button onClick={handleStripeConnect} disabled={stripeBusy} className="px-5 py-2.5 rounded-xl font-black text-black text-xs tracking-widest uppercase transition disabled:opacity-50" style={{ background: "#FAC775" }}>
+                  {stripeBusy ? "OPENING..." : "CONNECT BANK NOW"}
+                </button>
               </div>
             )}
           </div>
