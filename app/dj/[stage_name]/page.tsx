@@ -1,22 +1,58 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import RequestSongButton from "./RequestSongButton";
 import TipModal from "./TipModal";
 
-export default async function DJProfilePage({
-  params,
-}: {
-  params: Promise<{ stage_name: string }>;
-}) {
-  const { stage_name } = await params;
-  const decodedSlug = decodeURIComponent(stage_name).toLowerCase();
+type DJ = {
+  id: string;
+  stage_name: string;
+  url_slug: string;
+  bio: string | null;
+  is_live: boolean;
+  current_venue: string | null;
+  now_playing: string | null;
+  avatar_url: string | null;
+  genres: string[] | null;
+  instagram: string | null;
+  tiktok: string | null;
+  soundcloud: string | null;
+  spotify: string | null;
+  facebook: string | null;
+  youtube: string | null;
+};
 
-  const { data: dj, error } = await supabase
-    .from("djs")
-    .select("*")
-    .eq("url_slug", decodedSlug)
-    .single();
+export default function DJProfilePage() {
+  const params = useParams();
+  const decodedSlug = decodeURIComponent(params.stage_name as string).toLowerCase();
+  const [dj, setDj] = useState<DJ | null>(null);
+  const [notFound, setNotFound] = useState(false);
 
-  if (error || !dj) {
+  useEffect(() => {
+    async function loadDJ() {
+      const { data, error } = await supabase.from("djs").select("*").eq("url_slug", decodedSlug).single();
+      if (error || !data) { setNotFound(true); return; }
+      setDj(data);
+    }
+    loadDJ();
+  }, [decodedSlug]);
+
+  useEffect(() => {
+    if (!dj?.id) return;
+    const channel = supabase
+      .channel("dj_profile_realtime")
+      .on("postgres_changes", {
+        event: "UPDATE", schema: "public", table: "djs", filter: "id=eq." + dj.id
+      }, (payload) => {
+        setDj((prev) => prev ? { ...prev, ...payload.new } : prev);
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [dj?.id]);
+
+  if (notFound) {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center px-6">
         <div className="text-center">
@@ -25,6 +61,14 @@ export default async function DJProfilePage({
           <p className="text-gray-500 mb-8">No DJ at /{decodedSlug}</p>
           <a href="/" className="text-white underline hover:no-underline text-sm">Back to home</a>
         </div>
+      </div>
+    );
+  }
+
+  if (!dj) {
+    return (
+      <div className="min-h-screen bg-black text-white flex items-center justify-center">
+        <p className="text-xs uppercase tracking-widest text-gray-600">Loading...</p>
       </div>
     );
   }
