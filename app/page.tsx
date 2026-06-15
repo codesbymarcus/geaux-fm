@@ -149,6 +149,7 @@ export default function LandingPage() {
         </div>
         <div className="flex items-center gap-6">
           <Link href="/signup" className="text-xs font-bold tracking-widest uppercase text-gray-400 hover:text-white transition">For DJs</Link>
+          <Link href="/patron-dashboard" className="text-xs font-black px-3 py-1.5 rounded-full transition" style={{ background: "rgba(0,137,123,0.15)", color: "#00897B", border: "1px solid rgba(0,137,123,0.3)" }}>My Portal</Link>
           <Link href="/signin" className="text-xs font-bold tracking-widest uppercase px-4 py-2 rounded-full border border-white/20 hover:border-white/60 transition">Sign In</Link>
         </div>
       </header>
