@@ -179,13 +179,16 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
     justSelected.current = true;
     setAlbum(alb.name);
     setArtist(alb.artist);
+    // Show loading immediately without hiding panel
     setAlbumResults([]);
     setSearching(true);
-    setPanelTitle("Loading songs...");
+    setPanelTitle("Loading songs from " + alb.name + "...");
+    // Keep panel open by setting a placeholder song result
+    setSongResults([]);
+    setActiveField("song");
     const data = await searchSpotify("album:" + alb.name + " artist:" + alb.artist, "track");
     const tracks = (data?.tracks?.items || []).sort((a: SpotifyTrack, b: SpotifyTrack) => b.popularity - a.popularity);
     setSongResults(tracks);
-    setActiveField("song");
     setPanelTitle(tracks.length + " songs from " + alb.name);
     setSearching(false);
     setTimeout(() => { justSelected.current = false; }, 500);
