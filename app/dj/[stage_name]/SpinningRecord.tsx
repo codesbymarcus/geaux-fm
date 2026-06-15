@@ -137,7 +137,7 @@ export default function SpinningRecord({ artUrl, nowPlaying }: { artUrl: string 
           </span>
         </div>
         <p className="text-sm font-black text-white text-center max-w-xs">{nowPlaying}</p>
-        {isDragging && <p className="text-xs text-gray-600">Release to resume</p>}
+
       </div>
     </div>
   );
