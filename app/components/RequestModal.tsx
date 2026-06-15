@@ -87,6 +87,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
   const [step, setStep] = useState<"song" | "tip" | "payment" | "success">(startAtTip ? "tip" : "song");
   const [songTitle, setSongTitle] = useState("");
   const [artist, setArtist] = useState("");
+  const [album, setAlbum] = useState("");
   const [patronName, setPatronName] = useState("");
   const [message, setMessage] = useState("");
   const [tipChoice, setTipChoice] = useState<"add" | "skip" | null>(null);
@@ -117,7 +118,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
     const timeout = setTimeout(async () => {
       try {
         const res = await fetch(
-          "https://itunes.apple.com/search?term=" + encodeURIComponent(songTitle.trim()) + "&entity=song&limit=5"
+          "https://itunes.apple.com/search?term=" + encodeURIComponent(songTitle.trim()) + "&entity=song&limit=25"
         );
         const data = await res.json();
         setSongSuggestions(data.results || []);
@@ -138,7 +139,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
     const timeout = setTimeout(async () => {
       try {
         const res = await fetch(
-          "https://itunes.apple.com/search?term=" + encodeURIComponent(artist.trim()) + "&entity=musicArtist&limit=5"
+          "https://itunes.apple.com/search?term=" + encodeURIComponent(artist.trim()) + "&entity=musicArtist&limit=15"
         );
         const data = await res.json();
         const names = (data.results || []).map((r: any) => r.artistName).filter((v: string, i: number, a: string[]) => a.indexOf(v) === i);
@@ -166,6 +167,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
     justSelected.current = true;
     setSongTitle(result.trackName);
     setArtist(result.artistName);
+    setAlbum((result as any).collectionName || "");
     setShowSongSuggestions(false);
     setShowArtistSuggestions(false);
     setSongSuggestions([]);
@@ -314,21 +316,28 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                   className="w-full bg-zinc-900 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none transition"
                 />
                 {showSongSuggestions && songSuggestions.length > 0 && (
-                  <div className="absolute z-50 w-full bg-zinc-900 border border-white/10 rounded-lg mt-1 overflow-hidden shadow-2xl">
-                    {songSuggestions.map((result, i) => (
-                      <button
-                        key={i}
-                        type="button"
-                        onClick={() => handleSelectSong(result)}
-                        className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition border-b border-white/5 last:border-0 text-left"
-                      >
-                        <img src={result.artworkUrl60} alt="" className="w-10 h-10 rounded flex-shrink-0" />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-bold text-white truncate">{result.trackName}</p>
-                          <p className="text-xs text-gray-400 truncate">{result.artistName}</p>
-                        </div>
-                      </button>
-                    ))}
+                  <div className="absolute z-50 w-full bg-zinc-900 border border-white/10 rounded-lg mt-1 shadow-2xl">
+                    <div className="flex items-center justify-between px-4 py-2 border-b border-white/5">
+                      <p className="text-xs text-gray-500 uppercase tracking-widest">{songSuggestions.length} results</p>
+                      <button type="button" onClick={() => { setShowSongSuggestions(false); setSongSuggestions([]); }} className="text-gray-500 hover:text-white text-lg leading-none">×</button>
+                    </div>
+                    <div className="max-h-64 overflow-y-auto">
+                      {songSuggestions.map((result, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => handleSelectSong(result)}
+                          className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition border-b border-white/5 last:border-0 text-left"
+                        >
+                          <img src={result.artworkUrl60} alt="" className="w-10 h-10 rounded flex-shrink-0" />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-bold text-white truncate">{result.trackName}</p>
+                            <p className="text-xs text-gray-400 truncate">{result.artistName}</p>
+                            <p className="text-xs text-gray-600 truncate">{(result as any).collectionName}</p>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
@@ -343,19 +352,36 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                   className="w-full bg-zinc-900 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none transition"
                 />
                 {showArtistSuggestions && artistSuggestions.length > 0 && (
-                  <div className="absolute z-50 w-full bg-zinc-900 border border-white/10 rounded-lg mt-1 overflow-hidden shadow-2xl">
-                    {artistSuggestions.map((name, i) => (
-                      <button
-                        key={i}
-                        type="button"
-                        onClick={() => { justSelected.current = true; setArtist(name); setShowArtistSuggestions(false); }}
-                        className="w-full px-4 py-3 text-left text-sm text-white hover:bg-white/5 transition border-b border-white/5 last:border-0"
-                      >
-                        {name}
-                      </button>
-                    ))}
+                  <div className="absolute z-50 w-full bg-zinc-900 border border-white/10 rounded-lg mt-1 shadow-2xl">
+                    <div className="flex items-center justify-between px-4 py-2 border-b border-white/5">
+                      <p className="text-xs text-gray-500 uppercase tracking-widest">Suggestions</p>
+                      <button type="button" onClick={() => { setShowArtistSuggestions(false); setArtistSuggestions([]); }} className="text-gray-500 hover:text-white text-lg leading-none">×</button>
+                    </div>
+                    <div className="max-h-48 overflow-y-auto">
+                      {artistSuggestions.map((name, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => { justSelected.current = true; setArtist(name); setShowArtistSuggestions(false); }}
+                          className="w-full px-4 py-3 text-left text-sm text-white hover:bg-white/5 transition border-b border-white/5 last:border-0"
+                        >
+                          {name}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 )}
+              </div>
+              <div>
+                <label className="text-[10px] uppercase tracking-widest text-gray-500 block mb-2">Album (optional)</label>
+                <input
+                  type="text"
+                  value={album}
+                  onChange={(e) => setAlbum(e.target.value)}
+                  placeholder="Album name (auto-fills when you pick a song)"
+                  style={{ color: "white" }}
+                  className="w-full bg-zinc-900 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none transition"
+                />
               </div>
               <div>
                 <label className="text-[10px] uppercase tracking-widest text-gray-500 block mb-2">Your Name</label>
