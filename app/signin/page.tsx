@@ -14,29 +14,13 @@ export default function SigninPage() {
     setLoading(true);
     setError("");
 
-    const { data, error: signinError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    const { data, error: signinError } = await supabase.auth.signInWithPassword({ email, password });
 
-    if (signinError) {
-      setError(signinError.message);
-      setLoading(false);
-      return;
-    }
+    if (signinError) { setError(signinError.message); setLoading(false); return; }
 
     if (data.user) {
-      const { data: djData } = await supabase
-        .from("djs")
-        .select("id")
-        .eq("id", data.user.id)
-        .single();
-
-      if (djData) {
-        window.location.href = "/dashboard";
-      } else {
-        window.location.href = "/patron-dashboard";
-      }
+      const { data: djData } = await supabase.from("djs").select("id").eq("id", data.user.id).single();
+      window.location.href = djData ? "/dashboard" : "/patron-dashboard";
     } else {
       setError("Sign in failed. Please try again.");
       setLoading(false);
@@ -44,67 +28,56 @@ export default function SigninPage() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-white flex items-center justify-center px-6">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen bg-black text-white flex items-center justify-center px-6">
+      <div className="w-full max-w-sm">
+
+        {/* Logo */}
         <div className="text-center mb-12">
-          <p className="text-xs uppercase tracking-widest text-gray-500 mb-4">
-            Welcome back to
-          </p>
-          <h1 className="text-4xl font-light tracking-tight">
-            That&apos;s My <span className="font-black italic">DJ.</span>
+          <a href="/" className="text-xs font-black tracking-[0.3em] uppercase text-white">T·M·D</a>
+          <h1 className="text-4xl font-black uppercase tracking-tight mt-6 mb-2">
+            Welcome <span style={{ color: "#00897B" }}>Back.</span>
           </h1>
+          <p className="text-sm text-gray-600">Sign in to your account</p>
         </div>
 
-        <form onSubmit={handleSignin} className="space-y-4">
+        <div className="space-y-4">
           <div>
-            <label className="text-xs uppercase tracking-widest text-gray-500 block mb-2">
-              Email
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+            <p className="text-xs uppercase tracking-widest text-gray-600 mb-2">Email</p>
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full bg-zinc-900 border border-zinc-800 px-4 py-3 rounded text-white focus:outline-none focus:border-white transition"
-            />
+              className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition" />
           </div>
-
           <div>
-            <label className="text-xs uppercase tracking-widest text-gray-500 block mb-2">
-              Password
-            </label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+            <p className="text-xs uppercase tracking-widest text-gray-600 mb-2">Password</p>
+            <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)}
               placeholder="Your password"
-              className="w-full bg-zinc-900 border border-zinc-800 px-4 py-3 rounded text-white focus:outline-none focus:border-white transition"
-            />
+              className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition" />
           </div>
 
           {error && (
-            <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded">
+            <div className="rounded-xl px-4 py-3 text-sm text-red-400" style={{ background: "rgba(248,113,113,0.1)", border: "1px solid rgba(248,113,113,0.2)" }}>
               {error}
             </div>
           )}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-white text-black font-bold tracking-wider text-sm py-4 rounded hover:bg-gray-200 transition disabled:opacity-50"
-          >
+          <button onClick={handleSignin} disabled={loading}
+            className="w-full py-4 rounded-xl font-black tracking-widest text-sm text-white transition disabled:opacity-50 mt-2"
+            style={{ background: "#00897B" }}>
             {loading ? "SIGNING IN..." : "SIGN IN →"}
           </button>
-        </form>
+        </div>
 
-        <p className="text-center text-sm text-gray-500 mt-8">
+        <p className="text-center text-xs text-gray-600 mt-8">
           Don&apos;t have an account?{" "}
-          <a href="/signup" className="text-white hover:underline">
-            Create one
-          </a>
+          <a href="/signup" className="text-white hover:underline font-bold">Create one</a>
         </p>
+
+        {/* For DJs shortcut */}
+        <div className="mt-6 text-center">
+          <p className="text-xs text-gray-700">Are you a DJ?{" "}
+            <a href="/signup" className="font-bold" style={{ color: "#00897B" }}>Join as a DJ →</a>
+          </p>
+        </div>
       </div>
     </div>
   );
