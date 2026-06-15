@@ -91,6 +91,9 @@ export default function PatronDashboard() {
         .order("created_at", { ascending: false })
         .limit(100);
       if (data) setRequests(data);
+      // Also refresh live DJs
+      const { data: djData } = await supabase.from("djs").select("id,stage_name,url_slug,current_venue,avatar_url,now_playing").eq("is_live", true).limit(5);
+      if (djData) setLiveDJs(djData);
     }, 5000);
     return () => { supabase.removeChannel(channel); clearInterval(poll); };
   }, [patron]);
@@ -286,9 +289,9 @@ export default function PatronDashboard() {
               ) : (
                 <div className="divide-y divide-white/5 max-h-96 overflow-y-auto">
                   {requests.map(req => (
-                    <div key={req.id} className="flex items-center justify-between px-5 py-3.5">
+                    <div key={req.id} className="flex items-center justify-between px-5 py-3.5" style={{ opacity: req.status === "declined" ? 0.4 : 1 }}>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-black text-white truncate">{req.song_title}</p>
+                        <p className="text-sm font-black truncate" style={{ color: "white", textDecoration: req.status === "declined" ? "line-through" : "none" }}>{req.song_title}</p>
                         <div className="flex items-center gap-2 mt-0.5">
                           {req.artist && <p className="text-xs text-gray-600 truncate">{req.artist}</p>}
                           {req.djs && <p className="text-xs text-gray-700">@ {req.djs.stage_name}</p>}
@@ -298,12 +301,15 @@ export default function PatronDashboard() {
                         {(req.tip_amount || 0) > 0 && (
                           <span className="text-xs font-black" style={{ color: BRAND }}>${req.tip_amount}</span>
                         )}
-                        <span className="text-xs px-2 py-0.5 rounded-full" style={{
-                          background: req.status === "played" ? "rgba(0,137,123,0.15)" : req.status === "playing" ? "rgba(250,199,117,0.15)" : req.status === "declined" ? "rgba(248,113,113,0.15)" : "rgba(255,255,255,0.05)",
-                          color: req.status === "played" ? BRAND : req.status === "playing" ? "#FAC775" : req.status === "declined" ? "#f87171" : "#6B7280"
-                        }}>
-                          {req.status}
-                        </span>
+                        {req.status === "played" && (
+                          <span className="text-sm" style={{ color: BRAND }}>✓</span>
+                        )}
+                        {req.status === "playing" && (
+                          <span className="text-xs px-2 py-0.5 rounded-full font-black" style={{ background: "rgba(250,199,117,0.15)", color: "#FAC775" }}>● playing</span>
+                        )}
+                        {req.status === "pending" && (
+                          <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: "rgba(255,255,255,0.05)", color: "#6B7280" }}>pending</span>
+                        )}
                       </div>
                     </div>
                   ))}
