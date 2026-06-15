@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
   if (!q) return NextResponse.json({ error: "Missing query" }, { status: 400 });
   try {
     const token = await getSpotifyToken();
-    const url = "https://api.spotify.com/v1/search?q=" + encodeURIComponent(q) + "&type=" + type + "&limit=10";
+    const url = "https://api.spotify.com/v1/search?q=" + encodeURIComponent(q) + "&type=" + type + "&limit=50";
     const res = await fetch(url, {
       headers: { Authorization: "Bearer " + token },
     });
