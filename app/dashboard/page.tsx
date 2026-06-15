@@ -322,6 +322,16 @@ export default function DashboardPage() {
         </div>
       </header>
 
+      <style>{`
+        @keyframes pulse-glow-gold {
+          0%, 100% { box-shadow: 0 0 0 0 rgba(250,199,117,0); }
+          50% { box-shadow: 0 0 12px 2px rgba(250,199,117,0.2); }
+        }
+        @keyframes pulse-glow-purple {
+          0%, 100% { box-shadow: 0 0 0 0 rgba(192,132,252,0); }
+          50% { box-shadow: 0 0 12px 2px rgba(192,132,252,0.2); }
+        }
+      `}</style>
       {/* Tab Navigation */}
       <div className="border-b border-white/5 sticky top-[57px] bg-black z-20">
         <div className="max-w-3xl mx-auto px-6">
