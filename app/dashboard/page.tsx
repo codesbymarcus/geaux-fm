@@ -94,6 +94,7 @@ export default function DashboardPage() {
   const [tipMin, setTipMin] = useState("");
   const [tipMax, setTipMax] = useState("");
   const [selectedRequest, setSelectedRequest] = useState<SongRequest | null>(null);
+  const [chartRange, setChartRange] = useState<"7d"|"30d"|"ytd"|"1y"|"5y">("7d");
 
   const sanitizeSlug = (input: string) => input.toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-");
   const autoGenerateSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -480,27 +481,171 @@ export default function DashboardPage() {
         )}
 
         {/* MONEY TAB */}
-        {activeTab === "money" && (
-          <div className="space-y-6">
-            {/* Total Earnings Hero */}
-            <div className="rounded-2xl p-6" style={{ background: "linear-gradient(135deg, rgba(0,137,123,0.25) 0%, rgba(0,0,0,0.8) 100%)", border: "1px solid rgba(0,137,123,0.4)" }}>
-              <p className="text-xs uppercase tracking-widest text-gray-500 mb-1">Total Earned</p>
-              <p className="text-6xl font-black text-white mb-2">${(totalEarned / 100).toFixed(2)}</p>
-              <div className="flex gap-6">
-                <div>
-                  <p className="text-xs text-gray-600">Tips</p>
-                  <p className="text-lg font-black text-white">{tips.length}</p>
+        {activeTab === "money" && (() => {
+          const MILESTONES = [100,500,1000,2500,5000,7500,10000,15000,20000,25000,30000,40000,50000,75000,100000];
+          const totalDollars = totalEarned / 100;
+          const now = new Date();
+          // Build cumulative points
+          const sorted = [...tips].sort((a,b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+          let running = 0;
+          const cumPoints = sorted.map(t => ({ date: new Date(t.created_at), total: running += (t.amount/100) }));
+          // Filter by range
+          let cutoff = new Date(0);
+          if (chartRange === "7d") { cutoff = new Date(now); cutoff.setDate(cutoff.getDate()-7); }
+          else if (chartRange === "30d") { cutoff = new Date(now); cutoff.setDate(cutoff.getDate()-30); }
+          else if (chartRange === "ytd") { cutoff = new Date(now.getFullYear(),0,1); }
+          else if (chartRange === "1y") { cutoff = new Date(now); cutoff.setFullYear(cutoff.getFullYear()-1); }
+          const pts = cumPoints.filter(p => p.date >= cutoff);
+          const displayPts = pts.length > 0 ? pts : cumPoints.slice(-5);
+          const firstVal = displayPts.length > 0 ? displayPts[0].total : 0;
+          const lastVal = totalDollars;
+          const change = lastVal - firstVal;
+          const changePct = firstVal > 0 ? ((change/firstVal)*100).toFixed(1) : "0.0";
+          const isUp = change >= 0;
+          const lineColor = isUp ? BRAND : "#f87171";
+          const maxVal = Math.max(...displayPts.map(p=>p.total), 100);
+          const visibleMilestones = MILESTONES.filter(m => m <= maxVal * 1.2).slice(-6);
+          const avgTip = tips.length > 0 ? (totalEarned / tips.length / 100).toFixed(2) : "0.00";
+          const bestTip = tips.length > 0 ? (Math.max(...tips.map(t=>t.amount))/100).toFixed(2) : "0.00";
+          const thisMonthTips = tips.filter(t => { const d = new Date(t.created_at); return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear(); });
+          const thisMonth = (thisMonthTips.reduce((s,t)=>s+t.amount,0)/100).toFixed(2);
+          // SVG chart path
+          const svgW = 300; const svgH = 120;
+          const vals = displayPts.map(p=>p.total);
+          const minV = Math.min(...vals)*0.95; const maxV = Math.max(...vals)*1.05||100;
+          const toX = (i:number) => (i/(vals.length-1||1))*svgW;
+          const toY = (v:number) => svgH - ((v-minV)/(maxV-minV||1))*svgH;
+          const pathD = vals.map((v,i)=>(i===0?"M":"L")+toX(i).toFixed(1)+","+toY(v).toFixed(1)).join(" ");
+          const areaD = pathD + " L"+svgW+","+svgH+" L0,"+svgH+" Z";
+          return (
+          <div className="space-y-5">
+            {/* Hero */}
+            <div>
+              <p className="text-xs uppercase tracking-widest text-gray-600 mb-1">Total Earned</p>
+              <p className="text-5xl font-black text-white mb-1">${totalDollars.toFixed(2)}</p>
+              <p className="text-sm font-black" style={{ color: isUp ? BRAND : "#f87171" }}>
+                {isUp ? "+" : ""}{change >= 0 ? "+" : ""}{change.toFixed(2)} ({changePct}%) · {chartRange.toUpperCase()}
+              </p>
+            </div>
+            {/* Range Buttons */}
+            <div className="flex gap-2">
+              {(["7d","30d","ytd","1y","5y"] as const).map(r => (
+                <button key={r} onClick={() => setChartRange(r)}
+                  className="text-xs font-black px-3 py-1.5 rounded-full transition"
+                  style={{ background: chartRange===r ? "rgba(0,137,123,0.2)" : "rgba(255,255,255,0.05)", border: chartRange===r ? "1px solid rgba(0,137,123,0.4)" : "1px solid rgba(255,255,255,0.06)", color: chartRange===r ? BRAND : "#6B7280" }}>
+                  {r==="7d"?"1W":r==="30d"?"1M":r.toUpperCase()}
+                </button>
+              ))}
+            </div>
+            {/* Chart */}
+            <div className="rounded-2xl overflow-hidden relative" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+              <div className="flex">
+                <div className="flex-1 p-4 pb-2">
+                  {displayPts.length < 2 ? (
+                    <div className="flex items-center justify-center h-32">
+                      <p className="text-xs text-gray-600">Not enough data for this range</p>
+                    </div>
+                  ) : (
+                    <svg viewBox={"0 0 "+svgW+" "+svgH} className="w-full" style={{ height: "130px" }} preserveAspectRatio="none">
+                      <defs>
+                        <linearGradient id="earningsGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor={lineColor} stopOpacity="0.3" />
+                          <stop offset="100%" stopColor={lineColor} stopOpacity="0" />
+                        </linearGradient>
+                      </defs>
+                      <path d={areaD} fill="url(#earningsGrad)" />
+                      <path d={pathD} fill="none" stroke={lineColor} strokeWidth="1.5" />
+                      {vals.length <= 20 && vals.map((v,i) => (
+                        <circle key={i} cx={toX(i)} cy={toY(v)} r="2" fill={lineColor} />
+                      ))}
+                    </svg>
+                  )}
+                  <div className="flex justify-between mt-1">
+                    <span className="text-xs text-gray-700">{displayPts.length > 0 ? new Date(displayPts[0].date).toLocaleDateString("en-US",{month:"short",day:"numeric"}) : ""}</span>
+                    <span className="text-xs text-gray-700">{displayPts.length > 0 ? new Date(displayPts[displayPts.length-1].date).toLocaleDateString("en-US",{month:"short",day:"numeric"}) : ""}</span>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-xs text-gray-600">Avg Tip</p>
-                  <p className="text-lg font-black text-white">${tips.length > 0 ? (totalEarned / tips.length / 100).toFixed(2) : "0.00"}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-gray-600">Best Tip</p>
-                  <p className="text-lg font-black" style={{ color: BRAND }}>${tips.length > 0 ? (Math.max(...tips.map(t => t.amount)) / 100).toFixed(2) : "0.00"}</p>
+                {/* Milestone axis */}
+                <div className="flex flex-col justify-between py-4 pr-4 pl-2" style={{ minWidth: "52px" }}>
+                  {[...visibleMilestones].reverse().map(m => (
+                    <div key={m} className="flex items-center gap-1">
+                      <div className="w-1.5 h-px" style={{ background: totalDollars>=m ? BRAND : "rgba(255,255,255,0.1)" }} />
+                      <span className="text-xs font-black" style={{ color: totalDollars>=m ? BRAND : "#374151", fontSize: "9px", whiteSpace: "nowrap" }}>
+                        {m>=1000?"$"+(m/1000)+"k":"$"+m}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
+            {/* Stats */}
+            <div className="grid grid-cols-3 gap-3">
+              {[{label:"This Month",val:"$"+thisMonth},{label:"Avg Tip",val:"$"+avgTip},{label:"Best Tip",val:"$"+bestTip}].map(s=>(
+                <div key={s.label} className="rounded-xl p-3" style={{ background:"rgba(255,255,255,0.03)",border:"1px solid rgba(255,255,255,0.08)" }}>
+                  <p className="text-xs text-gray-600 mb-1">{s.label}</p>
+                  <p className="font-black text-white">{s.val}</p>
+                </div>
+              ))}
+            </div>
+            {/* Top Songs */}
+            {(() => {
+              const songMap: Record<string,{title:string;artist:string|null;total:number;count:number}> = {};
+              allRequests.forEach(r => {
+                if (!r.tip_amount||r.tip_amount===0) return;
+                const key = r.song_title+(r.artist?"_"+r.artist:"");
+                if (!songMap[key]) songMap[key]={title:r.song_title,artist:r.artist,total:0,count:0};
+                songMap[key].total+=r.tip_amount; songMap[key].count++;
+              });
+              const top = Object.values(songMap).sort((a,b)=>b.total-a.total).slice(0,5);
+              if (top.length===0) return null;
+              return (
+                <div>
+                  <p className="text-xs uppercase tracking-widest text-gray-500 mb-3">Top Earning Songs</p>
+                  <div className="rounded-2xl overflow-hidden" style={{background:"rgba(255,255,255,0.03)",border:"1px solid rgba(255,255,255,0.08)"}}>
+                    {top.map((s,i)=>(
+                      <div key={i} className="flex items-center justify-between px-4 py-3 border-b border-white/5 last:border-0">
+                        <div className="flex items-center gap-3 flex-1 min-w-0">
+                          <span className="text-xs font-black text-gray-600 w-4">#{i+1}</span>
+                          <div className="min-w-0">
+                            <p className="text-sm font-black text-white truncate">{s.title}</p>
+                            {s.artist&&<p className="text-xs text-gray-600 truncate">{s.artist}</p>}
+                          </div>
+                        </div>
+                        <div className="text-right ml-3 flex-shrink-0">
+                          <p className="text-sm font-black" style={{color:BRAND}}>${s.total.toFixed(2)}</p>
+                          <p className="text-xs text-gray-700">{s.count} tip{s.count!==1?"s":""}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
+            {/* Milestone badges */}
+            <div>
+              <p className="text-xs uppercase tracking-widest text-gray-500 mb-3">Milestones</p>
+              <div className="flex flex-wrap gap-2">
+                {MILESTONES.map(m=>(
+                  <div key={m} className="px-3 py-1.5 rounded-full text-xs font-black transition"
+                    style={{background:totalDollars>=m?"rgba(0,137,123,0.15)":"rgba(255,255,255,0.03)",border:"1px solid "+(totalDollars>=m?BRAND:"rgba(255,255,255,0.08)"),color:totalDollars>=m?BRAND:"#374151"}}>
+                    {totalDollars>=m?"✓ ":""}{m>=1000?"$"+(m/1000)+"k":"$"+m}
+                  </div>
+                ))}
+              </div>
+            </div>
+            {/* Pending payout */}
+            {pendingTransfers.length > 0 && (
+              <div className="rounded-2xl p-5" style={{background:"rgba(250,199,117,0.08)",border:"1px solid rgba(250,199,117,0.3)"}}>
+                <p className="font-black text-white mb-1">💸 ${(pendingAmount/100).toFixed(2)} waiting</p>
+                <p className="text-xs text-gray-500 mb-3">Connect your bank to collect.</p>
+                <button onClick={handleStripeConnect} disabled={stripeBusy} className="px-5 py-2.5 rounded-xl font-black text-black text-xs tracking-widest uppercase transition disabled:opacity-50" style={{background:"#FAC775"}}>
+                  {stripeBusy?"OPENING...":"CONNECT BANK NOW"}
+                </button>
+              </div>
+            )}
+          </div>
+          );
+        })()}
 
             {/* Earnings Chart */}
             {tips.length > 0 && (() => {
