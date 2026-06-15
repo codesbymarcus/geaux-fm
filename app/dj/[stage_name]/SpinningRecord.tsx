@@ -5,15 +5,13 @@ import { useEffect, useRef, useState } from "react";
 export default function SpinningRecord({ artUrl, nowPlaying }: { artUrl: string | null; nowPlaying: string }) {
   const [angle, setAngle] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
-  const [dragVelocity, setDragVelocity] = useState(0);
   const recordRef = useRef<HTMLDivElement>(null);
   const lastAngle = useRef(0);
-  const lastTime = useRef(0);
-  const animFrame = useRef<number>(0);
-  const autoSpeed = useRef(0.9); // degrees per frame at 60fps
   const currentVelocity = useRef(0);
+  const animFrame = useRef<number>(0);
+  const autoSpeed = 0.9;
 
-  const getAngleFromEvent = (clientX: number, clientY: number) => {
+  const getAngle = (clientX: number, clientY: number) => {
     if (!recordRef.current) return 0;
     const rect = recordRef.current.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
@@ -22,59 +20,60 @@ export default function SpinningRecord({ artUrl, nowPlaying }: { artUrl: string 
   };
 
   useEffect(() => {
-    let lastFrameTime = performance.now();
-
-    const animate = (now: number) => {
-      const delta = now - lastFrameTime;
-      lastFrameTime = now;
-
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = now - last;
+      last = now;
       if (!isDragging) {
-        // Ease back to auto spin speed
-        currentVelocity.current += (autoSpeed.current - currentVelocity.current) * 0.05;
-        setAngle(prev => prev + currentVelocity.current * (delta / 16));
+        currentVelocity.current += (autoSpeed - currentVelocity.current) * 0.04;
+        setAngle(prev => prev + currentVelocity.current * (dt / 16));
       }
-      animFrame.current = requestAnimationFrame(animate);
+      animFrame.current = requestAnimationFrame(tick);
     };
-
-    animFrame.current = requestAnimationFrame(animate);
+    animFrame.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animFrame.current);
   }, [isDragging]);
 
-  const handlePointerDown = (e: React.PointerEvent) => {
-    e.preventDefault();
-    (e.target as HTMLElement).setPointerCapture(e.pointerId);
-    setIsDragging(true);
-    lastAngle.current = getAngleFromEvent(e.clientX, e.clientY);
-    lastTime.current = performance.now();
+  // Prevent page scroll when touching the record
+  useEffect(() => {
+    const el = recordRef.current;
+    if (!el) return;
+    const prevent = (e: TouchEvent) => { if (isDragging) e.preventDefault(); };
+    el.addEventListener("touchmove", prevent, { passive: false });
+    return () => el.removeEventListener("touchmove", prevent);
+  }, [isDragging]);
+
+  const onStart = (clientX: number, clientY: number) => {
+    lastAngle.current = getAngle(clientX, clientY);
     currentVelocity.current = 0;
+    setIsDragging(true);
   };
 
-  const handlePointerMove = (e: React.PointerEvent) => {
+  const onMove = (clientX: number, clientY: number) => {
     if (!isDragging) return;
-    const newAngle = getAngleFromEvent(e.clientX, e.clientY);
+    const newAngle = getAngle(clientX, clientY);
     let delta = newAngle - lastAngle.current;
     if (delta > 180) delta -= 360;
     if (delta < -180) delta += 360;
-    const now = performance.now();
-    const timeDelta = now - lastTime.current;
-    currentVelocity.current = timeDelta > 0 ? (delta / timeDelta) * 16 : 0;
+    currentVelocity.current = delta * 0.5;
     setAngle(prev => prev + delta);
     lastAngle.current = newAngle;
-    lastTime.current = now;
   };
 
-  const handlePointerUp = () => {
-    setIsDragging(false);
-  };
+  const onEnd = () => setIsDragging(false);
 
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-center gap-4" style={{ userSelect: "none", WebkitUserSelect: "none" }}>
       <div
         ref={recordRef}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
+        onMouseDown={(e) => { e.preventDefault(); onStart(e.clientX, e.clientY); }}
+        onMouseMove={(e) => onMove(e.clientX, e.clientY)}
+        onMouseUp={onEnd}
+        onMouseLeave={onEnd}
+        onTouchStart={(e) => { onStart(e.touches[0].clientX, e.touches[0].clientY); }}
+        onTouchMove={(e) => { onMove(e.touches[0].clientX, e.touches[0].clientY); }}
+        onTouchEnd={onEnd}
+        onTouchCancel={onEnd}
         style={{
           width: "160px",
           height: "160px",
@@ -83,32 +82,34 @@ export default function SpinningRecord({ artUrl, nowPlaying }: { artUrl: string 
           cursor: isDragging ? "grabbing" : "grab",
           transform: `rotate(${angle}deg)`,
           willChange: "transform",
-          userSelect: "none",
+          touchAction: "none",
+          WebkitTouchCallout: "none",
           boxShadow: isDragging
             ? "0 0 50px rgba(0,137,123,0.5)"
-            : "0 0 30px rgba(0,137,123,0.25)",
+            : "0 0 30px rgba(0,137,123,0.2)",
           border: "3px solid rgba(0,137,123,0.5)",
           overflow: "hidden",
           background: artUrl ? "transparent" : "conic-gradient(from 0deg, #111 0%, #1a1a1a 25%, #111 50%, #1a1a1a 75%, #111 100%)",
-          transition: isDragging ? "box-shadow 0.2s" : "box-shadow 0.5s",
+          transition: isDragging ? "box-shadow 0.1s" : "box-shadow 0.4s",
         }}
       >
         {artUrl && (
-          <img src={artUrl} alt="Album art"
-            className="absolute inset-0 w-full h-full object-cover rounded-full"
+          <img
+            src={artUrl}
+            alt="Album art"
             draggable={false}
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", borderRadius: "50%", pointerEvents: "none" }}
           />
         )}
-        <div className="absolute inset-0 rounded-full" style={{ background: "rgba(0,0,0,0.3)" }} />
+        <div style={{ position: "absolute", inset: 0, borderRadius: "50%", background: "rgba(0,0,0,0.3)", pointerEvents: "none" }} />
         {!artUrl && (
           <>
-            <div className="absolute inset-0 rounded-full" style={{ border: "1px solid rgba(255,255,255,0.05)", margin: "14px" }} />
-            <div className="absolute inset-0 rounded-full" style={{ border: "1px solid rgba(255,255,255,0.04)", margin: "28px" }} />
-            <div className="absolute inset-0 rounded-full" style={{ border: "1px solid rgba(255,255,255,0.03)", margin: "42px" }} />
+            <div style={{ position: "absolute", inset: "14px", borderRadius: "50%", border: "1px solid rgba(255,255,255,0.05)", pointerEvents: "none" }} />
+            <div style={{ position: "absolute", inset: "28px", borderRadius: "50%", border: "1px solid rgba(255,255,255,0.04)", pointerEvents: "none" }} />
+            <div style={{ position: "absolute", inset: "42px", borderRadius: "50%", border: "1px solid rgba(255,255,255,0.03)", pointerEvents: "none" }} />
           </>
         )}
-        {/* Center hole */}
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
           <div style={{
             width: "36px", height: "36px", borderRadius: "50%",
             background: artUrl ? "rgba(0,0,0,0.85)" : "#00897B",
@@ -120,7 +121,6 @@ export default function SpinningRecord({ artUrl, nowPlaying }: { artUrl: string 
         </div>
       </div>
 
-      {/* Now Playing info */}
       <div className="flex flex-col items-center gap-2">
         <div className="flex items-center gap-2">
           <div className="flex gap-0.5 items-end">
