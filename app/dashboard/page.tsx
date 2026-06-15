@@ -198,6 +198,14 @@ export default function DashboardPage() {
   const updateRequestStatus = async (id: string, status: string, req?: SongRequest) => {
     await supabase.from("song_requests").update({ status }).eq("id", id);
     if (status === "playing" && req && djId) {
+      // Auto-mark any currently playing song as played first
+      const currentlyPlaying = requests.filter(r => r.status === "playing" && r.id !== id);
+      for (const r of currentlyPlaying) {
+        await supabase.from("song_requests").update({ status: "played" }).eq("id", r.id);
+      }
+      setRequests(prev => prev.map(r =>
+        r.status === "playing" && r.id !== id ? { ...r, status: "played" } : r
+      ));
       const nowPlayingText = req.artist ? req.song_title + " — " + req.artist : req.song_title;
       setNowPlaying(nowPlayingText);
       // Fetch album art from Spotify
