@@ -94,7 +94,7 @@ export default function PatronDashboard() {
       // Also refresh live DJs
       const { data: djData } = await supabase.from("djs").select("id,stage_name,url_slug,current_venue,avatar_url,now_playing").eq("is_live", true).limit(5);
       if (djData) setLiveDJs(djData);
-    }, 5000);
+    }, 2000);
     return () => { supabase.removeChannel(channel); clearInterval(poll); };
   }, [patron]);
 
