@@ -71,6 +71,30 @@ export default function PatronDashboard() {
     loadProfile();
   }, []);
 
+  useEffect(() => {
+    if (!patron) return;
+    const patronId = patron.id;
+    const channel = supabase
+      .channel("patron_requests_realtime")
+      .on("postgres_changes", {
+        event: "UPDATE", schema: "public", table: "song_requests"
+      }, (payload) => {
+        const updated = payload.new as SongRequest;
+        setRequests(prev => prev.map(r => r.id === updated.id ? { ...r, ...updated } : r));
+      })
+      .subscribe();
+    const poll = setInterval(async () => {
+      const { data } = await supabase
+        .from("song_requests")
+        .select("*, djs(stage_name, url_slug)")
+        .eq("patron_id", patronId)
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (data) setRequests(data);
+    }, 8000);
+    return () => { supabase.removeChannel(channel); clearInterval(poll); };
+  }, [patron]);
+
   const handleSave = async () => {
     if (!patron) return;
     setSaving(true);
