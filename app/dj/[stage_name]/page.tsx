@@ -54,7 +54,7 @@ export default function DJProfilePage() {
     const poll = setInterval(async () => {
       const { data } = await supabase.from("djs").select("now_playing,now_playing_art,is_live,current_venue").eq("id", dj.id).single();
       if (data) setDj((prev) => prev ? { ...prev, ...data } : prev);
-    }, 8000);
+    }, 2000);
     return () => { supabase.removeChannel(channel); clearInterval(poll); };
   }, [dj?.id]);
 
