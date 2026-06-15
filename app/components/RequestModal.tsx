@@ -208,7 +208,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
     justSelected.current = true;
     setAlbum(albumName);
     setArtist(artistName);
-    setShowAlbumSuggestions(false);
+    // Keep album dropdown visible but show loading state
     setAlbumSuggestions([]);
     try {
       const res = await fetch(
@@ -216,9 +216,14 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
       );
       const data = await res.json();
       const albumSongs = (data.results || []).filter((r: any) => r.collectionName?.toLowerCase() === albumName.toLowerCase());
-      setSongSuggestions(albumSongs.length > 0 ? albumSongs : data.results || []);
+      const songs = albumSongs.length > 0 ? albumSongs : data.results || [];
+      // Immediately show songs in the song dropdown
+      setSongSuggestions(songs);
+      setShowAlbumSuggestions(false);
       setShowSongSuggestions(true);
-    } catch {}
+    } catch {
+      setShowAlbumSuggestions(false);
+    }
     setTimeout(() => { justSelected.current = false; }, 1000);
   };
 
@@ -436,6 +441,9 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                       <button type="button" onClick={() => { setShowAlbumSuggestions(false); setAlbumSuggestions([]); }} className="text-gray-500 hover:text-white text-lg leading-none">×</button>
                     </div>
                     <div className="max-h-64 overflow-y-auto">
+                      {albumSuggestions.length === 0 && (
+                        <div className="px-4 py-3 text-xs text-gray-500">Loading songs...</div>
+                      )}
                       {albumSuggestions.map((alb, i) => (
                         <button
                           key={i}
