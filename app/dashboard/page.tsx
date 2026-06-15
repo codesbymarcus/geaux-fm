@@ -194,7 +194,18 @@ export default function DashboardPage() {
     } catch { setSaveMessage("Error: Could not connect to Stripe"); setStripeBusy(false); }
   };
 
-  const updateRequestStatus = async (id: string, status: string) => { await supabase.from("song_requests").update({ status }).eq("id", id); };
+  const updateRequestStatus = async (id: string, status: string, req?: SongRequest) => {
+    await supabase.from("song_requests").update({ status }).eq("id", id);
+    if (status === "playing" && req && djId) {
+      const nowPlayingText = req.artist ? req.song_title + " — " + req.artist : req.song_title;
+      setNowPlaying(nowPlayingText);
+      await supabase.from("djs").update({ now_playing: nowPlayingText }).eq("id", djId);
+    }
+    if (status === "played" && djId) {
+      setNowPlaying("");
+      await supabase.from("djs").update({ now_playing: "" }).eq("id", djId);
+    }
+  };
   const handleAddGenre = () => { const t = newGenre.trim(); if (t && !genres.includes(t)) { setGenres([...genres, t]); setNewGenre(""); } };
   const handleRemoveGenre = (genre: string) => { setGenres(genres.filter((g) => g !== genre)); };
 
@@ -413,14 +424,14 @@ export default function DashboardPage() {
                           </div>
                           <div className="flex gap-2">
                             {req.status === "pending" && (
-                              <button onClick={() => updateRequestStatus(req.id, "playing")} className="flex-1 py-2 rounded-lg text-xs font-black tracking-wider uppercase transition" style={{ background: "rgba(0,137,123,0.2)", border: "1px solid rgba(0,137,123,0.4)", color: BRAND }}>
+                              <button onClick={() => updateRequestStatus(req.id, "playing", req)} className="flex-1 py-2 rounded-lg text-xs font-black tracking-wider uppercase transition" style={{ background: "rgba(0,137,123,0.2)", border: "1px solid rgba(0,137,123,0.4)", color: BRAND }}>
                                 Playing Now
                               </button>
                             )}
-                            <button onClick={() => updateRequestStatus(req.id, "played")} className="flex-1 py-2 rounded-lg text-xs font-black tracking-wider uppercase transition" style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", color: "#9CA3AF" }}>
+                            <button onClick={() => updateRequestStatus(req.id, "played", req)} className="flex-1 py-2 rounded-lg text-xs font-black tracking-wider uppercase transition" style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", color: "#9CA3AF" }}>
                               Played
                             </button>
-                            <button onClick={() => updateRequestStatus(req.id, "declined")} className="flex-1 py-2 rounded-lg text-xs font-black tracking-wider uppercase transition" style={{ background: "rgba(248,113,113,0.08)", border: "1px solid rgba(248,113,113,0.2)", color: "#f87171" }}>
+                            <button onClick={() => updateRequestStatus(req.id, "declined", req)} className="flex-1 py-2 rounded-lg text-xs font-black tracking-wider uppercase transition" style={{ background: "rgba(248,113,113,0.08)", border: "1px solid rgba(248,113,113,0.2)", color: "#f87171" }}>
                               Decline
                             </button>
                           </div>
