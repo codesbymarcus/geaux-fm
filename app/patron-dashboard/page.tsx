@@ -91,7 +91,7 @@ export default function PatronDashboard() {
         .order("created_at", { ascending: false })
         .limit(100);
       if (data) setRequests(data);
-    }, 8000);
+    }, 5000);
     return () => { supabase.removeChannel(channel); clearInterval(poll); };
   }, [patron]);
 
