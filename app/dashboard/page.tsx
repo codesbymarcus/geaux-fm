@@ -200,11 +200,20 @@ export default function DashboardPage() {
     if (status === "playing" && req && djId) {
       const nowPlayingText = req.artist ? req.song_title + " — " + req.artist : req.song_title;
       setNowPlaying(nowPlayingText);
-      await supabase.from("djs").update({ now_playing: nowPlayingText }).eq("id", djId);
+      // Fetch album art from Spotify
+      let artUrl = "";
+      try {
+        const searchTerm = req.artist ? req.song_title + " artist:" + req.artist : req.song_title;
+        const res = await fetch("/api/spotify/search?q=" + encodeURIComponent(searchTerm) + "&type=track");
+        const data = await res.json();
+        const track = data?.tracks?.items?.[0];
+        if (track?.album?.images?.[0]?.url) artUrl = track.album.images[0].url;
+      } catch {}
+      await supabase.from("djs").update({ now_playing: nowPlayingText, now_playing_art: artUrl || null }).eq("id", djId);
     }
     if (status === "played" && djId) {
       setNowPlaying("");
-      await supabase.from("djs").update({ now_playing: "" }).eq("id", djId);
+      await supabase.from("djs").update({ now_playing: "", now_playing_art: null }).eq("id", djId);
     }
   };
   const handleAddGenre = () => { const t = newGenre.trim(); if (t && !genres.includes(t)) { setGenres([...genres, t]); setNewGenre(""); } };

@@ -14,6 +14,7 @@ type DJ = {
   is_live: boolean;
   current_venue: string | null;
   now_playing: string | null;
+  now_playing_art: string | null;
   avatar_url: string | null;
   genres: string[] | null;
   instagram: string | null;
@@ -157,23 +158,42 @@ export default function DJProfilePage() {
               {dj.now_playing && (
                 <div className="flex flex-col items-center gap-4">
                   {/* Spinning Record */}
-                  <div className="relative" style={{ width: "120px", height: "120px" }}>
+                  <div className="relative" style={{ width: "140px", height: "140px" }}>
+                    {/* Outer vinyl ring */}
                     <div className="w-full h-full rounded-full flex items-center justify-center"
                       style={{
-                        background: "conic-gradient(from 0deg, #111 0%, #1a1a1a 25%, #111 50%, #1a1a1a 75%, #111 100%)",
-                        animation: "spin-vinyl 3s linear infinite",
-                        boxShadow: "0 0 30px rgba(0,137,123,0.3)",
-                        border: "2px solid rgba(0,137,123,0.4)"
+                        background: dj.now_playing_art ? "transparent" : "conic-gradient(from 0deg, #111 0%, #1a1a1a 25%, #111 50%, #1a1a1a 75%, #111 100%)",
+                        animation: "spin-vinyl 4s linear infinite",
+                        boxShadow: "0 0 40px rgba(0,137,123,0.25)",
+                        border: "3px solid rgba(0,137,123,0.5)",
+                        overflow: "hidden",
+                        position: "relative"
                       }}>
+                      {/* Album art background */}
+                      {dj.now_playing_art && (
+                        <img src={dj.now_playing_art} alt="Album art"
+                          className="absolute inset-0 w-full h-full object-cover rounded-full" />
+                      )}
+                      {/* Dark overlay for vinyl look */}
+                      <div className="absolute inset-0 rounded-full" style={{ background: "rgba(0,0,0,0.35)" }} />
                       {/* Groove rings */}
-                      <div className="absolute inset-0 rounded-full" style={{ border: "1px solid rgba(255,255,255,0.05)", margin: "12px" }} />
-                      <div className="absolute inset-0 rounded-full" style={{ border: "1px solid rgba(255,255,255,0.04)", margin: "24px" }} />
-                      <div className="absolute inset-0 rounded-full" style={{ border: "1px solid rgba(255,255,255,0.03)", margin: "36px" }} />
-                      {/* Center label */}
+                      {!dj.now_playing_art && (
+                        <>
+                          <div className="absolute inset-0 rounded-full" style={{ border: "1px solid rgba(255,255,255,0.05)", margin: "14px" }} />
+                          <div className="absolute inset-0 rounded-full" style={{ border: "1px solid rgba(255,255,255,0.04)", margin: "28px" }} />
+                          <div className="absolute inset-0 rounded-full" style={{ border: "1px solid rgba(255,255,255,0.03)", margin: "42px" }} />
+                        </>
+                      )}
+                      {/* Center hole */}
                       <div className="relative z-10 w-10 h-10 rounded-full flex items-center justify-center"
-                        style={{ background: "#00897B" }}>
-                        <div className="w-2 h-2 rounded-full bg-black" />
+                        style={{ background: dj.now_playing_art ? "rgba(0,0,0,0.8)" : "#00897B", border: "2px solid rgba(255,255,255,0.2)" }}>
+                        <div className="w-2 h-2 rounded-full" style={{ background: "#00897B" }} />
                       </div>
+                    </div>
+                    {/* Tonearm */}
+                    <div className="absolute" style={{ top: "-8px", right: "-12px", width: "40px", height: "60px", transformOrigin: "top right", transform: "rotate(-20deg)" }}>
+                      <div style={{ width: "2px", height: "50px", background: "rgba(255,255,255,0.3)", borderRadius: "1px", marginLeft: "19px" }} />
+                      <div style={{ width: "12px", height: "2px", background: "rgba(255,255,255,0.3)", borderRadius: "1px", marginTop: "-2px" }} />
                     </div>
                   </div>
                   {/* Now Playing info */}
