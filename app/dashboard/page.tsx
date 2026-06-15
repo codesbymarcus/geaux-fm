@@ -441,8 +441,8 @@ export default function DashboardPage() {
                                 <button onClick={() => updateRequestStatus(req.id, "playing", req)} className="flex-1 py-2 rounded-lg text-xs font-black tracking-wider uppercase transition" style={{ background: "rgba(0,137,123,0.2)", border: "1px solid rgba(0,137,123,0.4)", color: BRAND }}>
                                   ▶ Playing Now
                                 </button>
-                                <button onClick={() => updateRequestStatus(req.id, "declined", req)} className="py-2 px-4 rounded-lg text-xs font-black tracking-wider uppercase transition" style={{ background: "rgba(248,113,113,0.06)", border: "1px solid rgba(248,113,113,0.15)", color: "#f87171" }}>
-                                  ✕
+                                <button onClick={() => updateRequestStatus(req.id, "declined", req)} className="flex-1 py-2 rounded-lg text-xs font-black tracking-wider uppercase transition" style={{ background: "rgba(248,113,113,0.06)", border: "1px solid rgba(248,113,113,0.15)", color: "#f87171" }}>
+                                  Decline
                                 </button>
                               </>
                             )}
