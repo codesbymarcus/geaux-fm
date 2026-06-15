@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import RequestSongButton from "./RequestSongButton";
 import TipModal from "./TipModal";
+import SpinningRecord from "./SpinningRecord";
 
 type DJ = {
   id: string;
@@ -157,82 +158,9 @@ export default function DJProfilePage() {
                 <span className="text-xs font-black uppercase tracking-widest" style={{ color: "#00897B" }}>{liveText}</span>
               </div>
               {dj.now_playing && (
-                <div className="flex flex-col items-center gap-4">
-                  {/* Spinning Record */}
-                  <div className="relative" style={{ width: "140px", height: "140px" }}>
-                    {/* Outer vinyl ring */}
-                    <div className="w-full h-full rounded-full flex items-center justify-center"
-                      style={{
-                        background: dj.now_playing_art ? "transparent" : "conic-gradient(from 0deg, #111 0%, #1a1a1a 25%, #111 50%, #1a1a1a 75%, #111 100%)",
-                        animation: "spin-vinyl 4s linear infinite",
-                        boxShadow: "0 0 40px rgba(0,137,123,0.25)",
-                        border: "3px solid rgba(0,137,123,0.5)",
-                        overflow: "hidden",
-                        position: "relative"
-                      }}>
-                      {/* Album art background */}
-                      {dj.now_playing_art && (
-                        <img src={dj.now_playing_art} alt="Album art"
-                          className="absolute inset-0 w-full h-full object-cover rounded-full" />
-                      )}
-                      {/* Dark overlay for vinyl look */}
-                      <div className="absolute inset-0 rounded-full" style={{ background: "rgba(0,0,0,0.35)" }} />
-                      {/* Groove rings */}
-                      {!dj.now_playing_art && (
-                        <>
-                          <div className="absolute inset-0 rounded-full" style={{ border: "1px solid rgba(255,255,255,0.05)", margin: "14px" }} />
-                          <div className="absolute inset-0 rounded-full" style={{ border: "1px solid rgba(255,255,255,0.04)", margin: "28px" }} />
-                          <div className="absolute inset-0 rounded-full" style={{ border: "1px solid rgba(255,255,255,0.03)", margin: "42px" }} />
-                        </>
-                      )}
-                      {/* Center hole */}
-                      <div className="relative z-10 w-10 h-10 rounded-full flex items-center justify-center"
-                        style={{ background: dj.now_playing_art ? "rgba(0,0,0,0.8)" : "#00897B", border: "2px solid rgba(255,255,255,0.2)" }}>
-                        <div className="w-2 h-2 rounded-full" style={{ background: "#00897B" }} />
-                      </div>
-                    </div>
-
-                  </div>
-                  {/* Now Playing info */}
-                  <div className="flex flex-col items-center gap-2">
-                    <div className="flex items-center gap-2">
-                      <div className="flex gap-0.5 items-end">
-                        {[1,2,3,4].map((i) => (
-                          <div key={i} className="w-0.5 rounded-full" style={{ background: "#00897B", height: (6 + i * 2) + "px", animation: `eq-bar ${0.7 + i * 0.15}s ease-in-out infinite` }} />
-                        ))}
-                      </div>
-                      <span className="text-xs font-bold uppercase tracking-widest" style={{ color: "#00897B" }}>Now Playing</span>
-                    </div>
-                    <p className="text-sm font-black text-white text-center max-w-xs">{dj.now_playing}</p>
-                  </div>
-                </div>
+                <SpinningRecord artUrl={dj.now_playing_art || null} nowPlaying={dj.now_playing} />
               )}
-            </div>
-          ) : (
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
-              <span className="w-1.5 h-1.5 bg-gray-700 rounded-full" />
-              <span className="text-xs text-gray-600 uppercase tracking-widest font-bold">Off Stage</span>
-            </div>
-          )}
-        </div>
-
-        {/* Bio */}
-        {dj.bio && (
-          <p className="text-gray-400 text-center text-base mb-6 leading-relaxed max-w-md mx-auto">{dj.bio}</p>
-        )}
-
-        {/* Genres */}
-        {dj.genres && dj.genres.length > 0 && (
-          <div className="flex flex-wrap justify-center gap-2 mb-10">
-            {dj.genres.map((genre: string) => (
-              <span key={genre} className="text-xs font-black uppercase tracking-widest px-3 py-1.5 rounded-full" style={{ background: "rgba(0,137,123,0.12)", border: "1px solid rgba(0,137,123,0.25)", color: "#00897B" }}>
-                {genre}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {/* Action Buttons */}
+              {/* Action Buttons */}
         {dj.is_live ? (
           <div className="space-y-3 max-w-sm mx-auto">
             <RequestSongButton djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
