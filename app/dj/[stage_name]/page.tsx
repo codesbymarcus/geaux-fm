@@ -117,6 +117,7 @@ export default function DJProfilePage() {
       <style>{`
         @keyframes pulse-glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
         @keyframes eq-bar { 0%, 100% { transform: scaleY(0.4); } 50% { transform: scaleY(1); } }
+        @keyframes spin-vinyl { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
       `}</style>
 
       {/* Header */}
