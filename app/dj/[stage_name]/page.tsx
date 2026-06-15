@@ -155,14 +155,39 @@ export default function DJProfilePage() {
                 <span className="text-xs font-black uppercase tracking-widest" style={{ color: "#00897B" }}>{liveText}</span>
               </div>
               {dj.now_playing && (
-                <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
-                  <div className="flex gap-0.5 items-end flex-shrink-0">
-                    {[1,2,3,4].map((i) => (
-                      <div key={i} className="w-0.5 rounded-full" style={{ background: "#00897B", height: (6 + i * 2) + "px", animation: `eq-bar ${0.7 + i * 0.15}s ease-in-out infinite` }} />
-                    ))}
+                <div className="flex flex-col items-center gap-4">
+                  {/* Spinning Record */}
+                  <div className="relative" style={{ width: "120px", height: "120px" }}>
+                    <div className="w-full h-full rounded-full flex items-center justify-center"
+                      style={{
+                        background: "conic-gradient(from 0deg, #111 0%, #1a1a1a 25%, #111 50%, #1a1a1a 75%, #111 100%)",
+                        animation: "spin-vinyl 3s linear infinite",
+                        boxShadow: "0 0 30px rgba(0,137,123,0.3)",
+                        border: "2px solid rgba(0,137,123,0.4)"
+                      }}>
+                      {/* Groove rings */}
+                      <div className="absolute inset-0 rounded-full" style={{ border: "1px solid rgba(255,255,255,0.05)", margin: "12px" }} />
+                      <div className="absolute inset-0 rounded-full" style={{ border: "1px solid rgba(255,255,255,0.04)", margin: "24px" }} />
+                      <div className="absolute inset-0 rounded-full" style={{ border: "1px solid rgba(255,255,255,0.03)", margin: "36px" }} />
+                      {/* Center label */}
+                      <div className="relative z-10 w-10 h-10 rounded-full flex items-center justify-center"
+                        style={{ background: "#00897B" }}>
+                        <div className="w-2 h-2 rounded-full bg-black" />
+                      </div>
+                    </div>
                   </div>
-                  <span className="text-xs text-gray-400">Now Playing:</span>
-                  <span className="text-xs font-black text-white">{dj.now_playing}</span>
+                  {/* Now Playing info */}
+                  <div className="flex flex-col items-center gap-2">
+                    <div className="flex items-center gap-2">
+                      <div className="flex gap-0.5 items-end">
+                        {[1,2,3,4].map((i) => (
+                          <div key={i} className="w-0.5 rounded-full" style={{ background: "#00897B", height: (6 + i * 2) + "px", animation: `eq-bar ${0.7 + i * 0.15}s ease-in-out infinite` }} />
+                        ))}
+                      </div>
+                      <span className="text-xs font-bold uppercase tracking-widest" style={{ color: "#00897B" }}>Now Playing</span>
+                    </div>
+                    <p className="text-sm font-black text-white text-center max-w-xs">{dj.now_playing}</p>
+                  </div>
                 </div>
               )}
             </div>
