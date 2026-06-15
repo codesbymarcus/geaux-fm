@@ -80,7 +80,7 @@ export default function PatronDashboard() {
         event: "UPDATE", schema: "public", table: "song_requests"
       }, (payload) => {
         const updated = payload.new as SongRequest;
-        setRequests(prev => prev.map(r => r.id === updated.id ? { ...r, ...updated } : r));
+        setRequests(prev => prev.map(r => r.id === updated.id ? { ...r, status: updated.status } : r));
       })
       .subscribe();
     const poll = setInterval(async () => {
@@ -289,9 +289,9 @@ export default function PatronDashboard() {
               ) : (
                 <div className="divide-y divide-white/5 max-h-96 overflow-y-auto">
                   {requests.map(req => (
-                    <div key={req.id} className="flex items-center justify-between px-5 py-3.5" style={{ opacity: req.status === "declined" ? 0.4 : 1 }}>
+                    <div key={req.id} className="flex items-center justify-between px-5 py-3.5" style={{ opacity: req.status === "declined" ? 0.35 : 1 }}>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-black truncate" style={{ color: "white", textDecoration: req.status === "declined" ? "line-through" : "none" }}>{req.song_title}</p>
+                        <p className="text-sm font-black truncate" style={{ color: req.status === "declined" ? "#6B7280" : "white", textDecoration: req.status === "declined" ? "line-through" : "none" }}>{req.song_title}</p>
                         <div className="flex items-center gap-2 mt-0.5">
                           {req.artist && <p className="text-xs text-gray-600 truncate">{req.artist}</p>}
                           {req.djs && <p className="text-xs text-gray-700">@ {req.djs.stage_name}</p>}
@@ -302,13 +302,16 @@ export default function PatronDashboard() {
                           <span className="text-xs font-black" style={{ color: BRAND }}>${req.tip_amount}</span>
                         )}
                         {req.status === "played" && (
-                          <span className="text-sm" style={{ color: BRAND }}>✓</span>
+                          <span className="text-base font-black" style={{ color: BRAND }}>✓</span>
                         )}
                         {req.status === "playing" && (
-                          <span className="text-xs px-2 py-0.5 rounded-full font-black" style={{ background: "rgba(250,199,117,0.15)", color: "#FAC775" }}>● playing</span>
+                          <span className="text-xs px-2 py-0.5 rounded-full font-black" style={{ background: "rgba(250,199,117,0.15)", color: "#FAC775" }}>● now playing</span>
                         )}
                         {req.status === "pending" && (
-                          <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: "rgba(255,255,255,0.05)", color: "#6B7280" }}>pending</span>
+                          <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: "rgba(255,255,255,0.05)", color: "#6B7280" }}>in queue</span>
+                        )}
+                        {req.status === "declined" && (
+                          <span className="text-xs" style={{ color: "rgba(255,255,255,0.2)" }}>—</span>
                         )}
                       </div>
                     </div>
