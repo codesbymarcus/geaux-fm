@@ -2,10 +2,12 @@
 
 import { useState, useEffect, useRef } from "react";
 
-type iTunesResult = {
-  trackName: string;
-  artistName: string;
-  artworkUrl60: string;
+type SpotifyTrack = {
+  id: string;
+  name: string;
+  artists: { name: string }[];
+  album: { name: string; images: { url: string }[] };
+  popularity: number;
 };
 import { supabase } from "../lib/supabase";
 import { loadStripe } from "@stripe/stripe-js";
@@ -96,7 +98,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
   const [clientSecret, setClientSecret] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [songSuggestions, setSongSuggestions] = useState<iTunesResult[]>([]);
+  const [songSuggestions, setSongSuggestions] = useState<SpotifyTrack[]>([]);
   const [showSongSuggestions, setShowSongSuggestions] = useState(false);
   const [artistSuggestions, setArtistSuggestions] = useState<string[]>([]);
   const [albumSuggestions, setAlbumSuggestions] = useState<{name: string; artist: string; artwork: string}[]>([]);
@@ -138,14 +140,12 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
     }
     const timeout = setTimeout(async () => {
       try {
-        const res = await fetch(
-          "https://itunes.apple.com/search?term=" + encodeURIComponent(album.trim()) + "&entity=album&limit=20&sort=popular"
-        );
+        const res = await fetch("/api/spotify/search?q=" + encodeURIComponent(album.trim()) + "&type=album");
         const data = await res.json();
-        const albums = (data.results || []).map((r: any) => ({
-          name: r.collectionName,
-          artist: r.artistName,
-          artwork: r.artworkUrl60,
+        const albums = (data.albums?.items || []).map((r: any) => ({
+          name: r.name,
+          artist: r.artists?.[0]?.name || "",
+          artwork: r.images?.[1]?.url || r.images?.[0]?.url || "",
         }));
         setAlbumSuggestions(albums);
         setShowAlbumSuggestions(true);
@@ -164,28 +164,18 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
     }
     const timeout = setTimeout(async () => {
       try {
-        const res = await fetch(
-          "https://itunes.apple.com/search?term=" + encodeURIComponent(artist.trim()) + "&entity=musicArtist&limit=50"
-        );
+        const res = await fetch("/api/spotify/search?q=" + encodeURIComponent(artist.trim()) + "&type=artist");
         const data = await res.json();
-        const names = (data.results || []).map((r: any) => r.artistName).filter((v: string, i: number, a: string[]) => a.indexOf(v) === i);
+        const names = (data.artists?.items || []).map((r: any) => r.name).filter((v: string, i: number, a: string[]) => a.indexOf(v) === i);
         setArtistSuggestions(names);
         setShowArtistSuggestions(true);
 
-        // Also pre-load songs for this artist showing recent first
+        // Pre-load songs for this artist sorted by popularity
         if (songTitle.trim().length < 2) {
-          const [popRes, recRes] = await Promise.all([
-            fetch("https://itunes.apple.com/search?term=" + encodeURIComponent(artist.trim()) + "&entity=song&limit=25&sort=popular"),
-            fetch("https://itunes.apple.com/search?term=" + encodeURIComponent(artist.trim()) + "&entity=song&limit=25&sort=recent"),
-          ]);
-          const [popData, recData] = await Promise.all([popRes.json(), recRes.json()]);
-          const seen = new Set<number>();
-          const combined = [...(recData.results || []), ...(popData.results || [])].filter((r: any) => {
-            if (seen.has(r.trackId)) return false;
-            seen.add(r.trackId);
-            return true;
-          });
-          setSongSuggestions(combined);
+          const songRes = await fetch("/api/spotify/search?q=" + encodeURIComponent("artist:" + artist.trim()) + "&type=track");
+          const songData = await songRes.json();
+          const tracks = (songData.tracks?.items || []).sort((a: SpotifyTrack, b: SpotifyTrack) => b.popularity - a.popularity);
+          setSongSuggestions(tracks);
         }
       } catch {}
     }, 400);
@@ -208,11 +198,11 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
     return () => document.removeEventListener("mousedown", handleClick);
   }, []);
 
-  const handleSelectSong = (result: iTunesResult) => {
+  const handleSelectSong = (result: SpotifyTrack) => {
     justSelected.current = true;
-    setSongTitle(result.trackName);
-    setArtist(result.artistName);
-    setAlbum((result as any).collectionName || "");
+    setSongTitle(result.name);
+    setArtist(result.artists?.[0]?.name || "");
+    setAlbum(result.album?.name || "");
     setShowSongSuggestions(false);
     setShowArtistSuggestions(false);
     setSongSuggestions([]);
@@ -227,12 +217,9 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
     // Keep album dropdown visible but show loading state
     setAlbumSuggestions([]);
     try {
-      const res = await fetch(
-        "https://itunes.apple.com/search?term=" + encodeURIComponent(albumName + " " + artistName) + "&entity=song&limit=50&sort=popular"
-      );
+      const res = await fetch("/api/spotify/search?q=" + encodeURIComponent("album:" + albumName + " artist:" + artistName) + "&type=track");
       const data = await res.json();
-      const albumSongs = (data.results || []).filter((r: any) => r.collectionName?.toLowerCase() === albumName.toLowerCase());
-      const songs = albumSongs.length > 0 ? albumSongs : data.results || [];
+      const songs = (data.tracks?.items || []).sort((a: SpotifyTrack, b: SpotifyTrack) => b.popularity - a.popularity);
       // Immediately show songs in the song dropdown
       setSongSuggestions(songs);
       setShowAlbumSuggestions(false);
@@ -392,16 +379,16 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                     <div className="max-h-64 overflow-y-auto">
                       {songSuggestions.map((result, i) => (
                         <button
-                          key={i}
+                          key={result.id}
                           type="button"
                           onClick={() => handleSelectSong(result)}
                           className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition border-b border-white/5 last:border-0 text-left"
                         >
-                          <img src={result.artworkUrl60} alt="" className="w-10 h-10 rounded flex-shrink-0" />
+                          <img src={result.album?.images?.[2]?.url || result.album?.images?.[0]?.url || ""} alt="" className="w-10 h-10 rounded flex-shrink-0" />
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-bold text-white truncate">{result.trackName}</p>
-                            <p className="text-xs text-gray-400 truncate">{result.artistName}</p>
-                            <p className="text-xs text-gray-600 truncate">{(result as any).collectionName}</p>
+                            <p className="text-sm font-bold text-white truncate">{result.name}</p>
+                            <p className="text-xs text-gray-400 truncate">{result.artists?.[0]?.name}</p>
+                            <p className="text-xs text-gray-600 truncate">{result.album?.name}</p>
                           </div>
                         </button>
                       ))}
