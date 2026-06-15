@@ -42,11 +42,13 @@ export default function DJProfilePage() {
   useEffect(() => {
     if (!dj?.id) return;
     const channel = supabase
-      .channel("dj_profile_realtime")
+      .channel("dj_profile_" + dj.id)
       .on("postgres_changes", {
-        event: "UPDATE", schema: "public", table: "djs", filter: "id=eq." + dj.id
+        event: "UPDATE", schema: "public", table: "djs"
       }, (payload) => {
-        setDj((prev) => prev ? { ...prev, ...payload.new } : prev);
+        if (payload.new && (payload.new as any).id === dj.id) {
+          setDj((prev) => prev ? { ...prev, ...(payload.new as DJ) } : prev);
+        }
       })
       .subscribe();
     return () => { supabase.removeChannel(channel); };
