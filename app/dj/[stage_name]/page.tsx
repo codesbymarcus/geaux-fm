@@ -121,7 +121,10 @@ export default function DJProfilePage() {
 
       <header className="px-6 py-5 flex justify-between items-center">
         <a href="/" className="text-xs font-black tracking-[0.3em] uppercase text-white">T·M·D</a>
-        <a href="/signin" className="text-xs font-bold text-gray-600 hover:text-white transition">Sign in</a>
+        <div className="flex items-center gap-4">
+          <a href="/" className="text-xs font-bold text-gray-600 hover:text-white transition">Home</a>
+          <a href="/signin" className="text-xs font-bold text-gray-600 hover:text-white transition">Sign in</a>
+        </div>
       </header>
 
       <div className="max-w-2xl mx-auto px-6 pt-8 pb-12">

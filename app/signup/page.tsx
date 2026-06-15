@@ -41,6 +41,9 @@ export default function SignupPage() {
   return (
     <div className="min-h-screen bg-black text-white flex items-center justify-center px-6">
       <div className="w-full max-w-sm">
+        <div className="mb-6">
+          <a href="/" className="text-xs font-bold text-gray-600 hover:text-white transition">← Back to home</a>
+        </div>
 
         {/* Logo */}
         <div className="text-center mb-12">

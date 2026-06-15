@@ -116,6 +116,7 @@ export default function PatronDashboard() {
       <header className="border-b border-white/5 px-6 py-4 sticky top-0 bg-black z-20">
         <div className="flex justify-between items-center max-w-2xl mx-auto">
           <a href="/" className="text-xs font-black tracking-[0.3em] uppercase">T·M·D</a>
+          <a href="/" className="text-xs font-bold text-gray-600 hover:text-white transition">← Home</a>
           <button onClick={handleSignOut} className="text-xs text-gray-600 hover:text-white transition">Sign out</button>
         </div>
       </header>
