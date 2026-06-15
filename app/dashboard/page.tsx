@@ -633,16 +633,42 @@ export default function DashboardPage() {
                 ))}
               </div>
             </div>
-            {/* Pending payout */}
-            {pendingTransfers.length > 0 && (
-              <div className="rounded-2xl p-5" style={{background:"rgba(250,199,117,0.08)",border:"1px solid rgba(250,199,117,0.3)"}}>
-                <p className="font-black text-white mb-1">💸 ${(pendingAmount/100).toFixed(2)} waiting</p>
-                <p className="text-xs text-gray-500 mb-3">Connect your bank to collect.</p>
-                <button onClick={handleStripeConnect} disabled={stripeBusy} className="px-5 py-2.5 rounded-xl font-black text-black text-xs tracking-widest uppercase transition disabled:opacity-50" style={{background:"#FAC775"}}>
-                  {stripeBusy?"OPENING...":"CONNECT BANK NOW"}
-                </button>
-              </div>
-            )}
+            {/* Cashout / Payout Section */}
+            <div className="rounded-2xl p-5" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+              <p className="text-xs uppercase tracking-widest text-gray-500 mb-4">Payouts</p>
+              {pendingTransfers.length > 0 ? (
+                <div>
+                  <p className="font-black text-white mb-1">💸 ${(pendingAmount/100).toFixed(2)} waiting</p>
+                  <p className="text-xs text-gray-500 mb-4">Connect your bank to collect your tips.</p>
+                  <button onClick={handleStripeConnect} disabled={stripeBusy} className="w-full py-4 rounded-xl font-black text-black text-sm tracking-widest uppercase transition disabled:opacity-50" style={{ background: "#FAC775" }}>
+                    {stripeBusy ? "OPENING..." : "CONNECT BANK & CASH OUT"}
+                  </button>
+                </div>
+              ) : stripeStatus?.payoutsEnabled ? (
+                <div>
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="w-2 h-2 rounded-full" style={{ background: BRAND }} />
+                    <p className="font-black text-sm" style={{ color: BRAND }}>Bank connected · Auto payouts active</p>
+                  </div>
+                  <p className="text-xs text-gray-600 mb-4">Tips payout to your bank on a rolling schedule. You can also request an instant payout from Stripe.</p>
+                  <button
+                    onClick={() => window.open("https://dashboard.stripe.com/express/login", "_blank")}
+                    className="w-full py-4 rounded-xl font-black text-white text-sm tracking-widest uppercase transition hover:opacity-90"
+                    style={{ background: BRAND }}
+                  >
+                    CASH OUT → STRIPE DASHBOARD
+                  </button>
+                </div>
+              ) : (
+                <div>
+                  <p className="font-black text-white mb-1">Connect your bank to cash out</p>
+                  <p className="text-xs text-gray-600 mb-4">Stripe handles all verification and payouts. Takes about 5 minutes.</p>
+                  <button onClick={handleStripeConnect} disabled={stripeBusy} className="w-full py-4 rounded-xl font-black text-white text-sm tracking-widest uppercase transition disabled:opacity-50" style={{ background: BRAND }}>
+                    {stripeBusy ? "STARTING..." : "CONNECT BANK & CASH OUT"}
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
           );
         })()}
