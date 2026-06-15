@@ -99,10 +99,13 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
   const [songSuggestions, setSongSuggestions] = useState<iTunesResult[]>([]);
   const [showSongSuggestions, setShowSongSuggestions] = useState(false);
   const [artistSuggestions, setArtistSuggestions] = useState<string[]>([]);
+  const [albumSuggestions, setAlbumSuggestions] = useState<{name: string; artist: string; artwork: string}[]>([]);
+  const [showAlbumSuggestions, setShowAlbumSuggestions] = useState(false);
   const [showArtistSuggestions, setShowArtistSuggestions] = useState(false);
   const [searchingTunes, setSearchingTunes] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
   const artistRef = useRef<HTMLDivElement>(null);
+  const albumRef = useRef<HTMLDivElement>(null);
   const justSelected = useRef(false);
 
   const isTipOnly = startAtTip;
@@ -127,6 +130,29 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
     }, 400);
     return () => clearTimeout(timeout);
   }, [songTitle]);
+
+  useEffect(() => {
+    if (album.trim().length < 2) {
+      setAlbumSuggestions([]);
+      return;
+    }
+    const timeout = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          "https://itunes.apple.com/search?term=" + encodeURIComponent(album.trim()) + "&entity=album&limit=20&sort=popular"
+        );
+        const data = await res.json();
+        const albums = (data.results || []).map((r: any) => ({
+          name: r.collectionName,
+          artist: r.artistName,
+          artwork: r.artworkUrl60,
+        }));
+        setAlbumSuggestions(albums);
+        setShowAlbumSuggestions(true);
+      } catch {}
+    }, 400);
+    return () => clearTimeout(timeout);
+  }, [album]);
 
   useEffect(() => {
     if (justSelected.current) {
@@ -158,6 +184,9 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
       if (artistRef.current && !artistRef.current.contains(e.target as Node)) {
         setShowArtistSuggestions(false);
       }
+      if (albumRef.current && !albumRef.current.contains(e.target as Node)) {
+        setShowAlbumSuggestions(false);
+      }
     }
     document.addEventListener("mousedown", handleClick);
     return () => document.removeEventListener("mousedown", handleClick);
@@ -172,6 +201,24 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
     setShowArtistSuggestions(false);
     setSongSuggestions([]);
     setArtistSuggestions([]);
+    setTimeout(() => { justSelected.current = false; }, 1000);
+  };
+
+  const handleSelectAlbum = async (albumName: string, artistName: string) => {
+    justSelected.current = true;
+    setAlbum(albumName);
+    setArtist(artistName);
+    setShowAlbumSuggestions(false);
+    setAlbumSuggestions([]);
+    try {
+      const res = await fetch(
+        "https://itunes.apple.com/search?term=" + encodeURIComponent(albumName + " " + artistName) + "&entity=song&limit=50&sort=popular"
+      );
+      const data = await res.json();
+      const albumSongs = (data.results || []).filter((r: any) => r.collectionName?.toLowerCase() === albumName.toLowerCase());
+      setSongSuggestions(albumSongs.length > 0 ? albumSongs : data.results || []);
+      setShowSongSuggestions(true);
+    } catch {}
     setTimeout(() => { justSelected.current = false; }, 1000);
   };
 
@@ -372,16 +419,40 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                   </div>
                 )}
               </div>
-              <div>
+              <div ref={albumRef} className="relative">
                 <label className="text-[10px] uppercase tracking-widest text-gray-500 block mb-2">Album (optional)</label>
                 <input
                   type="text"
                   value={album}
-                  onChange={(e) => setAlbum(e.target.value)}
+                  onChange={(e) => { setAlbum(e.target.value); setShowAlbumSuggestions(true); }}
                   placeholder="Album name (auto-fills when you pick a song)"
                   style={{ color: "white" }}
                   className="w-full bg-zinc-900 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none transition"
                 />
+                {showAlbumSuggestions && albumSuggestions.length > 0 && (
+                  <div className="absolute z-50 w-full bg-zinc-900 border border-white/10 rounded-lg mt-1 shadow-2xl">
+                    <div className="flex items-center justify-between px-4 py-2 border-b border-white/5">
+                      <p className="text-xs text-gray-500 uppercase tracking-widest">Albums — tap to see songs</p>
+                      <button type="button" onClick={() => { setShowAlbumSuggestions(false); setAlbumSuggestions([]); }} className="text-gray-500 hover:text-white text-lg leading-none">×</button>
+                    </div>
+                    <div className="max-h-64 overflow-y-auto">
+                      {albumSuggestions.map((alb, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => handleSelectAlbum(alb.name, alb.artist)}
+                          className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition border-b border-white/5 last:border-0 text-left"
+                        >
+                          <img src={alb.artwork} alt="" className="w-10 h-10 rounded flex-shrink-0" />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-bold text-white truncate">{alb.name}</p>
+                            <p className="text-xs text-gray-400 truncate">{alb.artist}</p>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
               <div>
                 <label className="text-[10px] uppercase tracking-widest text-gray-500 block mb-2">Your Name</label>
