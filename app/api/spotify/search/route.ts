@@ -16,6 +16,7 @@ async function getSpotifyToken(): Promise<string> {
     body: "grant_type=client_credentials",
   });
   const data = await res.json();
+  console.error("Spotify token response:", JSON.stringify(data));
   cachedToken = data.access_token;
   tokenExpiry = Date.now() + (data.expires_in - 60) * 1000;
   return cachedToken as string;
