@@ -520,25 +520,12 @@ export default function DashboardPage() {
           return (
           <div className="space-y-5">
             {/* Hero */}
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-xs uppercase tracking-widest text-gray-600 mb-1">Total Earned</p>
-                <p className="text-5xl font-black text-white mb-1">${totalDollars.toFixed(2)}</p>
-                <p className="text-sm font-black" style={{ color: isUp ? BRAND : "#f87171" }}>
-                  {isUp ? "+" : ""}{change.toFixed(2)} ({changePct}%) · {chartRange.toUpperCase()}
-                </p>
-              </div>
-              <button
-                onClick={() => {
-                  if (stripeStatus?.payoutsEnabled) window.open("https://dashboard.stripe.com/express/login", "_blank");
-                  else handleStripeConnect();
-                }}
-                disabled={stripeBusy}
-                className="flex-shrink-0 px-4 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase transition disabled:opacity-50 mt-1"
-                style={{ background: BRAND, color: "white" }}
-              >
-                {stripeBusy ? "..." : "CASH OUT"}
-              </button>
+            <div>
+              <p className="text-xs uppercase tracking-widest text-gray-600 mb-1">Total Earned</p>
+              <p className="text-5xl font-black text-white mb-1">${totalDollars.toFixed(2)}</p>
+              <p className="text-sm font-black" style={{ color: isUp ? BRAND : "#f87171" }}>
+                {isUp ? "+" : ""}{change.toFixed(2)} ({changePct}%) · {chartRange.toUpperCase()}
+              </p>
             </div>
             {/* Range Buttons */}
             <div className="flex gap-2">
