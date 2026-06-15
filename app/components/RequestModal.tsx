@@ -118,7 +118,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
     const timeout = setTimeout(async () => {
       try {
         const res = await fetch(
-          "https://itunes.apple.com/search?term=" + encodeURIComponent(songTitle.trim()) + "&entity=song&limit=25"
+          "https://itunes.apple.com/search?term=" + encodeURIComponent(songTitle.trim()) + "&entity=song&limit=50"
         );
         const data = await res.json();
         setSongSuggestions(data.results || []);
@@ -139,7 +139,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
     const timeout = setTimeout(async () => {
       try {
         const res = await fetch(
-          "https://itunes.apple.com/search?term=" + encodeURIComponent(artist.trim()) + "&entity=musicArtist&limit=15"
+          "https://itunes.apple.com/search?term=" + encodeURIComponent(artist.trim()) + "&entity=musicArtist&limit=50"
         );
         const data = await res.json();
         const names = (data.results || []).map((r: any) => r.artistName).filter((v: string, i: number, a: string[]) => a.indexOf(v) === i);
