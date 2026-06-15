@@ -300,6 +300,27 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                     autoFocus
                     className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition"
                   />
+                  {/* Song results - right below song input */}
+                  {activeField === "song" && songResults.length > 0 && !album && (
+                    <div className="rounded-xl overflow-hidden mt-1" style={{ border: "1px solid rgba(255,255,255,0.08)", background: "#0a0a0a" }}>
+                      <div className="flex items-center justify-between px-4 py-2 border-b border-white/5">
+                        <p className="text-xs font-black uppercase tracking-widest" style={{ color: BRAND }}>{songResults.length} songs</p>
+                        <button onClick={clearPanel} className="text-gray-600 hover:text-white text-lg leading-none">×</button>
+                      </div>
+                      <div className="max-h-52 overflow-y-auto">
+                        {songResults.map((track) => (
+                          <button key={track.id} onClick={() => handleSelectSong(track)}
+                            className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition border-b border-white/5 last:border-0 text-left">
+                            {track.album?.images?.[2]?.url ? <img src={track.album.images[2].url} alt="" className="w-10 h-10 rounded-lg flex-shrink-0" /> : <div className="w-10 h-10 rounded-lg bg-zinc-800 flex-shrink-0" />}
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-black text-white truncate">{track.name}</p>
+                              <p className="text-xs text-gray-500 truncate">{track.artists?.[0]?.name} · {track.album?.name}</p>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Artist input */}
@@ -313,6 +334,46 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                     placeholder="Who's it by? (optional)"
                     className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition"
                   />
+                  {/* Artist + song results - right below artist input */}
+                  {activeField === "artist" && (artistResults.length > 0 || songResults.length > 0 || searching) && (
+                    <div className="rounded-xl overflow-hidden mt-1" style={{ border: "1px solid rgba(255,255,255,0.08)", background: "#0a0a0a" }}>
+                      <div className="flex items-center justify-between px-4 py-2 border-b border-white/5">
+                        <p className="text-xs font-black uppercase tracking-widest" style={{ color: searching ? "#6B7280" : BRAND }}>
+                          {searching ? "Searching..." : panelTitle}
+                        </p>
+                        <button onClick={clearPanel} className="text-gray-600 hover:text-white text-lg leading-none">×</button>
+                      </div>
+                      {artistResults.length > 0 && (
+                        <div className="border-b border-white/5">
+                          <p className="text-xs uppercase tracking-widest text-gray-700 px-4 pt-2 pb-1">Artists</p>
+                          {artistResults.slice(0, 4).map((name, i) => (
+                            <button key={i} onClick={() => handleSelectArtist(name)}
+                              className="w-full px-4 py-2.5 text-left text-sm font-bold text-white hover:bg-white/5 transition border-b border-white/5 last:border-0 flex items-center gap-3">
+                              <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black flex-shrink-0" style={{ background: "rgba(0,137,123,0.2)", color: BRAND }}>
+                                {name.charAt(0)}
+                              </div>
+                              {name}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      {songResults.length > 0 && (
+                        <div className="max-h-48 overflow-y-auto">
+                          <p className="text-xs uppercase tracking-widest text-gray-700 px-4 pt-2 pb-1">Top Songs</p>
+                          {songResults.map((track) => (
+                            <button key={track.id} onClick={() => handleSelectSong(track)}
+                              className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition border-b border-white/5 last:border-0 text-left">
+                              {track.album?.images?.[2]?.url ? <img src={track.album.images[2].url} alt="" className="w-10 h-10 rounded-lg flex-shrink-0" /> : <div className="w-10 h-10 rounded-lg bg-zinc-800 flex-shrink-0" />}
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-black text-white truncate">{track.name}</p>
+                                <p className="text-xs text-gray-500 truncate">{track.artists?.[0]?.name} · {track.album?.name}</p>
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Album input */}
@@ -326,39 +387,17 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                     placeholder="Search by album to browse songs"
                     className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition"
                   />
-                </div>
-
-                {/* Unified Search Panel */}
-                {showPanel && (
-                  <div className="rounded-xl overflow-hidden" style={{ border: "1px solid rgba(255,255,255,0.08)", background: "#0a0a0a", minHeight: "200px" }}>
-                    {/* Panel header */}
-                    <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/5">
-                      <p className="text-xs font-black uppercase tracking-widest" style={{ color: searching ? "#6B7280" : BRAND }}>
-                        {searching ? "Searching..." : panelTitle}
-                      </p>
-                      <button onClick={clearPanel} className="text-gray-600 hover:text-white text-lg leading-none transition">×</button>
-                    </div>
-
-                    {/* Artist results */}
-                    {artistResults.length > 0 && activeField === "artist" && (
-                      <div className="border-b border-white/5">
-                        <p className="text-xs uppercase tracking-widest text-gray-700 px-4 pt-2 pb-1">Artists</p>
-                        {artistResults.slice(0, 5).map((name, i) => (
-                          <button key={i} onClick={() => handleSelectArtist(name)}
-                            className="w-full px-4 py-2.5 text-left text-sm font-bold text-white hover:bg-white/5 transition border-b border-white/5 last:border-0 flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black flex-shrink-0" style={{ background: "rgba(0,137,123,0.2)", color: BRAND }}>
-                              {name.charAt(0)}
-                            </div>
-                            {name}
-                          </button>
-                        ))}
+                  {/* Album results - right below album input */}
+                  {activeField === "album" && (albumResults.length > 0 || searching) && (
+                    <div className="rounded-xl overflow-hidden mt-1" style={{ border: "1px solid rgba(255,255,255,0.08)", background: "#0a0a0a" }}>
+                      <div className="flex items-center justify-between px-4 py-2 border-b border-white/5">
+                        <p className="text-xs font-black uppercase tracking-widest" style={{ color: searching ? "#6B7280" : BRAND }}>
+                          {searching ? "Searching..." : panelTitle}
+                        </p>
+                        <button onClick={clearPanel} className="text-gray-600 hover:text-white text-lg leading-none">×</button>
                       </div>
-                    )}
-
-                    {/* Album results */}
-                    {albumResults.length > 0 && activeField === "album" && (
-                      <div className="max-h-56 overflow-y-auto">
-                        {albumResults.map((alb, i) => (
+                      <div className="max-h-52 overflow-y-auto">
+                        {albumResults.map((alb) => (
                           <button key={alb.id} onClick={() => handleSelectAlbum(alb)}
                             className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition border-b border-white/5 last:border-0 text-left">
                             {alb.artwork ? <img src={alb.artwork} alt="" className="w-10 h-10 rounded-lg flex-shrink-0" /> : <div className="w-10 h-10 rounded-lg bg-zinc-800 flex-shrink-0" />}
@@ -370,28 +409,30 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                           </button>
                         ))}
                       </div>
-                    )}
-
-                    {/* Song results */}
-                    {songResults.length > 0 && (
-                      <div className="max-h-64 overflow-y-auto">
-                        {activeField === "artist" && <p className="text-xs uppercase tracking-widest text-gray-700 px-4 pt-2 pb-1">Top Songs</p>}
+                    </div>
+                  )}
+                  {/* Song results from album - right below album input */}
+                  {activeField === "song" && songResults.length > 0 && album && (
+                    <div className="rounded-xl overflow-hidden mt-1" style={{ border: "1px solid rgba(255,255,255,0.08)", background: "#0a0a0a" }}>
+                      <div className="flex items-center justify-between px-4 py-2 border-b border-white/5">
+                        <p className="text-xs font-black uppercase tracking-widest" style={{ color: BRAND }}>{panelTitle}</p>
+                        <button onClick={clearPanel} className="text-gray-600 hover:text-white text-lg leading-none">×</button>
+                      </div>
+                      <div className="max-h-52 overflow-y-auto">
                         {songResults.map((track) => (
                           <button key={track.id} onClick={() => handleSelectSong(track)}
                             className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition border-b border-white/5 last:border-0 text-left">
-                            {track.album?.images?.[2]?.url
-                              ? <img src={track.album.images[2].url} alt="" className="w-10 h-10 rounded-lg flex-shrink-0" />
-                              : <div className="w-10 h-10 rounded-lg bg-zinc-800 flex-shrink-0" />}
+                            {track.album?.images?.[2]?.url ? <img src={track.album.images[2].url} alt="" className="w-10 h-10 rounded-lg flex-shrink-0" /> : <div className="w-10 h-10 rounded-lg bg-zinc-800 flex-shrink-0" />}
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-black text-white truncate">{track.name}</p>
-                              <p className="text-xs text-gray-500 truncate">{track.artists?.[0]?.name} · {track.album?.name}</p>
+                              <p className="text-xs text-gray-500 truncate">{track.artists?.[0]?.name}</p>
                             </div>
                           </button>
                         ))}
                       </div>
-                    )}
-                  </div>
-                )}
+                    </div>
+                  )}
+                </div>
 
                 {/* Name */}
                 <div>
