@@ -122,11 +122,11 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
     }
     const timeout = setTimeout(async () => {
       try {
-        const res = await fetch(
-          "https://itunes.apple.com/search?term=" + encodeURIComponent(songTitle.trim()) + "&entity=song&limit=50"
-        );
+        const searchTerm = artist.trim() ? songTitle.trim() + " artist:" + artist.trim() : songTitle.trim();
+        const res = await fetch("/api/spotify/search?q=" + encodeURIComponent(searchTerm) + "&type=track");
         const data = await res.json();
-        setSongSuggestions(data.results || []);
+        const tracks = (data.tracks?.items || []).sort((a: SpotifyTrack, b: SpotifyTrack) => b.popularity - a.popularity);
+        setSongSuggestions(tracks);
         setShowSongSuggestions(true);
       } catch {}
     }, 400);
