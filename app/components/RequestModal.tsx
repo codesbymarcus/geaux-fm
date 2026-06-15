@@ -371,7 +371,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                     )}
 
                     {/* Song results */}
-                    {songResults.length > 0 && (activeField === "song" || (activeField === "artist" && artistResults.length > 0) || (activeField === "song" && albumResults.length === 0)) && (
+                    {songResults.length > 0 && (
                       <div className="max-h-64 overflow-y-auto">
                         {activeField === "artist" && <p className="text-xs uppercase tracking-widest text-gray-700 px-4 pt-2 pb-1">Top Songs</p>}
                         {songResults.map((track) => (
