@@ -361,9 +361,22 @@ export default function DashboardPage() {
                 </div>
                 {isLive && (
                   <div>
-                    <p className="text-xs uppercase tracking-widest text-gray-600 mb-1.5">Now Playing</p>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <p className="text-xs uppercase tracking-widest text-gray-600">Now Playing</p>
+                      {nowPlaying && (
+                        <button
+                          onClick={async () => {
+                            setNowPlaying("");
+                            if (djId) await supabase.from("djs").update({ now_playing: "" }).eq("id", djId);
+                          }}
+                          className="text-xs text-gray-600 hover:text-red-400 transition"
+                        >
+                          CLEAR ×
+                        </button>
+                      )}
+                    </div>
                     <input type="text" value={nowPlaying} onChange={(e) => setNowPlaying(e.target.value)} placeholder="e.g. Levels — Avicii" className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-white/25 transition" />
-                    <p className="text-xs text-gray-700 mt-1">Shows live on your profile page</p>
+                    <p className="text-xs text-gray-700 mt-1">Shows live on your profile page · auto-updates when you hit Playing Now</p>
                   </div>
                 )}
               </div>
@@ -459,9 +472,22 @@ export default function DashboardPage() {
                 </div>
                 {isLive && (
                   <div>
-                    <p className="text-xs uppercase tracking-widest text-gray-600 mb-1.5">Now Playing</p>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <p className="text-xs uppercase tracking-widest text-gray-600">Now Playing</p>
+                      {nowPlaying && (
+                        <button
+                          onClick={async () => {
+                            setNowPlaying("");
+                            if (djId) await supabase.from("djs").update({ now_playing: "" }).eq("id", djId);
+                          }}
+                          className="text-xs text-gray-600 hover:text-red-400 transition"
+                        >
+                          CLEAR ×
+                        </button>
+                      )}
+                    </div>
                     <input type="text" value={nowPlaying} onChange={(e) => setNowPlaying(e.target.value)} placeholder="e.g. Levels — Avicii" className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-white/25 transition" />
-                    <p className="text-xs text-gray-700 mt-1">Shows live on your profile page</p>
+                    <p className="text-xs text-gray-700 mt-1">Shows live on your profile page · auto-updates when you hit Playing Now</p>
                   </div>
                 )}
               </div>
