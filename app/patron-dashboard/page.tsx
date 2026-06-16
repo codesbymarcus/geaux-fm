@@ -31,6 +31,8 @@ type LiveDJ = {
   current_venue: string | null;
   avatar_url: string | null;
   now_playing: string | null;
+  latitude: number | null;
+  longitude: number | null;
 };
 
 const BADGES = [
@@ -72,7 +74,7 @@ export default function PatronDashboard() {
         .eq("patron_id", user.id).order("created_at", { ascending: false }).limit(100);
       if (reqData) setRequests(reqData);
 
-      const { data: djData } = await supabase.from("djs").select("id,stage_name,url_slug,current_venue,avatar_url,now_playing").eq("is_live", true).limit(5);
+      const { data: djData } = await supabase.from("djs").select("id,stage_name,url_slug,current_venue,avatar_url,now_playing,latitude,longitude").eq("is_live", true).limit(10);
       if (djData) setLiveDJs(djData);
 
       setLoading(false);
@@ -101,7 +103,7 @@ export default function PatronDashboard() {
         .limit(100);
       if (data) setRequests(data);
       // Also refresh live DJs
-      const { data: djData } = await supabase.from("djs").select("id,stage_name,url_slug,current_venue,avatar_url,now_playing").eq("is_live", true).limit(5);
+      const { data: djData } = await supabase.from("djs").select("id,stage_name,url_slug,current_venue,avatar_url,now_playing,latitude,longitude").eq("is_live", true).limit(10);
       if (djData) setLiveDJs(djData);
     }, 2000);
     return () => { supabase.removeChannel(channel); clearInterval(poll); };
