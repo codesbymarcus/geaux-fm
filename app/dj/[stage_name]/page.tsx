@@ -161,7 +161,7 @@ export default function DJProfilePage() {
           )}
 
           {dj.now_playing && (
-            <div className="mb-1">
+            <div className="-mb-2">
               <SpinningRecord artUrl={dj.now_playing_art || null} nowPlaying={dj.now_playing} />
             </div>
           )}
