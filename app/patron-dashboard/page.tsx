@@ -284,7 +284,7 @@ export default function PatronDashboard() {
         </div>
       </header>
 
-      <div className="max-w-2xl mx-auto px-6 py-8 pb-28">
+      <div className="max-w-2xl mx-auto px-6 py-8 pb-12">
 
         {/* Hero */}
         <div className="rounded-2xl p-6 mb-6" style={{ background: "linear-gradient(135deg, rgba(0,137,123,0.15) 0%, rgba(0,0,0,0.8) 100%)", border: "1px solid rgba(0,137,123,0.25)" }}>
@@ -377,6 +377,11 @@ export default function PatronDashboard() {
             )}
 
             {/* Favorite DJ */}
+            <a href="/" className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl font-black text-sm tracking-widest uppercase text-white transition hover:opacity-90"
+              style={{ background: BRAND }}>
+              ♪ FIND A LIVE DJ
+            </a>
+
             {favDJ && (
               <div className="rounded-2xl overflow-hidden" style={{ background: "linear-gradient(135deg, rgba(0,137,123,0.15) 0%, rgba(0,0,0,0.6) 100%)", border: "1px solid rgba(0,137,123,0.3)" }}>
                 <div className="px-5 pt-5 pb-3">
@@ -555,15 +560,7 @@ export default function PatronDashboard() {
         )}
       </div>
 
-      {/* Bottom CTA */}
-      <div className="fixed bottom-0 left-0 right-0 bg-black border-t border-white/5 px-6 py-4">
-        <div className="max-w-2xl mx-auto">
-          <a href="/" className="block w-full py-3.5 rounded-xl font-black text-sm tracking-widest uppercase text-white text-center transition hover:opacity-90"
-            style={{ background: BRAND }}>
-            ♪ FIND A LIVE DJ
-          </a>
-        </div>
-      </div>
+
     </div>
   );
 }
