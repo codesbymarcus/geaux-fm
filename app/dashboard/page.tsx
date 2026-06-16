@@ -295,6 +295,7 @@ export default function DashboardPage() {
     { id: "live", label: "Live", dot: isLive },
     { id: "money", label: "Money" },
     { id: "history", label: "History" },
+    { id: "bookings", label: "Bookings", dot: bookings.length > 0 },
     { id: "profile", label: "Profile" },
     { id: "settings", label: "Settings" },
   ];
