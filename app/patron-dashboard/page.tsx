@@ -303,25 +303,10 @@ export default function PatronDashboard() {
             </div>
             <div className="flex-1 min-w-0">
               <h1 className="text-xl font-black text-white truncate">{displayName || "Your Profile"}</h1>
-              <div className="flex items-center gap-2 mt-1">
-                <span className="text-xs font-black px-2.5 py-1 rounded-full"
-                  style={{ background: badge.color + "22", color: badge.color, border: "1px solid " + badge.color + "44" }}>
-                  {badge.label}
-                </span>
-                {badge.next && (
-                  <span className="text-xs text-gray-600">{badge.next - totalCount} to {BADGES[BADGES.indexOf(badge) + 1]?.label}</span>
-                )}
-              </div>
+
             </div>
           </div>
-          {/* Progress bar */}
-          <div className="w-full rounded-full overflow-hidden mb-1" style={{ background: "rgba(255,255,255,0.06)", height: "4px" }}>
-            <div className="h-full rounded-full transition-all" style={{ background: badge.color, width: progress + "%" }} />
-          </div>
-          <div className="flex justify-between">
-            <span className="text-xs text-gray-700">{badge.label}</span>
-            {badge.next && <span className="text-xs text-gray-700">{BADGES[BADGES.indexOf(badge) + 1]?.label} at {badge.next} requests</span>}
-          </div>
+
         </div>
 
         {/* Stats */}
@@ -450,12 +435,7 @@ export default function PatronDashboard() {
                       <div>
                         <p className="text-xl font-black text-white">{favDJ.name}</p>
                         <p className="text-xs mt-0.5" style={{ color: "rgba(0,137,123,0.8)" }}>{favDJ.count} request{favDJ.count !== 1 ? "s" : ""} sent</p>
-                        <div className="flex items-center gap-1 mt-2">
-                          {[...Array(Math.min(favDJ.count, 5))].map((_, i) => (
-                            <div key={i} className="w-1.5 h-1.5 rounded-full" style={{ background: BRAND, opacity: 0.3 + (i / 5) * 0.7 }} />
-                          ))}
-                          {favDJ.count > 5 && <span className="text-xs font-black ml-1" style={{ color: BRAND }}>+{favDJ.count - 5}</span>}
-                        </div>
+
                       </div>
                     </div>
                     <button
