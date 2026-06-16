@@ -216,7 +216,7 @@ export default function DJProfilePage() {
 
       {/* Floating Bottom Nav */}
       <div className="fixed bottom-4 left-0 right-0 z-50 flex justify-center px-6">
-        <div className="flex items-center gap-0 px-2 py-1 rounded-xl" style={{ background: "rgba(255,255,255,0.01)", border: "1px solid rgba(255,255,255,0.04)", backdropFilter: "blur(4px)", WebkitBackdropFilter: "blur(4px)" }}>
+        <div className="flex items-center gap-0 px-2 py-1 rounded-xl" style={{ background: "transparent", border: "1px solid rgba(255,255,255,0.03)", backdropFilter: "blur(2px)", WebkitBackdropFilter: "blur(2px)" }}>
           <a href="/" className="flex flex-col items-center gap-0 px-3 py-0.5 rounded-lg transition hover:opacity-80">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
