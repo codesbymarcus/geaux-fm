@@ -227,7 +227,7 @@ export default function LandingPage() {
                     className="py-4 rounded-xl font-black text-sm tracking-widest uppercase text-white transition hover:opacity-90 flex items-center justify-center gap-2"
                     style={{ background: "#00897B" }}
                   >
-                    <span>♪</span> Request
+                    <span style={{ color: "black" }}>♪</span> Request
                   </button>
                   <button
                     onClick={() => setShowTipModal(true)}
