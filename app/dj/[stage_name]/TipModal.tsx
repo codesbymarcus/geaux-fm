@@ -163,7 +163,7 @@ export default function TipModal({ djId, djName, djSlug, onClose }: {
                     color: "white",
                   }}
                 >
-                  ${a}
+                  <span style={{ color: "#00897B" }}>$</span>{a}
                 </button>
               ))}
             </div>
@@ -181,7 +181,7 @@ export default function TipModal({ djId, djName, djSlug, onClose }: {
               className="w-full py-3 rounded font-bold tracking-wider text-white text-sm transition disabled:opacity-50"
               style={{ background: BRAND }}
             >
-              {loading ? "LOADING..." : `CONTINUE — $${finalAmount}`}
+              {loading ? "LOADING..." : <><span>CONTINUE — </span><span style={{ color: "#00897B" }}>$</span>{finalAmount}</>}
             </button>
           </>
         )}
