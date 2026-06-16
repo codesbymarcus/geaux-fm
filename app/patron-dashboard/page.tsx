@@ -340,7 +340,7 @@ export default function PatronDashboard() {
 
         {/* Tabs */}
         <div className="flex gap-0 border-b border-white/5 mb-6">
-          {(["activity", "gifts", "explore", "settings"] as const).map(tab => (
+          {(["activity", "explore", "settings", "gifts"] as const).map(tab => (
             <button key={tab}
               onClick={() => { if (tab === "gifts") return; setActiveTab(tab); if (tab === "explore" && !globeLoaded) { setGlobeLoaded(true); } }}
               className="px-5 py-3 text-xs font-black uppercase tracking-widest transition capitalize relative"
