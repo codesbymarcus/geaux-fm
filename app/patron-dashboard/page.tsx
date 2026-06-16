@@ -375,7 +375,7 @@ export default function PatronDashboard() {
               <p id="globe-hint" style={{ color: "#4B5563", fontSize: "11px", textAlign: "center", padding: "0 16px 12px" }}>Loading live DJs...</p>
             </div>
             {/* DJ card pops up when pin tapped */}
-            <div id="globe-dj-card" style={{ display: "none" }} className="rounded-2xl p-4 mt-3" style2={{ background: "rgba(0,137,123,0.08)", border: "1px solid rgba(0,137,123,0.3)" }}>
+            <div id="globe-dj-card" style={{ display: "none", background: "rgba(0,137,123,0.08)", border: "1px solid rgba(0,137,123,0.3)", borderRadius: "16px", padding: "16px", marginTop: "12px" }}>
             </div>
             {liveDJs.length > 0 && (
               <div className="mt-4 space-y-2">
