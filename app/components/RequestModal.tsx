@@ -501,14 +501,26 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                   </div>
                 )}
                 <div className="grid grid-cols-2 gap-3">
-                  {TIP_OPTIONS.map((amount) => (
-                    <button key={amount} onClick={() => handlePickTip(amount)} disabled={submitting}
+                  {TIP_OPTIONS.map((amt) => (
+                    <button key={amt} onClick={() => setTipAmount(amt)} disabled={submitting}
                       className="py-5 rounded-xl font-black text-2xl transition disabled:opacity-50"
-                      style={{ background: "rgba(0,137,123,0.1)", border: "1px solid rgba(0,137,123,0.3)", color: "white" }}>
-                      ${amount}
+                      style={{
+                        background: tipAmount === amt ? "rgba(0,137,123,0.25)" : "rgba(0,137,123,0.08)",
+                        border: "2px solid " + (tipAmount === amt ? BRAND : "rgba(0,137,123,0.2)"),
+                        color: "white",
+                        transform: tipAmount === amt ? "scale(1.03)" : "scale(1)",
+                      }}>
+                      ${amt}
                     </button>
                   ))}
                 </div>
+                {tipAmount > 0 && (
+                  <button onClick={() => handlePickTip(tipAmount)} disabled={submitting}
+                    className="w-full py-4 rounded-xl font-black tracking-widest text-white text-sm transition disabled:opacity-40"
+                    style={{ background: BRAND }}>
+                    {submitting ? "PROCESSING..." : "CONTINUE — $" + tipAmount}
+                  </button>
+                )}
                 <div>
                   <p className="text-xs uppercase tracking-widest text-gray-600 text-center mb-3">Custom amount</p>
                   <div className="flex gap-2">

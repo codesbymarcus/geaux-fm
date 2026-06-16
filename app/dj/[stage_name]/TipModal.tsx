@@ -146,12 +146,12 @@ export default function TipModal({ djId, djName, djSlug, onClose }: {
 
         {step === "amount" && (
           <div className="space-y-5">
-            <div className="flex justify-between items-center">
-              <div className="text-center flex-1 pt-2">
+            <div className="flex justify-between items-start pt-2">
+              <div>
                 <p className="text-2xl font-black text-white mb-1">Send a tip</p>
                 <p className="text-sm text-gray-500">Show the DJ some love</p>
               </div>
-              <button onClick={handleClose} className="text-gray-500 hover:text-white text-2xl leading-none absolute right-6 top-6">×</button>
+              <button onClick={handleClose} className="text-gray-500 hover:text-white text-2xl leading-none mt-1 ml-4 flex-shrink-0">×</button>
             </div>
             <div className="grid grid-cols-2 gap-3">
               {PRESET_AMOUNTS.map((a) => (
@@ -160,9 +160,10 @@ export default function TipModal({ djId, djName, djSlug, onClose }: {
                   onClick={() => { setAmount(a); setCustomAmount(""); }}
                   className="py-5 rounded-xl font-black text-2xl transition"
                   style={{
-                    background: "rgba(0,137,123,0.1)",
-                    border: "1px solid rgba(0,137,123,0.3)",
+                    background: amount === a && !customAmount ? "rgba(0,137,123,0.25)" : "rgba(0,137,123,0.08)",
+                    border: "2px solid " + (amount === a && !customAmount ? BRAND : "rgba(0,137,123,0.2)"),
                     color: "white",
+                    transform: amount === a && !customAmount ? "scale(1.03)" : "scale(1)",
                   }}
                 >
                   ${a}
