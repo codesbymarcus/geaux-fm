@@ -54,8 +54,7 @@ export default function BookingModal({ djId, djName, djSlug, onClose }: {
       <button onClick={() => setOpen(true)}
         className="inline-flex items-center gap-2 font-black text-xs tracking-widest uppercase px-5 py-2 rounded-full hover:opacity-80 transition"
         style={{ background: "rgba(0,137,123,0.12)", border: "1px solid rgba(0,137,123,0.35)", color: "#00897B" }}>
-        <span style={{ display: "inline-block", animation: "spin-vinyl 3s linear infinite", fontSize: "14px" }}>⏺</span>
-        Book Me
+        DJ Bookings
       </button>
     );
   }
