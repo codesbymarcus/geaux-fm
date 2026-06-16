@@ -196,7 +196,7 @@ export default function DJProfilePage() {
         )}
 
         {activeSocials.length > 0 && (
-          <div className="mt-16 pt-10 border-t border-white/5">
+          <div className="mt-6 pt-6 border-t border-white/5">
             <div className="flex justify-center mb-6">
               <BookingModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
             </div>
