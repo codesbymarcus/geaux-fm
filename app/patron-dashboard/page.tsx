@@ -52,6 +52,7 @@ export default function PatronDashboard() {
   const [saveMessage, setSaveMessage] = useState("");
   const [activeTab, setActiveTab] = useState<"activity" | "explore" | "settings">("activity");
   const [globeLoaded, setGlobeLoaded] = useState(false);
+  const [djSearch, setDjSearch] = useState("");
   const [sendingReceipt, setSendingReceipt] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const PAGE_SIZE = 10;
@@ -344,43 +345,88 @@ export default function PatronDashboard() {
         {activeTab === "activity" && (
           <div className="space-y-5">
 
-            {/* Live DJs near you */}
-            {liveDJs.length > 0 && (
-              <div>
-                <p className="text-xs uppercase tracking-widest text-gray-600 mb-3">Live Right Now</p>
-                <div className="space-y-2">
-                  {liveDJs.map(dj => (
-                    <a key={dj.id} href={"/dj/" + dj.url_slug}
-                      className="flex items-center gap-3 p-4 rounded-2xl transition hover:opacity-80"
-                      style={{ background: "rgba(0,137,123,0.08)", border: "1px solid rgba(0,137,123,0.2)" }}>
-                      <div className="w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm flex-shrink-0"
-                        style={{ background: "rgba(0,137,123,0.3)", color: BRAND }}>
-                        {dj.avatar_url
-                          ? <img src={dj.avatar_url} alt={dj.stage_name} className="w-full h-full object-cover rounded-xl" />
-                          : dj.stage_name.charAt(0).toUpperCase()}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-black text-white truncate">{dj.stage_name}</p>
-                        <p className="text-xs truncate" style={{ color: BRAND }}>
-                          {dj.current_venue ? "Live at " + dj.current_venue : "Live Now"}
-                          {dj.now_playing ? " · " + dj.now_playing : ""}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-1.5 flex-shrink-0">
-                        <span className="w-1.5 h-1.5 rounded-full" style={{ background: BRAND, animation: "pulse-glow 1.5s ease-in-out infinite" }} />
-                        <span className="text-xs font-black" style={{ color: BRAND }}>LIVE</span>
-                      </div>
-                    </a>
-                  ))}
-                </div>
-              </div>
-            )}
+
 
             {/* Favorite DJ */}
-            <a href="/" className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl font-black text-sm tracking-widest uppercase text-white transition hover:opacity-90"
-              style={{ background: BRAND }}>
-              ♪ FIND A LIVE DJ
-            </a>
+            {/* DJ Finder */}
+            <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+              <div className="px-4 pt-4 pb-3">
+                <p className="text-xs uppercase tracking-widest text-gray-600 mb-3">Find a DJ</p>
+                <div className="relative">
+                  <input
+                    type="text"
+                    value={djSearch}
+                    onChange={e => setDjSearch(e.target.value)}
+                    placeholder="Search by name or venue..."
+                    className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition pr-10"
+                  />
+                  {djSearch && (
+                    <button onClick={() => setDjSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-white">×</button>
+                  )}
+                </div>
+              </div>
+              {liveDJs.length === 0 ? (
+                <div className="text-center py-8 px-4">
+                  <p className="text-3xl mb-3">🎧</p>
+                  <p className="font-black text-white text-sm mb-1">No DJs live right now</p>
+                  <p className="text-xs text-gray-600">Check back later or share TMD with your favorite DJ</p>
+                </div>
+              ) : (
+                <div className="divide-y divide-white/5">
+                  {liveDJs
+                    .filter(dj =>
+                      djSearch === "" ||
+                      dj.stage_name.toLowerCase().includes(djSearch.toLowerCase()) ||
+                      (dj.current_venue || "").toLowerCase().includes(djSearch.toLowerCase())
+                    )
+                    .map(dj => (
+                    <div key={dj.id} className="px-4 py-4">
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className="w-11 h-11 rounded-xl flex items-center justify-center font-black text-sm flex-shrink-0 overflow-hidden"
+                          style={{ background: "rgba(0,137,123,0.2)", color: BRAND }}>
+                          {dj.avatar_url
+                            ? <img src={dj.avatar_url} alt={dj.stage_name} className="w-full h-full object-cover" />
+                            : dj.stage_name.charAt(0).toUpperCase()}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <p className="font-black text-white truncate">{dj.stage_name}</p>
+                            <span className="flex items-center gap-1 flex-shrink-0">
+                              <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: BRAND, animation: "pulse-glow 1.5s ease-in-out infinite" }} />
+                              <span className="text-xs font-black" style={{ color: BRAND }}>LIVE</span>
+                            </span>
+                          </div>
+                          <p className="text-xs text-gray-600 truncate">{dj.current_venue || "Live Now"}</p>
+                          {dj.now_playing && <p className="text-xs truncate mt-0.5" style={{ color: "rgba(0,137,123,0.7)" }}>♪ {dj.now_playing}</p>}
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <a href={"/dj/" + dj.url_slug + "?action=request"}
+                          className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase text-center transition"
+                          style={{ background: "rgba(0,137,123,0.15)", border: "1px solid rgba(0,137,123,0.3)", color: BRAND }}>
+                          ♪ Request
+                        </a>
+                        <a href={"/dj/" + dj.url_slug + "?action=tip"}
+                          className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase text-center transition"
+                          style={{ background: BRAND, color: "white" }}>
+                          ♡ Tip $
+                        </a>
+                        <a href={"/dj/" + dj.url_slug}
+                          className="px-4 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase text-center transition"
+                          style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", color: "#6B7280" }}>
+                          View
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                  {liveDJs.filter(dj => djSearch === "" || dj.stage_name.toLowerCase().includes(djSearch.toLowerCase()) || (dj.current_venue || "").toLowerCase().includes(djSearch.toLowerCase())).length === 0 && (
+                    <div className="text-center py-6 px-4">
+                      <p className="text-xs text-gray-600">No DJs match "{djSearch}"</p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
 
             {favDJ && (
               <div className="rounded-2xl overflow-hidden" style={{ background: "linear-gradient(135deg, rgba(0,137,123,0.15) 0%, rgba(0,0,0,0.6) 100%)", border: "1px solid rgba(0,137,123,0.3)" }}>
