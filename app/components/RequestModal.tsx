@@ -268,7 +268,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
   return (
     <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center" onClick={onClose}>
       <div
-        className="bg-zinc-950 rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md flex flex-col"
+        className="bg-black rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md flex flex-col"
         style={{ border: "1px solid rgba(0,137,123,0.3)", height: "92vh", maxHeight: "92vh" }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -312,7 +312,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                         {songResults.map((track) => (
                           <button key={track.id} onClick={() => handleSelectSong(track)}
                             className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition border-b border-white/5 last:border-0 text-left">
-                            {track.album?.images?.[2]?.url ? <img src={track.album.images[2].url} alt="" className="w-10 h-10 rounded-lg flex-shrink-0" /> : <div className="w-10 h-10 rounded-lg bg-zinc-800 flex-shrink-0" />}
+                            {track.album?.images?.[2]?.url ? <img src={track.album.images[2].url} alt="" className="w-10 h-10 rounded-lg flex-shrink-0" /> : <div className="w-10 h-10 rounded-lg bg-black flex-shrink-0" />}
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-black text-white truncate">{track.name}</p>
                               <p className="text-xs text-gray-500 truncate">{track.artists?.[0]?.name} · {track.album?.name}</p>
@@ -364,7 +364,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                           {songResults.map((track) => (
                             <button key={track.id} onClick={() => handleSelectSong(track)}
                               className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition border-b border-white/5 last:border-0 text-left">
-                              {track.album?.images?.[2]?.url ? <img src={track.album.images[2].url} alt="" className="w-10 h-10 rounded-lg flex-shrink-0" /> : <div className="w-10 h-10 rounded-lg bg-zinc-800 flex-shrink-0" />}
+                              {track.album?.images?.[2]?.url ? <img src={track.album.images[2].url} alt="" className="w-10 h-10 rounded-lg flex-shrink-0" /> : <div className="w-10 h-10 rounded-lg bg-black flex-shrink-0" />}
                               <div className="flex-1 min-w-0">
                                 <p className="text-sm font-black text-white truncate">{track.name}</p>
                                 <p className="text-xs text-gray-500 truncate">{track.artists?.[0]?.name} · {track.album?.name}</p>
@@ -401,7 +401,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                         {albumResults.map((alb) => (
                           <button key={alb.id} onClick={() => handleSelectAlbum(alb)}
                             className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition border-b border-white/5 last:border-0 text-left">
-                            {alb.artwork ? <img src={alb.artwork} alt="" className="w-10 h-10 rounded-lg flex-shrink-0" /> : <div className="w-10 h-10 rounded-lg bg-zinc-800 flex-shrink-0" />}
+                            {alb.artwork ? <img src={alb.artwork} alt="" className="w-10 h-10 rounded-lg flex-shrink-0" /> : <div className="w-10 h-10 rounded-lg bg-black flex-shrink-0" />}
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-black text-white truncate">{alb.name}</p>
                               <p className="text-xs text-gray-500 truncate">{alb.artist}</p>
@@ -423,7 +423,7 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                         {songResults.map((track) => (
                           <button key={track.id} onClick={() => handleSelectSong(track)}
                             className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition border-b border-white/5 last:border-0 text-left">
-                            {track.album?.images?.[2]?.url ? <img src={track.album.images[2].url} alt="" className="w-10 h-10 rounded-lg flex-shrink-0" /> : <div className="w-10 h-10 rounded-lg bg-zinc-800 flex-shrink-0" />}
+                            {track.album?.images?.[2]?.url ? <img src={track.album.images[2].url} alt="" className="w-10 h-10 rounded-lg flex-shrink-0" /> : <div className="w-10 h-10 rounded-lg bg-black flex-shrink-0" />}
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-black text-white truncate">{track.name}</p>
                               <p className="text-xs text-gray-500 truncate">{track.artists?.[0]?.name}</p>
