@@ -234,7 +234,7 @@ export default function LandingPage() {
                     className="py-4 rounded-xl font-black text-sm tracking-widest uppercase transition hover:opacity-90 flex items-center justify-center gap-2"
                     style={{ background: "transparent", border: "1px solid rgba(0,137,123,0.5)", color: "#00897B" }}
                   >
-                    <span>♡</span> Tip DJ  $
+                    <span style={{ color: "#f87171" }}>♥</span> TIP <span style={{ color: "#00897B" }}>$</span>
                   </button>
                 </div>
 

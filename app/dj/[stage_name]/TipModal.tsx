@@ -135,7 +135,7 @@ export default function TipModal({ djId, djName, djSlug, onClose }: {
         className="w-full font-black tracking-widest text-sm py-4 rounded-xl hover:opacity-90 transition flex items-center justify-center gap-2"
         style={{ background: "transparent", border: "1px solid rgba(0,137,123,0.5)", color: "#00897B" }}
       >
-        ♡  TIP  $
+        ♥ TIP $
       </button>
     );
   }
