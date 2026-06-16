@@ -146,7 +146,7 @@ export default function DJProfilePage() {
           </div>
 
           <h1 className="text-4xl sm:text-5xl font-black uppercase tracking-tight text-center mb-2">{dj.stage_name}</h1>
-          <p className="text-xs text-gray-600 mb-4">@{dj.url_slug}</p>
+          <p className="text-xs font-black mb-4" style={{ color: "#f87171" }}>@{dj.url_slug}</p>
 
           {dj.is_live ? (
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4" style={{ background: "rgba(0,137,123,0.12)", border: "1px solid rgba(0,137,123,0.35)" }}>
