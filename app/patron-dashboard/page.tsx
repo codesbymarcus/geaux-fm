@@ -384,7 +384,7 @@ export default function PatronDashboard() {
                     )
                     .map(dj => (
                     <div key={dj.id} className="px-4 py-4">
-                      <div className="flex items-center gap-3 mb-3">
+                      <a href={"/dj/" + dj.url_slug} className="flex items-center gap-3 mb-3 hover:opacity-80 transition">
                         <div className="w-11 h-11 rounded-xl flex items-center justify-center font-black text-sm flex-shrink-0 overflow-hidden"
                           style={{ background: "rgba(0,137,123,0.2)", color: BRAND }}>
                           {dj.avatar_url
@@ -402,7 +402,7 @@ export default function PatronDashboard() {
                           <p className="text-xs text-gray-600 truncate">{dj.current_venue || "Live Now"}</p>
                           {dj.now_playing && <p className="text-xs truncate mt-0.5" style={{ color: "rgba(0,137,123,0.7)" }}>♪ {dj.now_playing}</p>}
                         </div>
-                      </div>
+                      </a>
                       <div className="flex gap-2">
                         <a href={"/dj/" + dj.url_slug + "?action=request"}
                           className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase text-center transition"
