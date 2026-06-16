@@ -52,7 +52,7 @@ export default function PatronDashboard() {
   const [displayName, setDisplayName] = useState("");
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
-  const [activeTab, setActiveTab] = useState<"activity" | "explore" | "settings">("activity");
+  const [activeTab, setActiveTab] = useState<"activity" | "gifts" | "explore" | "settings">("activity");
   const [globeLoaded, setGlobeLoaded] = useState(false);
   const [djSearch, setDjSearch] = useState("");
   const [activeDJ, setActiveDJ] = useState<{ id: string; name: string; slug: string } | null>(null);
@@ -340,7 +340,7 @@ export default function PatronDashboard() {
 
         {/* Tabs */}
         <div className="flex gap-0 border-b border-white/5 mb-6">
-          {(["activity", "explore", "settings"] as const).map(tab => (
+          {(["activity", "gifts", "explore", "settings"] as const).map(tab => (
             <button key={tab} onClick={() => { setActiveTab(tab); if (tab === "explore" && !globeLoaded) { setGlobeLoaded(true); } }}
               className="px-5 py-3 text-xs font-black uppercase tracking-widest transition capitalize"
               style={{ color: activeTab === tab ? "white" : "#4B5563", borderBottom: activeTab === tab ? "2px solid #00897B" : "2px solid transparent" }}>
@@ -519,6 +519,98 @@ export default function PatronDashboard() {
                 </div>
               )}
             </div>
+          </div>
+        )}
+
+        {activeTab === "gifts" && (
+          <div className="space-y-5">
+
+            {/* Hero */}
+            <div className="rounded-2xl p-6 text-center" style={{ background: "linear-gradient(135deg, rgba(250,199,117,0.12) 0%, rgba(0,0,0,0.8) 100%)", border: "1px solid rgba(250,199,117,0.25)" }}>
+              <div className="text-4xl mb-3">🎁</div>
+              <h2 className="text-xl font-black text-white mb-2">Partying Gifts</h2>
+              <p className="text-xs text-gray-500 leading-relaxed max-w-xs mx-auto">Keep showing love and earn gifts from DJs and TMD. The more you tip and request the more you get back.</p>
+            </div>
+
+            {/* How it works */}
+            <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+              <p className="text-xs uppercase tracking-widest text-gray-600 px-5 pt-5 pb-3">How It Works</p>
+              <div className="divide-y divide-white/5">
+                {[
+                  { icon: "🎵", title: "Request & Tip", desc: "Every request and tip earns you points toward gifts" },
+                  { icon: "⭐", title: "Level Up", desc: "Hit REGULAR, VIP, or LEGEND status to unlock bigger gifts" },
+                  { icon: "🎁", title: "Receive Gifts", desc: "DJs and TMD send you real gifts — drinks, gift cards, venue entry and more" },
+                  { icon: "📱", title: "Redeem", desc: "Show your QR code at the venue or redeem digitally right here" },
+                ].map((s, i) => (
+                  <div key={i} className="flex items-start gap-4 px-5 py-4">
+                    <span className="text-2xl flex-shrink-0">{s.icon}</span>
+                    <div>
+                      <p className="font-black text-white text-sm mb-0.5">{s.title}</p>
+                      <p className="text-xs text-gray-600">{s.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Current status */}
+            <div className="rounded-2xl p-5" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+              <p className="text-xs uppercase tracking-widest text-gray-600 mb-4">Your Gift Status</p>
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl">{badge.label === "LEGEND" ? "👑" : badge.label === "VIP" ? "💜" : badge.label === "REGULAR" ? "⭐" : "🌱"}</span>
+                  <div>
+                    <p className="font-black text-white">{badge.label}</p>
+                    <p className="text-xs text-gray-600">{totalCount} request{totalCount !== 1 ? "s" : ""} sent</p>
+                  </div>
+                </div>
+                <span className="text-xs font-black px-3 py-1.5 rounded-full" style={{ background: badge.color + "22", color: badge.color, border: "1px solid " + badge.color + "44" }}>
+                  {badge.label}
+                </span>
+              </div>
+              <div className="w-full rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.06)", height: "4px" }}>
+                <div className="h-full rounded-full transition-all" style={{ background: badge.color, width: progress + "%" }} />
+              </div>
+              {badge.next && <p className="text-xs text-gray-700 mt-2">{badge.next - totalCount} more requests to unlock {BADGES[BADGES.indexOf(badge) + 1]?.label} gifts</p>}
+            </div>
+
+            {/* Gift tiers */}
+            <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+              <p className="text-xs uppercase tracking-widest text-gray-600 px-5 pt-5 pb-3">Gift Tiers</p>
+              <div className="divide-y divide-white/5">
+                {[
+                  { tier: "NEWCOMER", emoji: "🌱", color: "#6B7280", gifts: ["Welcome message from DJ", "TMD profile badge"], req: "0+ requests" },
+                  { tier: "REGULAR", emoji: "⭐", color: "#00897B", gifts: ["Free drink voucher", "Priority request queue"], req: "5+ requests" },
+                  { tier: "VIP", emoji: "💜", color: "#C084FC", gifts: ["Venue entry voucher", "Gas gift card", "DoorDash credit", "DJ shoutout"], req: "20+ requests" },
+                  { tier: "LEGEND", emoji: "👑", color: "#FFD700", gifts: ["Visa gift card", "Meet the DJ", "TMD merch", "Free venue table", "Unlimited priority requests"], req: "50+ requests" },
+                ].map((t, i) => (
+                  <div key={i} className="px-5 py-4" style={{ opacity: totalCount >= parseInt(t.req) ? 1 : 0.5 }}>
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-lg">{t.emoji}</span>
+                        <span className="text-sm font-black" style={{ color: t.color }}>{t.tier}</span>
+                      </div>
+                      <span className="text-xs text-gray-600">{t.req}</span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {t.gifts.map((g, j) => (
+                        <span key={j} className="text-xs px-2.5 py-1 rounded-full" style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", color: "#9CA3AF" }}>
+                          {g}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Incoming gifts placeholder */}
+            <div className="rounded-2xl p-6 text-center" style={{ background: "rgba(250,199,117,0.05)", border: "1px solid rgba(250,199,117,0.15)" }}>
+              <p className="text-3xl mb-3">📬</p>
+              <p className="font-black text-white mb-1">No gifts yet</p>
+              <p className="text-xs text-gray-600">Keep tipping and requesting — DJs are watching their top patrons</p>
+            </div>
+
           </div>
         )}
 
