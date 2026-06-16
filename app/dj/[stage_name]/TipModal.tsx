@@ -145,52 +145,63 @@ export default function TipModal({ djId, djName, djSlug, onClose }: {
       <div className="bg-black border border-white/10 rounded-2xl w-full max-w-sm p-6 max-h-[90vh] overflow-y-auto">
 
         {step === "amount" && (
-          <>
-            <div className="flex justify-between items-center mb-1">
-              <h2 className="text-2xl font-black text-white">Send a tip</h2>
-              <button onClick={handleClose} className="text-gray-500 hover:text-white text-2xl leading-none">×</button>
+          <div className="space-y-5">
+            <div className="flex justify-between items-center">
+              <div className="text-center flex-1 pt-2">
+                <p className="text-2xl font-black text-white mb-1">Send a tip</p>
+                <p className="text-sm text-gray-500">Show the DJ some love</p>
+              </div>
+              <button onClick={handleClose} className="text-gray-500 hover:text-white text-2xl leading-none absolute right-6 top-6">×</button>
             </div>
-            <p className="text-sm text-gray-500 mb-6">Show {djName} some love</p>
-            <div className="grid grid-cols-2 gap-3 mb-5">
+            <div className="grid grid-cols-2 gap-3">
               {PRESET_AMOUNTS.map((a) => (
                 <button
                   key={a}
                   onClick={() => { setAmount(a); setCustomAmount(""); }}
                   className="py-5 rounded-xl font-black text-2xl transition"
                   style={{
-                    background: amount === a && !customAmount ? "rgba(0,137,123,0.2)" : "rgba(0,137,123,0.1)",
-                    border: "1px solid " + (amount === a && !customAmount ? BRAND : "rgba(0,137,123,0.3)"),
+                    background: "rgba(0,137,123,0.1)",
+                    border: "1px solid rgba(0,137,123,0.3)",
                     color: "white",
                   }}
                 >
-                  <span style={{ color: "#00897B" }}>$</span>{a}
+                  ${a}
                 </button>
               ))}
             </div>
-            <p className="text-xs uppercase tracking-widest text-gray-600 text-center mb-3">Custom amount</p>
-            <div className="flex gap-2 mb-4">
-              <div className="flex-1 bg-black border border-white/10 rounded-xl flex items-center overflow-hidden">
-                <span className="pl-4 text-gray-500">$</span>
-                <input
-                  type="number"
-                  min="1"
-                  placeholder="0"
-                  value={customAmount}
-                  onChange={(e) => setCustomAmount(e.target.value)}
-                  className="flex-1 bg-transparent px-2 py-3 text-sm text-white focus:outline-none"
-                />
+            <div>
+              <p className="text-xs uppercase tracking-widest text-gray-600 text-center mb-3">Custom amount</p>
+              <div className="flex gap-2">
+                <div className="flex-1 bg-black border border-white/10 rounded-xl flex items-center overflow-hidden">
+                  <span className="pl-4 text-gray-500">$</span>
+                  <input
+                    type="number"
+                    min="1"
+                    value={customAmount}
+                    onChange={(e) => setCustomAmount(e.target.value)}
+                    placeholder="0"
+                    className="flex-1 bg-transparent px-2 py-3 text-sm text-white focus:outline-none"
+                  />
+                </div>
+                <button
+                  onClick={handleProceed}
+                  disabled={loading || !customAmount || parseFloat(customAmount) < 1}
+                  className="px-5 rounded-xl font-black text-sm text-white transition disabled:opacity-30"
+                  style={{ background: BRAND }}>
+                  SEND
+                </button>
               </div>
             </div>
-            {error && <p className="text-red-400 text-xs mb-3 text-center">{error}</p>}
+            {error && <p className="text-xs text-red-400 text-center">{error}</p>}
             <button
               onClick={handleProceed}
               disabled={loading || !finalAmount || finalAmount < 1}
-              className="w-full py-4 rounded-xl font-black tracking-widest text-white text-sm transition disabled:opacity-50"
-              style={{ background: BRAND }}
+              className="w-full py-4 rounded-xl font-black tracking-widest text-white text-sm transition disabled:opacity-40"
+              style={{ background: finalAmount >= 1 ? BRAND : "#1a1a1a", border: finalAmount >= 1 ? "none" : "1px solid rgba(255,255,255,0.05)" }}
             >
-              {loading ? "LOADING..." : <><span>CONTINUE — </span><span style={{ color: "#00897B" }}>$</span>{finalAmount}</>}
+              {loading ? "PROCESSING..." : finalAmount >= 1 ? "CONTINUE — $" + finalAmount : "SELECT AN AMOUNT"}
             </button>
-          </>
+          </div>
         )}
 
         {step === "payment" && clientSecret && (
