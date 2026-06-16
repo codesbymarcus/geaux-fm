@@ -6,6 +6,7 @@ import { supabase } from "../../lib/supabase";
 import RequestSongButton from "./RequestSongButton";
 import TipModal from "./TipModal";
 import SpinningRecord from "./SpinningRecord";
+import BookingModal from "./BookingModal";
 
 type DJ = {
   id: string;
@@ -184,13 +185,15 @@ export default function DJProfilePage() {
           <div className="space-y-3 max-w-sm mx-auto">
             <RequestSongButton djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
             <TipModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
+            <BookingModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
           </div>
         ) : (
           <div className="text-center max-w-sm mx-auto">
             <div className="py-5 rounded-2xl mb-4" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
               <p className="text-sm font-black text-gray-600 uppercase tracking-widest">DJ IS OFFLINE</p>
             </div>
-            <p className="text-xs text-gray-700">Check back when {dj.stage_name} is on stage</p>
+            <p className="text-xs text-gray-700 mb-6">Check back when {dj.stage_name} is on stage</p>
+            <BookingModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
           </div>
         )}
 
