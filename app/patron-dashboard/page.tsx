@@ -460,9 +460,9 @@ export default function PatronDashboard() {
                     </div>
                     <button
                       onClick={() => { setActiveDJ({ id: Object.keys(djCounts).find(k => djCounts[k].slug === favDJ.slug) || "", name: favDJ.name, slug: favDJ.slug }); setModalType("request"); }}
-                      className="flex-shrink-0 px-5 py-3 rounded-xl font-black text-sm tracking-widest uppercase text-white transition hover:opacity-90"
+                      className="flex-shrink-0 py-2.5 px-5 rounded-xl font-black text-xs tracking-widest uppercase text-white transition hover:opacity-90"
                       style={{ background: BRAND }}>
-                      REQUEST →
+                      <span style={{ color: "black" }}>♪</span> Request
                     </button>
                   </div>
                 </div>
