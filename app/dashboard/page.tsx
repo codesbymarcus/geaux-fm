@@ -46,7 +46,7 @@ type StripeStatus = {
 };
 
 const BRAND = "#00897B";
-type Tab = "live" | "money" | "history" | "profile" | "settings";
+type Tab = "live" | "money" | "history" | "bookings" | "profile" | "settings";
 
 export default function DashboardPage() {
   const router = useRouter();
