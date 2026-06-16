@@ -12,7 +12,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
         onClick={() => setIsOpen(true)}
         className="w-full font-black tracking-widest text-sm py-4 rounded-xl hover:opacity-90 transition flex items-center justify-center gap-2" style={{ background: "#00897B", color: "white" }}
       >
-        <span style={{ color: "black" }}>♪</span> REQUEST
+        <span style={{ color: "black" }}>♪</span> SONG REQUEST
       </button>
 
       {isOpen && (
