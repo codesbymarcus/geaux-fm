@@ -49,6 +49,7 @@ export default function PatronDashboard() {
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
   const [activeTab, setActiveTab] = useState<"activity" | "explore" | "settings">("activity");
+  const [globeLoaded, setGlobeLoaded] = useState(false);
   const [sendingReceipt, setSendingReceipt] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const PAGE_SIZE = 10;
@@ -105,6 +106,99 @@ export default function PatronDashboard() {
     }, 2000);
     return () => { supabase.removeChannel(channel); clearInterval(poll); };
   }, [patron]);
+
+  useEffect(() => {
+    if (!globeLoaded || activeTab !== "explore") return;
+    const timer = setTimeout(() => {
+      const script1 = document.createElement("script");
+      script1.src = "https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js";
+      script1.onload = () => {
+        const script2 = document.createElement("script");
+        script2.src = "https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js";
+        script2.onload = () => initGlobe();
+        document.head.appendChild(script2);
+      };
+      document.head.appendChild(script1);
+    }, 100);
+    return () => clearTimeout(timer);
+  }, [globeLoaded, activeTab]);
+
+  function initGlobe() {
+    const C = document.getElementById("tmd-globe") as HTMLCanvasElement;
+    if (!C) return;
+    const ctx = C.getContext("2d");
+    if (!ctx) return;
+    const W=340,H=340,CX=W/2,CY=H/2;
+    let R=130, rotX=0.3, rotY=-0.5, drag=false, lx=0, ly=0, vx=0, vy=0, lastInteract=Date.now();
+    let geoFeatures: any[] = [];
+    const djPins = liveDJs.filter(dj => dj.latitude && dj.longitude);
+
+    const CONTINENTS = [{name:"N. America",lat:40,lon:-100},{name:"S. America",lat:-15,lon:-60},{name:"Europe",lat:50,lon:15},{name:"Africa",lat:5,lon:20},{name:"Asia",lat:35,lon:90},{name:"Australia",lat:-25,lon:134}];
+
+    function ll3(lat: number, lon: number){const phi=(90-lat)*Math.PI/180,th=(lon+180)*Math.PI/180;return{x:-Math.sin(phi)*Math.cos(th),y:Math.cos(phi),z:Math.sin(phi)*Math.sin(th)};}
+    function rotP(p: any){let{x,y,z}=p;let y2=y*Math.cos(rotX)-z*Math.sin(rotX),z2=y*Math.sin(rotX)+z*Math.cos(rotX);let x2=x*Math.cos(rotY)+z2*Math.sin(rotY),z3=-x*Math.sin(rotY)+z2*Math.cos(rotY);return{x:x2,y:y2,z:z3};}
+    function prj(p: any){return{x:CX+p.x*R,y:CY-p.y*R,v:p.z>-0.02};}
+
+    function draw(){
+      if (!ctx) return;
+      ctx.clearRect(0,0,W,H);
+      ctx.save();ctx.beginPath();ctx.arc(CX,CY,R,0,Math.PI*2);ctx.clip();
+      ctx.fillStyle="#0d1117";ctx.fillRect(0,0,W,H);
+      ctx.strokeStyle="rgba(0,137,123,0.05)";ctx.lineWidth=0.5;
+      [-60,-30,0,30,60].forEach((lat: number)=>{ctx.beginPath();let mv=true;for(let lo=-180;lo<=180;lo+=4){const p=rotP(ll3(lat,lo)),s=prj(p);if(s.v){if(mv){ctx.moveTo(s.x,s.y);mv=false;}else ctx.lineTo(s.x,s.y);}else mv=true;}ctx.stroke();});
+      [-120,-60,0,60,120].forEach((lon: number)=>{ctx.beginPath();let mv=true;for(let la=-90;la<=90;la+=4){const p=rotP(ll3(la,lon)),s=prj(p);if(s.v){if(mv){ctx.moveTo(s.x,s.y);mv=false;}else ctx.lineTo(s.x,s.y);}else mv=true;}ctx.stroke();});
+      geoFeatures.forEach((geo: any)=>{
+        if(!geo.geometry)return;
+        const polys=geo.geometry.type==="Polygon"?[geo.geometry.coordinates]:geo.geometry.type==="MultiPolygon"?geo.geometry.coordinates:[];
+        polys.forEach((poly: any)=>{poly.forEach((ring: any)=>{ctx.beginPath();let mv=true;ring.forEach(([lon,lat]: number[])=>{const p=rotP(ll3(lat,lon)),s=prj(p);if(s.v){if(mv){ctx.moveTo(s.x,s.y);mv=false;}else ctx.lineTo(s.x,s.y);}else mv=true;});ctx.fillStyle="rgba(0,137,123,0.07)";ctx.fill();ctx.strokeStyle="rgba(0,137,123,0.28)";ctx.lineWidth=0.5;ctx.stroke();});});
+      });
+      const zr=R/130;
+      if(zr<2){CONTINENTS.forEach((c: any)=>{const p=rotP(ll3(c.lat,c.lon)),s=prj(p);if(!s.v)return;ctx.font="bold 9px -apple-system,sans-serif";ctx.fillStyle="rgba(255,255,255,0.15)";ctx.textAlign="center";ctx.fillText(c.name,s.x,s.y);});}
+      ctx.restore();
+      ctx.beginPath();ctx.arc(CX,CY,R,0,Math.PI*2);ctx.strokeStyle="rgba(0,137,123,0.25)";ctx.lineWidth=1.5;ctx.stroke();
+      ctx.save();ctx.beginPath();ctx.arc(CX,CY,R,0,Math.PI*2);ctx.clip();
+      const now=Date.now();
+      djPins.forEach((dj: any, i: number)=>{
+        const p=rotP(ll3(dj.latitude,dj.longitude)),s=prj(p);
+        if(!s.v)return;
+        const pulse=0.55+0.45*Math.sin(now/800+i*1.4);
+        ctx.beginPath();ctx.arc(s.x,s.y,10*pulse,0,Math.PI*2);ctx.strokeStyle=`rgba(0,137,123,${0.3*pulse})`;ctx.lineWidth=1;ctx.stroke();
+        ctx.beginPath();ctx.arc(s.x,s.y,5,0,Math.PI*2);ctx.fillStyle="#00897B";ctx.fill();
+        ctx.font="bold 9px -apple-system,sans-serif";ctx.fillStyle="#00897B";ctx.textAlign="left";ctx.fillText(dj.stage_name,s.x+8,s.y+3);
+      });
+      ctx.restore();
+      requestAnimationFrame(draw);
+    }
+
+    C.addEventListener("mousedown",(e: MouseEvent)=>{drag=true;lx=e.clientX;ly=e.clientY;vx=vy=0;lastInteract=Date.now();});
+    C.addEventListener("mousemove",(e: MouseEvent)=>{if(!drag)return;const dx=e.clientX-lx,dy=e.clientY-ly;vy=dx*.003;vx=dy*.003;rotY+=vy;rotX+=vx;lx=e.clientX;ly=e.clientY;lastInteract=Date.now();});
+    C.addEventListener("mouseup",()=>drag=false);
+    C.addEventListener("mouseleave",()=>drag=false);
+    C.addEventListener("touchstart",(e: TouchEvent)=>{e.preventDefault();drag=true;lx=e.touches[0].clientX;ly=e.touches[0].clientY;lastInteract=Date.now();},{passive:false});
+    C.addEventListener("touchmove",(e: TouchEvent)=>{e.preventDefault();if(!drag)return;const dx=e.touches[0].clientX-lx,dy=e.touches[0].clientY-ly;vy=dx*.003;vx=dy*.003;rotY+=vy;rotX+=vx;lx=e.touches[0].clientX;ly=e.touches[0].clientY;lastInteract=Date.now();},{passive:false});
+    C.addEventListener("touchend",()=>{drag=false;lastInteract=Date.now();});
+    C.addEventListener("wheel",(e: WheelEvent)=>{e.preventDefault();R=e.deltaY<0?Math.min(R*1.1,130*8):Math.max(R/1.1,130);},{passive:false});
+
+    const zp=document.getElementById("zplus");const zm=document.getElementById("zminus");
+    if(zp) zp.onclick=()=>{R=Math.min(R*1.3,130*8);};
+    if(zm) zm.onclick=()=>{R=Math.max(R/1.3,130);};
+
+    function physics(){
+      if(!drag){const idle=Date.now()-lastInteract;if(idle>5000)rotY+=0.0008;else{vx*=0.92;vy*=0.92;rotX+=vx;rotY+=vy;}}
+      requestAnimationFrame(physics);
+    }
+
+    fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")
+      .then(r=>r.json())
+      .then((world: any)=>{
+        const topo = (window as any).topojson;
+        if(topo) geoFeatures=topo.feature(world,world.objects.countries).features;
+        const hint=document.getElementById("globe-hint");
+        if(hint) hint.textContent="Drag to spin · Zoom in · Tap a pin";
+      }).catch(()=>{});
+
+    draw();physics();
+  }
 
   const handleReceiptRequest = async () => {
     if (!patron) return;
@@ -237,7 +331,7 @@ export default function PatronDashboard() {
         {/* Tabs */}
         <div className="flex gap-0 border-b border-white/5 mb-6">
           {(["activity", "explore", "settings"] as const).map(tab => (
-            <button key={tab} onClick={() => setActiveTab(tab)}
+            <button key={tab} onClick={() => { setActiveTab(tab); if (tab === "explore" && !globeLoaded) { setGlobeLoaded(true); } }}
               className="px-5 py-3 text-xs font-black uppercase tracking-widest transition capitalize"
               style={{ color: activeTab === tab ? "white" : "#4B5563", borderBottom: activeTab === tab ? "2px solid #00897B" : "2px solid transparent" }}>
               {tab}
@@ -366,7 +460,8 @@ export default function PatronDashboard() {
               <div style={{ padding: "16px 16px 8px", textAlign: "center" }}>
                 <span style={{ color: "#00897B", fontSize: "11px", fontWeight: 900, letterSpacing: ".2em", textTransform: "uppercase" }}>● Live DJs Worldwide</span>
               </div>
-              <canvas id="tmd-globe" width="340" height="340" style={{ display: "block", margin: "0 auto", cursor: "grab", touchAction: "none" }}></canvas>
+              {globeLoaded && <canvas id="tmd-globe" width="340" height="340" style={{ display: "block", margin: "0 auto", cursor: "grab", touchAction: "none" }}></canvas>}
+              {!globeLoaded && <div style={{ height: "340px", display: "flex", alignItems: "center", justifyContent: "center" }}><p style={{ color: "#4B5563", fontSize: "12px" }}>Loading globe...</p></div>}
               <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", padding: "8px 16px" }}>
                 <button id="zminus" style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", color: "white", width: "32px", height: "32px", borderRadius: "50%", fontSize: "18px", cursor: "pointer" }}>−</button>
                 <span id="zlabel" style={{ color: "#4B5563", fontSize: "11px", minWidth: "60px", textAlign: "center" }}>World</span>
