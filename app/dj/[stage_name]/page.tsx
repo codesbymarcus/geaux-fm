@@ -103,12 +103,12 @@ export default function DJProfilePage() {
   );
 
   const socials = [
-    { name: "Instagram", url: dj.instagram ? "https://instagram.com/" + cleanHandle(dj.instagram) : null, icon: <InstagramIcon /> },
-    { name: "TikTok", url: dj.tiktok ? "https://tiktok.com/@" + cleanHandle(dj.tiktok) : null, icon: <TikTokIcon /> },
-    { name: "SoundCloud", url: dj.soundcloud ? "https://soundcloud.com/" + cleanHandle(dj.soundcloud) : null, icon: <SoundCloudIcon /> },
-    { name: "Spotify", url: dj.spotify ? "https://open.spotify.com/artist/" + cleanHandle(dj.spotify) : null, icon: <SpotifyIcon /> },
-    { name: "Facebook", url: dj.facebook ? "https://facebook.com/" + cleanHandle(dj.facebook) : null, icon: <FacebookIcon /> },
-    { name: "YouTube", url: dj.youtube ? "https://youtube.com/" + cleanHandle(dj.youtube) : null, icon: <YouTubeIcon /> },
+    { name: "Instagram", url: dj.instagram ? "https://instagram.com/" + cleanHandle(dj.instagram) : null, icon: <InstagramIcon />, color: "#E1306C" },
+    { name: "TikTok", url: dj.tiktok ? "https://tiktok.com/@" + cleanHandle(dj.tiktok) : null, icon: <TikTokIcon />, color: "#ffffff" },
+    { name: "SoundCloud", url: dj.soundcloud ? "https://soundcloud.com/" + cleanHandle(dj.soundcloud) : null, icon: <SoundCloudIcon />, color: "#FF5500" },
+    { name: "Spotify", url: dj.spotify ? "https://open.spotify.com/artist/" + cleanHandle(dj.spotify) : null, icon: <SpotifyIcon />, color: "#1DB954" },
+    { name: "Facebook", url: dj.facebook ? "https://facebook.com/" + cleanHandle(dj.facebook) : null, icon: <FacebookIcon />, color: "#1877F2" },
+    { name: "YouTube", url: dj.youtube ? "https://youtube.com/" + cleanHandle(dj.youtube) : null, icon: <YouTubeIcon />, color: "#FF0000" },
   ];
   const activeSocials = socials.filter((s) => s.url);
 
@@ -204,8 +204,8 @@ export default function DJProfilePage() {
             <div className="flex flex-wrap justify-center gap-3">
               {activeSocials.map((social) => (
                 <a key={social.name} href={social.url || "#"} target="_blank" rel="noopener noreferrer" title={social.name}
-                  className="w-12 h-12 rounded-xl flex items-center justify-center transition"
-                  style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "#6B7280" }}>
+                  className="w-12 h-12 rounded-xl flex items-center justify-center transition hover:opacity-80"
+                  style={{ background: (social.color || "#6B7280") + "18", border: "1px solid " + (social.color || "#6B7280") + "44", color: social.color || "#6B7280" }}>
                   {social.icon}
                 </a>
               ))}
