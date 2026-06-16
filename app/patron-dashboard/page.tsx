@@ -409,7 +409,7 @@ export default function PatronDashboard() {
                         <a href={"/dj/" + dj.url_slug + "?action=tip"}
                           className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase text-center transition"
                           style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.15)", color: "white" }}>
-                          ♡ Tip $
+                          <span style={{ color: "#f87171" }}>♥</span> TIP <span style={{ color: "#00897B" }}>$</span>
                         </a>
                         <a href={"/dj/" + dj.url_slug}
                           className="px-4 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase text-center transition"
