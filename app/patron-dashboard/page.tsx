@@ -402,7 +402,7 @@ export default function PatronDashboard() {
                           onClick={() => { setActiveDJ({ id: dj.id, name: dj.stage_name, slug: dj.url_slug }); setModalType("request"); }}
                           className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase text-center transition"
                           style={{ background: BRAND, color: "white" }}>
-                          <span style={{ color: "black" }}>♪</span> Request
+                          <span style={{ color: "black" }}>♪</span> Song Request
                         </button>
                         <button
                           onClick={() => { setActiveDJ({ id: dj.id, name: dj.stage_name, slug: dj.url_slug }); setModalType("tip"); }}
@@ -442,7 +442,7 @@ export default function PatronDashboard() {
                       onClick={() => { setActiveDJ({ id: Object.keys(djCounts).find(k => djCounts[k].slug === favDJ.slug) || "", name: favDJ.name, slug: favDJ.slug }); setModalType("request"); }}
                       className="flex-shrink-0 py-2.5 px-5 rounded-xl font-black text-xs tracking-widest uppercase text-white transition hover:opacity-90"
                       style={{ background: BRAND }}>
-                      <span style={{ color: "black" }}>♪</span> Request
+                      <span style={{ color: "black" }}>♪</span> Song Request
                     </button>
                   </div>
                 </div>
