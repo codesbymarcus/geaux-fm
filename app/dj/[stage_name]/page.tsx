@@ -113,7 +113,7 @@ export default function DJProfilePage() {
   const activeSocials = socials.filter((s) => s.url);
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="bg-black text-white" style={{ minHeight: "100dvh", backgroundColor: "#000000" }}>
       <style>{`
         @keyframes pulse-glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
         @keyframes eq-bar { 0%, 100% { transform: scaleY(0.4); } 50% { transform: scaleY(1); } }
