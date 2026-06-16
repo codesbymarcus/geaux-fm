@@ -346,14 +346,14 @@ export default function DashboardPage() {
         }
       `}</style>
       {/* Tab Navigation */}
-      <div className="border-b border-white/5 sticky top-[57px] bg-black z-20">
-        <div className="max-w-3xl mx-auto px-6">
-          <div className="flex gap-0">
+      <div className="border-b border-white/5 sticky top-[57px] bg-black z-20 overflow-hidden">
+        <div className="max-w-3xl mx-auto px-4 overflow-x-auto" style={{ scrollbarWidth: "none", WebkitOverflowScrolling: "touch" }}>
+          <div className="flex gap-0" style={{ minWidth: "max-content" }}>
             {tabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className="relative px-5 py-4 text-xs font-black uppercase tracking-widest transition"
+                className="relative px-4 py-4 text-xs font-black uppercase tracking-widest transition flex-shrink-0 whitespace-nowrap"
                 style={{ color: activeTab === tab.id ? "white" : "#4B5563", borderBottom: activeTab === tab.id ? "2px solid #00897B" : "2px solid transparent" }}
               >
                 {tab.label}
