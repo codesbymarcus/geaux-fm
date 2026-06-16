@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+import RequestModal from "../components/RequestModal";
+import TipModal from "../dj/[stage_name]/TipModal";
 
 const BRAND = "#00897B";
 
@@ -53,6 +55,8 @@ export default function PatronDashboard() {
   const [activeTab, setActiveTab] = useState<"activity" | "explore" | "settings">("activity");
   const [globeLoaded, setGlobeLoaded] = useState(false);
   const [djSearch, setDjSearch] = useState("");
+  const [activeDJ, setActiveDJ] = useState<{ id: string; name: string; slug: string } | null>(null);
+  const [modalType, setModalType] = useState<"request" | "tip" | null>(null);
   const [sendingReceipt, setSendingReceipt] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const PAGE_SIZE = 10;
@@ -452,11 +456,12 @@ export default function PatronDashboard() {
                         </div>
                       </div>
                     </div>
-                    <a href={"/dj/" + favDJ.slug}
+                    <button
+                      onClick={() => { setActiveDJ({ id: Object.keys(djCounts).find(k => djCounts[k].slug === favDJ.slug) || "", name: favDJ.name, slug: favDJ.slug }); setModalType("request"); }}
                       className="flex-shrink-0 px-5 py-3 rounded-xl font-black text-sm tracking-widest uppercase text-white transition hover:opacity-90"
                       style={{ background: BRAND }}>
-                      GO →
-                    </a>
+                      REQUEST →
+                    </button>
                   </div>
                 </div>
                 {topDJs.length > 1 && (
@@ -610,6 +615,23 @@ export default function PatronDashboard() {
       </div>
 
 
+    {/* Modals */}
+    {activeDJ && modalType === "request" && (
+      <RequestModal
+        djId={activeDJ.id}
+        djName={activeDJ.name}
+        djSlug={activeDJ.slug}
+        onClose={() => { setActiveDJ(null); setModalType(null); }}
+      />
+    )}
+    {activeDJ && modalType === "tip" && (
+      <TipModal
+        djId={activeDJ.id}
+        djName={activeDJ.name}
+        djSlug={activeDJ.slug}
+        onClose={() => { setActiveDJ(null); setModalType(null); }}
+      />
+    )}
     </div>
   );
 }
