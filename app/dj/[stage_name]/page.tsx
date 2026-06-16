@@ -212,10 +212,27 @@ export default function DJProfilePage() {
             </div>
           </div>
         )}
-        <div className="mt-6 text-center">
+        <div className="mt-6 text-center pb-28">
           <a href="/" className="text-xs font-black tracking-widest uppercase text-gray-800 hover:text-gray-600 transition">That&apos;s My DJ</a>
         </div>
       </div>
+
+      {/* Sticky bottom action bar — live only */}
+      {dj.is_live && (
+        <div className="fixed bottom-0 left-0 right-0 z-50 px-4 pb-6 pt-3"
+          style={{ background: "linear-gradient(to top, rgba(0,0,0,1) 60%, rgba(0,0,0,0))" }}>
+          <div className="max-w-sm mx-auto space-y-2">
+            <div className="flex gap-2">
+              <div className="flex-1">
+                <RequestSongButton djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
+              </div>
+              <div className="flex-1">
+                <TipModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
