@@ -120,15 +120,11 @@ export default function DJProfilePage() {
         @keyframes spin-vinyl { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
       `}</style>
 
-      <header className="px-6 py-5 flex justify-between items-center">
+      <header className="px-6 py-4 flex justify-center items-center">
         <a href="/" className="text-xs font-black tracking-[0.3em] uppercase text-white">T·M·D</a>
-        <div className="flex items-center gap-3">
-          <a href="/" className="text-xs font-bold text-gray-600 hover:text-white transition">Home</a>
-          <a href="/patron-dashboard" className="text-xs font-black px-3 py-1.5 rounded-full transition" style={{ background: "rgba(0,137,123,0.15)", color: "#00897B", border: "1px solid rgba(0,137,123,0.3)" }}>My Portal</a>
-        </div>
       </header>
 
-      <div className="max-w-2xl mx-auto px-6 pt-8 pb-12">
+      <div className="max-w-2xl mx-auto px-6 pt-4 pb-28">
         <div className="flex flex-col items-center mb-8">
           <div className="relative mb-6">
             {dj.avatar_url ? (
@@ -218,6 +214,34 @@ export default function DJProfilePage() {
       </div>
 
 
+      {/* Floating Bottom Nav */}
+      <div className="fixed bottom-4 left-0 right-0 z-50 flex justify-center px-6">
+        <div className="flex items-center gap-2 px-4 py-3 rounded-2xl" style={{ background: "rgba(10,10,10,0.95)", border: "1px solid rgba(255,255,255,0.1)", backdropFilter: "blur(20px)" }}>
+          <a href="/" className="flex flex-col items-center gap-1 px-5 py-1 rounded-xl transition hover:opacity-80">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            <span className="text-xs font-black text-white" style={{ fontSize: "9px", letterSpacing: ".1em" }}>HOME</span>
+          </a>
+          <div style={{ width: "1px", height: "32px", background: "rgba(255,255,255,0.08)" }} />
+          <a href="/" className="flex flex-col items-center gap-1 px-5 py-1 rounded-xl transition hover:opacity-80">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <span className="text-xs font-black text-white" style={{ fontSize: "9px", letterSpacing: ".1em" }}>SEARCH</span>
+          </a>
+          <div style={{ width: "1px", height: "32px", background: "rgba(255,255,255,0.08)" }} />
+          <a href="/patron-dashboard" className="flex flex-col items-center gap-1 px-5 py-1 rounded-xl transition hover:opacity-80">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <span className="text-xs font-black text-white" style={{ fontSize: "9px", letterSpacing: ".1em" }}>MY PORTAL</span>
+          </a>
+        </div>
+      </div>
     </div>
   );
 }
