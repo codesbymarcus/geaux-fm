@@ -403,12 +403,12 @@ export default function PatronDashboard() {
                       <div className="flex gap-2">
                         <a href={"/dj/" + dj.url_slug + "?action=request"}
                           className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase text-center transition"
-                          style={{ background: "rgba(0,137,123,0.15)", border: "1px solid rgba(0,137,123,0.3)", color: BRAND }}>
+                          style={{ background: BRAND, color: "white" }}>
                           ♪ Request
                         </a>
                         <a href={"/dj/" + dj.url_slug + "?action=tip"}
                           className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase text-center transition"
-                          style={{ background: BRAND, color: "white" }}>
+                          style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.15)", color: "white" }}>
                           ♡ Tip $
                         </a>
                         <a href={"/dj/" + dj.url_slug}
