@@ -52,9 +52,9 @@ export default function BookingModal({ djId, djName, djSlug, onClose }: {
   if (!open) {
     return (
       <button onClick={() => setOpen(true)}
-        className="w-full font-black tracking-widest text-sm py-4 rounded-xl hover:opacity-90 transition"
-        style={{ background: "transparent", border: "1px solid rgba(255,255,255,0.15)", color: "white" }}>
-        🎤 BOOK FOR YOUR EVENT
+        className="inline-flex items-center gap-2 font-black text-xs tracking-widest uppercase px-5 py-2 rounded-full hover:opacity-80 transition"
+        style={{ background: "rgba(0,137,123,0.12)", border: "1px solid rgba(0,137,123,0.35)", color: "#00897B" }}>
+        🎤 Book Me
       </button>
     );
   }

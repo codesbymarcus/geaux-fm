@@ -185,7 +185,6 @@ export default function DJProfilePage() {
           <div className="space-y-3 max-w-sm mx-auto">
             <RequestSongButton djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
             <TipModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
-            <BookingModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
           </div>
         ) : (
           <div className="text-center max-w-sm mx-auto">
@@ -193,7 +192,6 @@ export default function DJProfilePage() {
               <p className="text-sm font-black text-gray-600 uppercase tracking-widest">DJ IS OFFLINE</p>
             </div>
             <p className="text-xs text-gray-700 mb-6">Check back when {dj.stage_name} is on stage</p>
-            <BookingModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
           </div>
         )}
 
@@ -212,7 +210,10 @@ export default function DJProfilePage() {
           </div>
         )}
 
-        <div className="mt-16 text-center">
+        <div className="mt-8 flex justify-center">
+          <BookingModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
+        </div>
+        <div className="mt-6 text-center">
           <a href="/" className="text-xs font-black tracking-widest uppercase text-gray-800 hover:text-gray-600 transition">That&apos;s My DJ</a>
         </div>
       </div>
