@@ -378,29 +378,40 @@ export default function PatronDashboard() {
 
             {/* Favorite DJ */}
             {favDJ && (
-              <div className="rounded-2xl p-5" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
-                <p className="text-xs uppercase tracking-widest text-gray-600 mb-4">Your Favorite DJ</p>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl flex items-center justify-center font-black"
-                      style={{ background: "rgba(0,137,123,0.2)", color: BRAND }}>
-                      {favDJ.name.charAt(0).toUpperCase()}
+              <div className="rounded-2xl overflow-hidden" style={{ background: "linear-gradient(135deg, rgba(0,137,123,0.15) 0%, rgba(0,0,0,0.6) 100%)", border: "1px solid rgba(0,137,123,0.3)" }}>
+                <div className="px-5 pt-5 pb-3">
+                  <p className="text-xs uppercase tracking-widest mb-4" style={{ color: "rgba(0,137,123,0.7)" }}>Your Favorite DJ</p>
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-4">
+                      <div className="w-16 h-16 rounded-2xl flex items-center justify-center font-black text-2xl flex-shrink-0"
+                        style={{ background: "rgba(0,137,123,0.2)", color: BRAND, border: "1px solid rgba(0,137,123,0.25)" }}>
+                        {favDJ.name.charAt(0).toUpperCase()}
+                      </div>
+                      <div>
+                        <p className="text-xl font-black text-white">{favDJ.name}</p>
+                        <p className="text-xs mt-0.5" style={{ color: "rgba(0,137,123,0.8)" }}>{favDJ.count} request{favDJ.count !== 1 ? "s" : ""} sent</p>
+                        <div className="flex items-center gap-1 mt-2">
+                          {[...Array(Math.min(favDJ.count, 5))].map((_, i) => (
+                            <div key={i} className="w-1.5 h-1.5 rounded-full" style={{ background: BRAND, opacity: 0.3 + (i / 5) * 0.7 }} />
+                          ))}
+                          {favDJ.count > 5 && <span className="text-xs font-black ml-1" style={{ color: BRAND }}>+{favDJ.count - 5}</span>}
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <p className="font-black text-white">{favDJ.name}</p>
-                      <p className="text-xs text-gray-600">{favDJ.count} request{favDJ.count !== 1 ? "s" : ""} sent</p>
-                    </div>
+                    <a href={"/dj/" + favDJ.slug}
+                      className="flex-shrink-0 px-5 py-3 rounded-xl font-black text-sm tracking-widest uppercase text-white transition hover:opacity-90"
+                      style={{ background: BRAND }}>
+                      GO →
+                    </a>
                   </div>
-                  <a href={"/dj/" + favDJ.slug} className="px-4 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase text-white" style={{ background: BRAND }}>
-                    GO →
-                  </a>
                 </div>
                 {topDJs.length > 1 && (
-                  <div className="mt-4 pt-4 border-t border-white/5 flex gap-2">
+                  <div className="border-t border-white/5 px-5 py-3 flex items-center gap-2">
+                    <p className="text-xs text-gray-700 flex-shrink-0">Also vibing with:</p>
                     {topDJs.slice(1).map(dj => (
                       <a key={dj.slug} href={"/dj/" + dj.slug}
                         className="flex-1 py-2 rounded-xl text-center text-xs font-black transition"
-                        style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "#9CA3AF" }}>
+                        style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", color: "#9CA3AF" }}>
                         {dj.name}
                       </a>
                     ))}
