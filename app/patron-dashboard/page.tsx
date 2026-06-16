@@ -408,21 +408,18 @@ export default function PatronDashboard() {
                         </div>
                       </a>
                       <div className="flex gap-2">
-                        <a href={"/dj/" + dj.url_slug + "?action=request"}
+                        <button
+                          onClick={() => { setActiveDJ({ id: dj.id, name: dj.stage_name, slug: dj.url_slug }); setModalType("request"); }}
                           className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase text-center transition"
                           style={{ background: BRAND, color: "white" }}>
                           <span style={{ color: "black" }}>♪</span> Request
-                        </a>
-                        <a href={"/dj/" + dj.url_slug + "?action=tip"}
+                        </button>
+                        <button
+                          onClick={() => { setActiveDJ({ id: dj.id, name: dj.stage_name, slug: dj.url_slug }); setModalType("tip"); }}
                           className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase text-center transition"
                           style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.15)", color: "white" }}>
-                          <span style={{ color: "#f87171" }}>♥</span> TIP <span style={{ color: "#00897B" }}>$</span>
-                        </a>
-                        <a href={"/dj/" + dj.url_slug}
-                          className="px-4 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase text-center transition"
-                          style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", color: "#6B7280" }}>
-                          View
-                        </a>
+                          <span style={{ color: "#f87171" }}>♥</span><span style={{ color: "white" }}> TIP </span><span style={{ color: "#00897B" }}>$</span>
+                        </button>
                       </div>
                     </div>
                   ))}
