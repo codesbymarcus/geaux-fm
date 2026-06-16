@@ -20,7 +20,10 @@ export default function SigninPage() {
 
     if (data.user) {
       const { data: djData } = await supabase.from("djs").select("id").eq("id", data.user.id).single();
-      window.location.href = djData ? "/dashboard" : "/patron-dashboard";
+      const { data: patronData } = await supabase.from("patrons").select("id").eq("id", data.user.id).single();
+      if (djData) { window.location.href = "/dashboard"; }
+      else if (patronData) { window.location.href = "/patron-dashboard"; }
+      else { setError("Account not found. Please sign up."); setLoading(false); }
     } else {
       setError("Sign in failed. Please try again.");
       setLoading(false);

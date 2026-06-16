@@ -66,6 +66,9 @@ export default function PatronDashboard() {
     async function loadProfile() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { window.location.href = "/signin"; return; }
+      // Check if user is actually a patron
+      const { data: patronCheck } = await supabase.from("patrons").select("id").eq("id", user.id).single();
+      if (!patronCheck) { window.location.href = "/dashboard"; return; }
 
       const { data: patronData } = await supabase.from("patrons").select("*").eq("id", user.id).single();
       if (patronData) { setPatron(patronData); setDisplayName(patronData.display_name || ""); }

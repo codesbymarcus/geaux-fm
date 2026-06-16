@@ -103,6 +103,9 @@ export default function DashboardPage() {
     async function loadProfile() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { window.location.href = "/signin"; return; }
+      // Check if user is actually a DJ
+      const { data: djCheck } = await supabase.from("djs").select("id").eq("id", user.id).single();
+      if (!djCheck) { window.location.href = "/patron-dashboard"; return; }
       setDjEmail(user.email || "");
       const { data: dj } = await supabase.from("djs").select("*").eq("id", user.id).single();
       if (dj) {
