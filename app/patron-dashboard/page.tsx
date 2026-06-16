@@ -341,10 +341,15 @@ export default function PatronDashboard() {
         {/* Tabs */}
         <div className="flex gap-0 border-b border-white/5 mb-6">
           {(["activity", "gifts", "explore", "settings"] as const).map(tab => (
-            <button key={tab} onClick={() => { setActiveTab(tab); if (tab === "explore" && !globeLoaded) { setGlobeLoaded(true); } }}
-              className="px-5 py-3 text-xs font-black uppercase tracking-widest transition capitalize"
-              style={{ color: activeTab === tab ? "white" : "#4B5563", borderBottom: activeTab === tab ? "2px solid #00897B" : "2px solid transparent" }}>
-              {tab}
+            <button key={tab}
+              onClick={() => { if (tab === "gifts") return; setActiveTab(tab); if (tab === "explore" && !globeLoaded) { setGlobeLoaded(true); } }}
+              className="px-5 py-3 text-xs font-black uppercase tracking-widest transition capitalize relative"
+              style={{ color: tab === "gifts" ? "#374151" : activeTab === tab ? "white" : "#4B5563", borderBottom: activeTab === tab ? "2px solid #00897B" : "2px solid transparent", cursor: tab === "gifts" ? "default" : "pointer" }}>
+              {tab === "gifts" ? (
+                <span style={{ opacity: 0.4, pointerEvents: "none" }}>
+                  Gifts <span style={{ fontSize: "8px", background: "rgba(250,199,117,0.15)", color: "#FAC775", border: "1px solid rgba(250,199,117,0.3)", padding: "2px 6px", borderRadius: "20px", marginLeft: "4px", verticalAlign: "middle" }}>SOON</span>
+                </span>
+              ) : tab}
             </button>
           ))}
         </div>
