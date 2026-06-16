@@ -10,7 +10,7 @@ import {
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 const BRAND = "#00897B";
-const PRESET_AMOUNTS = [5, 10, 20, 50];
+const PRESET_AMOUNTS = [2, 5, 10, 20];
 
 function CheckoutForm({ amount, djName, onSuccess, onCancel }: {
   amount: number;
