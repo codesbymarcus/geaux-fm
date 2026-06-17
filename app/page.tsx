@@ -145,7 +145,7 @@ export default function LandingPage() {
       <header className="px-6 py-5 flex justify-between items-center max-w-6xl mx-auto w-full">
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full" style={{ background: "#00897B", animation: "pulse-glow 2s ease-in-out infinite" }} />
-          <span className="text-sm font-black tracking-[0.3em] uppercase" style={{ color: "#00897B" }}>GO DJ</span>
+          <span className="text-sm font-black tracking-[0.3em] uppercase text-white">GO DJ</span>
         </div>
         <div className="flex items-center gap-2">
           <Link href="/patron-dashboard" className="hidden sm:inline-flex text-xs font-black px-3 py-1.5 rounded-full transition" style={{ background: "rgba(0,137,123,0.15)", color: "#00897B", border: "1px solid rgba(0,137,123,0.3)" }}>My Portal</Link>
