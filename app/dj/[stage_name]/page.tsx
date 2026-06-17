@@ -32,6 +32,9 @@ export default function DJProfilePage() {
   const decodedSlug = decodeURIComponent(params.stage_name as string).toLowerCase();
   const [dj, setDj] = useState<DJ | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [favoriteCount, setFavoriteCount] = useState(0);
+  const [favLoading, setFavLoading] = useState(false);
 
   useEffect(() => {
     async function loadDJ() {
@@ -41,6 +44,38 @@ export default function DJProfilePage() {
     }
     loadDJ();
   }, [decodedSlug]);
+
+  useEffect(() => {
+    if (!dj?.id) return;
+    async function loadFavorite() {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data: favs } = await supabase.from("patron_favorites").select("dj_id").eq("patron_id", user.id);
+      if (favs) {
+        setFavoriteCount(favs.length);
+        setIsFavorite(favs.some(f => f.dj_id === dj.id));
+      }
+    }
+    loadFavorite();
+  }, [dj?.id]);
+
+  const toggleFavorite = async () => {
+    if (!dj?.id || favLoading) return;
+    setFavLoading(true);
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { window.location.href = "/signin"; return; }
+    if (isFavorite) {
+      await supabase.from("patron_favorites").delete().eq("patron_id", user.id).eq("dj_id", dj.id);
+      setIsFavorite(false);
+      setFavoriteCount(c => Math.max(0, c - 1));
+    } else {
+      if (favoriteCount >= 8) { setFavLoading(false); return; }
+      await supabase.from("patron_favorites").insert({ patron_id: user.id, dj_id: dj.id });
+      setIsFavorite(true);
+      setFavoriteCount(c => c + 1);
+    }
+    setFavLoading(false);
+  };
 
   useEffect(() => {
     if (!dj?.id) return;
@@ -141,7 +176,13 @@ export default function DJProfilePage() {
             )}
           </div>
 
-          <h1 className="text-4xl sm:text-5xl font-black uppercase tracking-tight text-center mb-2">{dj.stage_name}</h1>
+          <div className="flex items-center justify-center gap-3 mb-2">
+            <h1 className="text-4xl sm:text-5xl font-black uppercase tracking-tight text-center">{dj.stage_name}</h1>
+            <button onClick={toggleFavorite} disabled={favLoading} title={isFavorite ? "Remove from favorites" : favoriteCount >= 8 ? "Max 8 favorites" : "Add to favorites"}
+              className="transition hover:scale-110 disabled:opacity-40" style={{ fontSize: "22px", lineHeight: 1 }}>
+              <span style={{ color: isFavorite ? "#f87171" : "#4B5563" }}>{isFavorite ? "♥" : "♡"}</span>
+            </button>
+          </div>
           <p className="text-xs text-gray-600 mb-4">@{dj.url_slug}</p>
 
           {dj.is_live ? (
