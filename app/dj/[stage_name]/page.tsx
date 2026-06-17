@@ -35,6 +35,8 @@ export default function DJProfilePage() {
   const [isFavorite, setIsFavorite] = useState(false);
   const [favoriteCount, setFavoriteCount] = useState(0);
   const [favLoading, setFavLoading] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [favMessage, setFavMessage] = useState("");
 
   useEffect(() => {
     async function loadDJ() {
@@ -63,19 +65,34 @@ export default function DJProfilePage() {
   const toggleFavorite = async () => {
     if (!dj?.id || favLoading) return;
     setFavLoading(true);
+    setMenuOpen(false);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { window.location.href = "/signin"; return; }
     if (isFavorite) {
       await supabase.from("patron_favorites").delete().eq("patron_id", user.id).eq("dj_id", dj.id);
       setIsFavorite(false);
       setFavoriteCount(c => Math.max(0, c - 1));
+      setFavMessage("Removed from your Top 8");
     } else {
-      if (favoriteCount >= 8) { setFavLoading(false); return; }
+      if (favoriteCount >= 8) { setFavMessage("Your Top 8 is full"); setFavLoading(false); setTimeout(() => setFavMessage(""), 2500); return; }
       await supabase.from("patron_favorites").insert({ patron_id: user.id, dj_id: dj.id });
       setIsFavorite(true);
       setFavoriteCount(c => c + 1);
+      setFavMessage("Added to your Top 8");
     }
     setFavLoading(false);
+    setTimeout(() => setFavMessage(""), 2500);
+  };
+
+  const shareProfile = async () => {
+    setMenuOpen(false);
+    const url = window.location.href;
+    if (navigator.share) {
+      try { await navigator.share({ title: dj?.stage_name, url }); return; } catch {}
+    }
+    await navigator.clipboard.writeText(url);
+    setFavMessage("Link copied!");
+    setTimeout(() => setFavMessage(""), 2500);
   };
 
   useEffect(() => {
@@ -156,9 +173,36 @@ export default function DJProfilePage() {
         @keyframes spin-vinyl { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
       `}</style>
 
-      <header className="px-6 py-4 flex justify-center items-center">
+      <header className="px-6 py-4 flex justify-center items-center relative">
         <a href="/" className="text-xs font-black tracking-[0.3em] uppercase text-white">T·M·D</a>
+        <div className="absolute right-6 top-1/2 -translate-y-1/2">
+          <button onClick={() => setMenuOpen(o => !o)} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/5 transition text-gray-500">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+          </button>
+          {menuOpen && (
+            <>
+              <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
+              <div className="absolute right-0 top-10 z-50 w-52 rounded-xl overflow-hidden" style={{ background: "#111", border: "1px solid rgba(255,255,255,0.1)" }}>
+                <button onClick={toggleFavorite} disabled={favLoading}
+                  className="w-full text-left px-4 py-3 text-sm font-bold hover:bg-white/5 transition disabled:opacity-50"
+                  style={{ color: isFavorite ? "#f87171" : "white" }}>
+                  {isFavorite ? "Remove from Top 8" : "Add to Top 8"}
+                </button>
+                <button onClick={shareProfile} className="w-full text-left px-4 py-3 text-sm font-bold text-white hover:bg-white/5 transition border-t border-white/5">
+                  Share Profile
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       </header>
+      {favMessage && (
+        <div className="fixed top-16 left-0 right-0 z-50 flex justify-center px-6">
+          <div className="px-4 py-2 rounded-full text-xs font-black" style={{ background: "rgba(0,137,123,0.15)", border: "1px solid rgba(0,137,123,0.4)", color: "#00897B" }}>
+            {favMessage}
+          </div>
+        </div>
+      )}
 
       <div className="max-w-2xl mx-auto px-6 pt-4 pb-28">
         <div className="flex flex-col items-center mb-8">
