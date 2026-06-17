@@ -40,6 +40,7 @@ export default function DJProfilePage() {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [events, setEvents] = useState<any[]>([]);
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState<any>(null);
   const [menuBookingOpen, setMenuBookingOpen] = useState(false);
 
   useEffect(() => {
@@ -291,20 +292,17 @@ export default function DJProfilePage() {
         {events.length > 0 && (
           <div className="mt-6 pt-6 border-t border-white/5">
             <p className="text-xs uppercase tracking-widest text-gray-700 text-center mb-4">Upcoming Shows</p>
-            <div className="space-y-2 max-w-sm mx-auto">
+            <div className="max-w-sm mx-auto divide-y divide-white/5" style={{ maxHeight: "186px", overflowY: events.length > 3 ? "auto" : "visible" }}>
               {events.map((ev) => (
-                <div key={ev.id} className="flex items-center gap-3 rounded-xl p-3" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
-                  <div className="text-center min-w-[40px] flex-shrink-0">
+                <button key={ev.id} onClick={() => setSelectedEvent(ev)}
+                  className="w-full flex items-center gap-3 py-3 text-left transition hover:opacity-70">
+                  <div className="text-center min-w-[36px] flex-shrink-0">
                     <p className="text-xs font-black" style={{ color: "#00897B" }}>{new Date(ev.event_date + "T00:00:00").toLocaleDateString("en-US", { month: "short" }).toUpperCase()}</p>
-                    <p className="text-lg font-black text-white">{new Date(ev.event_date + "T00:00:00").getDate()}</p>
+                    <p className="text-base font-black text-white">{new Date(ev.event_date + "T00:00:00").getDate()}</p>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-black text-white truncate">{ev.venue_name}</p>
-                    {(ev.start_time || ev.description) && (
-                      <p className="text-xs text-gray-600 truncate">{ev.start_time ? ev.start_time.slice(0,5) : ""}{ev.start_time && ev.description ? " · " : ""}{ev.description || ""}</p>
-                    )}
-                  </div>
-                </div>
+                  <p className="text-sm font-black text-white truncate flex-1">{ev.venue_name}</p>
+                  <span className="text-gray-700 flex-shrink-0">›</span>
+                </button>
               ))}
             </div>
           </div>
@@ -332,6 +330,39 @@ export default function DJProfilePage() {
 
       {menuBookingOpen && (
         <BookingModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} onClose={() => setMenuBookingOpen(false)} />
+      )}
+
+      {selectedEvent && (
+        <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-[70] flex items-end sm:items-center justify-center" onClick={() => setSelectedEvent(null)}>
+          <div className="bg-black border border-white/10 rounded-t-2xl sm:rounded-2xl w-full sm:max-w-sm p-6" onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-between items-start mb-5">
+              <div>
+                <p className="text-xs uppercase tracking-widest mb-1" style={{ color: "#00897B" }}>
+                  {new Date(selectedEvent.event_date + "T00:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
+                </p>
+                <h2 className="text-xl font-black text-white">{selectedEvent.venue_name}</h2>
+              </div>
+              <button onClick={() => setSelectedEvent(null)} className="text-gray-500 hover:text-white text-2xl leading-none ml-4 flex-shrink-0">×</button>
+            </div>
+            {selectedEvent.start_time && (
+              <div className="rounded-xl p-3 mb-3" style={{ background: "rgba(255,255,255,0.03)" }}>
+                <p className="text-xs uppercase tracking-widest text-gray-600 mb-1">Start Time</p>
+                <p className="text-sm font-black text-white">{selectedEvent.start_time.slice(0,5)}</p>
+              </div>
+            )}
+            {selectedEvent.description && (
+              <div className="rounded-xl p-3" style={{ background: "rgba(255,255,255,0.03)" }}>
+                <p className="text-xs uppercase tracking-widest text-gray-600 mb-1">Details</p>
+                <p className="text-sm text-white">{selectedEvent.description}</p>
+              </div>
+            )}
+            <button onClick={() => setSelectedEvent(null)}
+              className="w-full py-3 rounded-xl font-black text-xs tracking-widest uppercase text-white transition mt-4"
+              style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)" }}>
+              CLOSE
+            </button>
+          </div>
+        </div>
       )}
 
       {calendarOpen && (
