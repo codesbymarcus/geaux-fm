@@ -221,7 +221,7 @@ export default function PatronDashboard() {
     const endDate = new Date(parseInt(year), parseInt(month), 1).toISOString();
     const { data: monthRequests } = await supabase
       .from("song_requests")
-      .select("*, djs(stage_name)")
+      .select("*, djs(stage_name, url_slug, avatar_url)")
       .eq("patron_id", patron.id)
       .gt("created_at", startDate)
       .lt("created_at", endDate)
