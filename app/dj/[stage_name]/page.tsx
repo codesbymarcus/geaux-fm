@@ -284,6 +284,10 @@ export default function DJProfilePage() {
           <TipModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
         </div>
 
+        <div className="mt-6 pt-6 border-t border-white/5 flex justify-center">
+          <BookingModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
+        </div>
+
         {events.length > 0 && (
           <div className="mt-6 pt-6 border-t border-white/5">
             <p className="text-xs uppercase tracking-widest text-gray-700 text-center mb-4">Upcoming Shows</p>
@@ -308,9 +312,6 @@ export default function DJProfilePage() {
 
         {activeSocials.length > 0 && (
           <div className="mt-6 pt-6 border-t border-white/5">
-            <div className="flex justify-center mb-6">
-              <BookingModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
-            </div>
             <p className="text-xs uppercase tracking-widest text-gray-700 text-center mb-6">Follow {dj.stage_name}</p>
             <div className="flex flex-wrap justify-center gap-3">
               {activeSocials.map((social) => (
