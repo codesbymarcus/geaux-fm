@@ -426,26 +426,17 @@ export default function PatronDashboard() {
               <div className="rounded-2xl overflow-hidden" style={{ background: "linear-gradient(135deg, rgba(0,137,123,0.15) 0%, rgba(0,0,0,0.6) 100%)", border: "1px solid rgba(0,137,123,0.3)" }}>
                 <div className="px-5 pt-5 pb-3">
                   <p className="text-xs uppercase tracking-widest mb-4" style={{ color: "rgba(0,137,123,0.7)" }}>Your Favorite DJ</p>
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-4">
-                      <div className="w-16 h-16 rounded-2xl flex items-center justify-center font-black text-2xl flex-shrink-0 overflow-hidden"
-                        style={{ background: "rgba(0,137,123,0.2)", color: BRAND, border: "1px solid rgba(0,137,123,0.25)" }}>
-                        {favDJ.avatar
-                          ? <img src={favDJ.avatar} alt={favDJ.name} className="w-full h-full object-cover" />
-                          : favDJ.name.charAt(0).toUpperCase()}
-                      </div>
-                      <div>
-                        <p className="font-black text-white">{favDJ.name}</p>
-                        <p className="text-xs mt-0.5" style={{ color: "rgba(0,137,123,0.8)" }}>{favDJ.count} request{favDJ.count !== 1 ? "s" : ""} sent</p>
-
-                      </div>
+                  <div className="flex items-center gap-4 mb-2">
+                    <div className="w-16 h-16 rounded-2xl flex items-center justify-center font-black text-2xl flex-shrink-0 overflow-hidden"
+                      style={{ background: "rgba(0,137,123,0.2)", color: BRAND, border: "1px solid rgba(0,137,123,0.25)" }}>
+                      {favDJ.avatar
+                        ? <img src={favDJ.avatar} alt={favDJ.name} className="w-full h-full object-cover" />
+                        : favDJ.name.charAt(0).toUpperCase()}
                     </div>
-                    <button
-                      onClick={() => { setActiveDJ({ id: Object.keys(djCounts).find(k => djCounts[k].slug === favDJ.slug) || "", name: favDJ.name, slug: favDJ.slug }); setModalType("request"); }}
-                      className="flex-shrink-0 py-2.5 px-5 rounded-xl font-black text-xs tracking-widest uppercase text-white transition hover:opacity-90"
-                      style={{ background: BRAND }}>
-                      <span style={{ color: "black" }}>♪</span> Song Request
-                    </button>
+                    <div>
+                      <p className="font-black text-white">{favDJ.name}</p>
+                      <p className="text-xs mt-0.5" style={{ color: "rgba(0,137,123,0.8)" }}>{favDJ.count} request{favDJ.count !== 1 ? "s" : ""} sent</p>
+                    </div>
                   </div>
                 </div>
                 {topDJs.length > 1 && (
