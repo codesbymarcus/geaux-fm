@@ -148,7 +148,6 @@ export default function LandingPage() {
           <span className="text-sm font-black tracking-[0.3em] uppercase">That&apos;s My DJ</span>
         </div>
         <div className="flex items-center gap-2">
-          <Link href="/signup" className="text-xs font-bold tracking-widest uppercase text-gray-400 hover:text-white transition">For DJs</Link>
           <Link href="/patron-dashboard" className="hidden sm:inline-flex text-xs font-black px-3 py-1.5 rounded-full transition" style={{ background: "rgba(0,137,123,0.15)", color: "#00897B", border: "1px solid rgba(0,137,123,0.3)" }}>My Portal</Link>
           <Link href="/signin" className="text-xs font-bold tracking-widest uppercase px-3 py-1.5 rounded-full border border-white/20 hover:border-white/60 transition">Sign In</Link>
         </div>
@@ -364,11 +363,9 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* For DJs CTA */}
         <div className="border-t border-white/5">
           <div className="max-w-6xl mx-auto px-6 py-20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.3em] text-gray-600 mb-3">For DJs</p>
               <h2 className="text-4xl font-black uppercase tracking-tight leading-none mb-3">
                 Get paid<br />
                 <span style={{ color: "#00897B" }}>to do what<br />you love.</span>
