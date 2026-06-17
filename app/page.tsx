@@ -148,7 +148,6 @@ export default function LandingPage() {
           <span className="text-sm font-black tracking-[0.3em] uppercase text-white">GO DJ</span>
         </div>
         <div className="flex items-center gap-2">
-          <Link href="/patron-dashboard" className="hidden sm:inline-flex text-xs font-black px-3 py-1.5 rounded-full transition" style={{ background: "rgba(0,137,123,0.15)", color: "#00897B", border: "1px solid rgba(0,137,123,0.3)" }}>My Portal</Link>
           <Link href="/signup" className="text-xs font-black tracking-widest uppercase transition" style={{ color: "#00897B", animation: "pulse-glow 1.5s ease-in-out infinite" }}>Join Now</Link>
             <Link href="/signin" className="text-xs font-bold tracking-widest uppercase px-3 py-1.5 rounded-full border border-white/20 hover:border-white/60 transition">Sign In</Link>
         </div>
