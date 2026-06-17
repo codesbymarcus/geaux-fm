@@ -15,7 +15,7 @@ type SongRequest = {
   created_at: string;
   tip_amount?: number;
   dj_id: string;
-  djs?: { stage_name: string; url_slug: string };
+  djs?: { stage_name: string; url_slug: string; avatar_url?: string | null };
 };
 
 type PatronProfile = {
