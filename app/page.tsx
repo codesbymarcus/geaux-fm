@@ -157,10 +157,7 @@ export default function LandingPage() {
         {/* Hero */}
         <div className="max-w-6xl mx-auto px-6 pt-16 pb-12">
           <div className="max-w-4xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-8" style={{ background: "rgba(0,137,123,0.15)", border: "1px solid rgba(0,137,123,0.4)" }}>
-              <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#00897B", animation: "pulse-glow 1.5s ease-in-out infinite" }} />
-              <span className="text-xs font-bold tracking-[0.2em] uppercase" style={{ color: "#00897B" }}>Go DJ</span>
-            </div>
+
 
             <h1 className="text-6xl sm:text-8xl font-black tracking-tight leading-none mb-6 uppercase">
               That&apos;s<br />
