@@ -155,6 +155,12 @@ export default function DashboardPage() {
           });
           setLoyalPatrons(Object.values(patronMap).sort((a, b) => b.request_count - a.request_count).slice(0, 5));
         }
+
+        const { data: bookingsData } = await supabase.from("booking_requests").select("*").eq("dj_id", dj.id).order("created_at", { ascending: false });
+        if (bookingsData) setBookings(bookingsData);
+
+        const { data: eventsData } = await supabase.from("dj_events").select("*").eq("dj_id", dj.id).gte("event_date", new Date().toISOString().split("T")[0]).order("event_date", { ascending: true });
+        if (eventsData) setEvents(eventsData);
       }
       setLoading(false);
       const params = new URLSearchParams(window.location.search);
@@ -290,6 +296,25 @@ export default function DashboardPage() {
   const pendingCount = requests.filter((r) => r.status === "pending").length;
   const totalEarned = tips.reduce((sum, t) => sum + t.amount, 0);
   const pendingAmount = pendingTransfers.reduce((sum, t) => sum + t.dj_amount, 0);
+
+  const handleAddEvent = async () => {
+    if (!newEventVenue.trim() || !newEventDate || !djId) return;
+    setAddingEvent(true);
+    const { data, error } = await supabase.from("dj_events").insert({
+      dj_id: djId, venue_name: newEventVenue.trim(), event_date: newEventDate,
+      start_time: newEventTime || null, description: newEventDesc.trim() || null,
+    }).select().single();
+    if (!error && data) {
+      setEvents(prev => [...prev, data].sort((a, b) => a.event_date.localeCompare(b.event_date)));
+      setNewEventVenue(""); setNewEventDate(""); setNewEventTime(""); setNewEventDesc("");
+    }
+    setAddingEvent(false);
+  };
+
+  const handleDeleteEvent = async (id: string) => {
+    await supabase.from("dj_events").delete().eq("id", id);
+    setEvents(prev => prev.filter(e => e.id !== id));
+  };
 
   const tabs: { id: Tab; label: string; dot?: boolean }[] = [
     { id: "live", label: "Live", dot: isLive },
@@ -993,6 +1018,50 @@ export default function DashboardPage() {
                     <input type="text" value={social.value} onChange={(e) => social.setter(e.target.value)} placeholder={social.placeholder} className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-white/25 transition" />
                   </div>
                 ))}
+              </div>
+            </div>
+
+            {/* Upcoming Events */}
+            <div className="rounded-2xl p-5 space-y-4" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+              <p className="text-xs uppercase tracking-widest text-gray-500">Upcoming Shows</p>
+              <p className="text-xs text-gray-600">Add your upcoming gigs so patrons know when and where to catch you next</p>
+
+              {events.length > 0 && (
+                <div className="space-y-2">
+                  {events.map(ev => (
+                    <div key={ev.id} className="flex items-center gap-3 rounded-xl p-3" style={{ background: "rgba(255,255,255,0.04)" }}>
+                      <div className="text-center min-w-[44px] flex-shrink-0">
+                        <p className="text-xs font-black" style={{ color: BRAND }}>{new Date(ev.event_date + "T00:00:00").toLocaleDateString("en-US", { month: "short" }).toUpperCase()}</p>
+                        <p className="text-lg font-black text-white">{new Date(ev.event_date + "T00:00:00").getDate()}</p>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-black text-white truncate">{ev.venue_name}</p>
+                        <p className="text-xs text-gray-600 truncate">{ev.start_time ? ev.start_time.slice(0,5) : ""}{ev.description ? (ev.start_time ? " · " : "") + ev.description : ""}</p>
+                      </div>
+                      <button onClick={() => handleDeleteEvent(ev.id)} className="text-gray-600 hover:text-red-400 text-lg leading-none flex-shrink-0 px-1 transition">×</button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="border-t border-white/5 pt-4 space-y-3">
+                <div className="grid grid-cols-2 gap-3">
+                  <input type="text" value={newEventVenue} onChange={(e) => setNewEventVenue(e.target.value)} placeholder="Venue or event name"
+                    className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition" />
+                  <input type="date" value={newEventDate} onChange={(e) => setNewEventDate(e.target.value)}
+                    className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition" />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <input type="time" value={newEventTime} onChange={(e) => setNewEventTime(e.target.value)}
+                    className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition" />
+                  <input type="text" value={newEventDesc} onChange={(e) => setNewEventDesc(e.target.value)} placeholder="Note (optional)"
+                    className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition" />
+                </div>
+                <button onClick={handleAddEvent} disabled={addingEvent || !newEventVenue.trim() || !newEventDate}
+                  className="w-full py-3 rounded-xl font-black text-xs tracking-widest uppercase text-white transition disabled:opacity-40"
+                  style={{ background: BRAND }}>
+                  {addingEvent ? "ADDING..." : "+ ADD SHOW"}
+                </button>
               </div>
             </div>
           </div>
