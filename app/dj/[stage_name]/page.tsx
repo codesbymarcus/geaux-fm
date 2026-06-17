@@ -40,6 +40,7 @@ export default function DJProfilePage() {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [events, setEvents] = useState<any[]>([]);
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [menuBookingOpen, setMenuBookingOpen] = useState(false);
 
   useEffect(() => {
     async function loadDJ() {
@@ -204,6 +205,9 @@ export default function DJProfilePage() {
                 <button onClick={() => { setCalendarOpen(true); setMenuOpen(false); }} className="w-full text-left px-4 py-3 text-sm font-bold text-white hover:bg-white/5 transition border-t border-white/5">
                   Upcoming Shows
                 </button>
+                <button onClick={() => { setMenuBookingOpen(true); setMenuOpen(false); }} className="w-full text-left px-4 py-3 text-sm font-bold text-white hover:bg-white/5 transition border-t border-white/5">
+                  Book Me As Your DJ
+                </button>
                 <button onClick={shareProfile} className="w-full text-left px-4 py-3 text-sm font-bold text-white hover:bg-white/5 transition border-t border-white/5">
                   Share Profile
                 </button>
@@ -355,6 +359,10 @@ export default function DJProfilePage() {
         </div>
       </div>
 
+
+      {menuBookingOpen && (
+        <BookingModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} onClose={() => setMenuBookingOpen(false)} />
+      )}
 
       {calendarOpen && (
         <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-[70] flex items-end sm:items-center justify-center" onClick={() => setCalendarOpen(false)}>
