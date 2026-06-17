@@ -63,14 +63,15 @@ export default function BookingModal({ djId, djName, djSlug, onClose }: {
     <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-[70] flex items-end sm:items-center justify-center" onClick={handleClose}>
       <div className="bg-black border border-white/10 rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         {step === "form" && (
-          <div className="p-6 space-y-5">
-            <div className="flex justify-between items-start">
+          <div className="space-y-5">
+            <div className="sticky top-0 z-10 bg-black flex justify-between items-start p-6 pb-0">
               <div>
                 <h2 className="text-2xl font-black text-white">Book {djName}</h2>
                 <p className="text-sm text-gray-500 mt-1">Fill out the details and {djName} will get back to you</p>
               </div>
               <button onClick={handleClose} className="text-gray-500 hover:text-white text-2xl leading-none ml-4 flex-shrink-0 mt-1">×</button>
             </div>
+            <div className="px-6 pb-6 space-y-5">
             <div>
               <p className="text-xs uppercase tracking-widest text-gray-600 mb-2">Event Type <span className="text-red-500">*</span></p>
               <div className="grid grid-cols-2 gap-2">
@@ -157,6 +158,7 @@ export default function BookingModal({ djId, djName, djSlug, onClose }: {
               style={{ background: BRAND }}>
               {submitting ? "SENDING REQUEST..." : "SEND BOOKING REQUEST →"}
             </button>
+            </div>
           </div>
         )}
         {step === "success" && (
