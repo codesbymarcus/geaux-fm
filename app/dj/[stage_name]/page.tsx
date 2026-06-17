@@ -279,43 +279,12 @@ export default function DJProfilePage() {
           </div>
         )}
 
-        {dj.is_live ? (
-          <div className="space-y-3 max-w-sm mx-auto">
-            <RequestSongButton djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
-            <TipModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
-          </div>
-        ) : (
-          <div className="text-center max-w-sm mx-auto">
-            <div className="py-5 rounded-2xl mb-4" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
-              <p className="text-sm font-black text-gray-600 uppercase tracking-widest">DJ IS OFFLINE</p>
-            </div>
-            {events.length > 0 ? (
-              <div className="text-left">
-                <p className="text-xs uppercase tracking-widest text-gray-700 mb-3">Upcoming Shows</p>
-                <div className="space-y-2">
-                  {events.map((ev) => (
-                    <div key={ev.id} className="flex items-center gap-3 rounded-xl p-3" style={{ background: "rgba(0,137,123,0.08)", border: "1px solid rgba(0,137,123,0.2)" }}>
-                      <div className="text-center min-w-[40px] flex-shrink-0">
-                        <p className="text-xs font-black" style={{ color: "#00897B" }}>{new Date(ev.event_date + "T00:00:00").toLocaleDateString("en-US", { month: "short" }).toUpperCase()}</p>
-                        <p className="text-lg font-black text-white">{new Date(ev.event_date + "T00:00:00").getDate()}</p>
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-black text-white truncate">{ev.venue_name}</p>
-                        {(ev.start_time || ev.description) && (
-                          <p className="text-xs text-gray-600 truncate">{ev.start_time ? ev.start_time.slice(0,5) : ""}{ev.start_time && ev.description ? " · " : ""}{ev.description || ""}</p>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <p className="text-xs text-gray-700 mb-6">Check back when {dj.stage_name} is on stage</p>
-            )}
-          </div>
-        )}
+        <div className="space-y-3 max-w-sm mx-auto">
+          <RequestSongButton djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
+          <TipModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
+        </div>
 
-        {events.length > 0 && dj.is_live && (
+        {events.length > 0 && (
           <div className="mt-6 pt-6 border-t border-white/5">
             <p className="text-xs uppercase tracking-widest text-gray-700 text-center mb-4">Upcoming Shows</p>
             <div className="space-y-2 max-w-sm mx-auto">
