@@ -38,6 +38,7 @@ export default function DJProfilePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [favMessage, setFavMessage] = useState("");
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [events, setEvents] = useState<any[]>([]);
 
   useEffect(() => {
     async function loadDJ() {
@@ -47,6 +48,16 @@ export default function DJProfilePage() {
     }
     loadDJ();
   }, [decodedSlug]);
+
+  useEffect(() => {
+    if (!dj?.id) return;
+    const djIdForEvents = dj.id;
+    async function loadEvents() {
+      const { data } = await supabase.from("dj_events").select("*").eq("dj_id", djIdForEvents).gte("event_date", new Date().toISOString().split("T")[0]).order("event_date", { ascending: true });
+      if (data) setEvents(data);
+    }
+    loadEvents();
+  }, [dj?.id]);
 
   useEffect(() => {
     if (!dj?.id) return;
@@ -270,7 +281,42 @@ export default function DJProfilePage() {
             <div className="py-5 rounded-2xl mb-4" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
               <p className="text-sm font-black text-gray-600 uppercase tracking-widest">DJ IS OFFLINE</p>
             </div>
-            <p className="text-xs text-gray-700 mb-6">Check back when {dj.stage_name} is on stage</p>
+            {events.length > 0 ? (
+              <div className="rounded-2xl p-4 flex items-center gap-3 text-left mb-2" style={{ background: "rgba(0,137,123,0.08)", border: "1px solid rgba(0,137,123,0.25)" }}>
+                <div className="text-center min-w-[40px] flex-shrink-0">
+                  <p className="text-xs font-black" style={{ color: "#00897B" }}>{new Date(events[0].event_date + "T00:00:00").toLocaleDateString("en-US", { month: "short" }).toUpperCase()}</p>
+                  <p className="text-lg font-black text-white">{new Date(events[0].event_date + "T00:00:00").getDate()}</p>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs uppercase tracking-widest mb-0.5" style={{ color: "#00897B" }}>Next Show</p>
+                  <p className="text-sm font-black text-white truncate">{events[0].venue_name}{events[0].start_time ? " · " + events[0].start_time.slice(0,5) : ""}</p>
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs text-gray-700 mb-6">Check back when {dj.stage_name} is on stage</p>
+            )}
+          </div>
+        )}
+
+        {events.length > 0 && (
+          <div className="mt-6 pt-6 border-t border-white/5">
+            <p className="text-xs uppercase tracking-widest text-gray-700 text-center mb-4">Upcoming Shows</p>
+            <div className="space-y-2 max-w-sm mx-auto">
+              {events.map((ev) => (
+                <div key={ev.id} className="flex items-center gap-3 rounded-xl p-3" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
+                  <div className="text-center min-w-[40px] flex-shrink-0">
+                    <p className="text-xs font-black" style={{ color: "#00897B" }}>{new Date(ev.event_date + "T00:00:00").toLocaleDateString("en-US", { month: "short" }).toUpperCase()}</p>
+                    <p className="text-lg font-black text-white">{new Date(ev.event_date + "T00:00:00").getDate()}</p>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-black text-white truncate">{ev.venue_name}</p>
+                    {(ev.start_time || ev.description) && (
+                      <p className="text-xs text-gray-600 truncate">{ev.start_time ? ev.start_time.slice(0,5) : ""}{ev.start_time && ev.description ? " · " : ""}{ev.description || ""}</p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
