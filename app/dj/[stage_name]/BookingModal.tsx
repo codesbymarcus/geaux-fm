@@ -60,7 +60,7 @@ export default function BookingModal({ djId, djName, djSlug, onClose }: {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center" onClick={handleClose}>
+    <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-[70] flex items-end sm:items-center justify-center" onClick={handleClose}>
       <div className="bg-black border border-white/10 rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         {step === "form" && (
           <div className="p-6 space-y-5">
