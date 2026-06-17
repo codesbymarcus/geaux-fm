@@ -560,15 +560,15 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
                 <p className="text-2xl font-black text-white mb-2">{isTipOnly ? "Tip sent!" : "Request sent!"}</p>
                 <p className="text-sm text-gray-500 mb-8">{tipAmount > 0 ? "$" + tipAmount + " tip sent to " + djName : "Sent to " + djName}</p>
                 <div className="space-y-2">
-                  <button onClick={onClose}
+                  <button onClick={() => { window.location.href = "/dj/" + djSlug; }}
                     className="w-full py-4 rounded-xl font-black tracking-widest text-white text-sm transition"
                     style={{ background: BRAND }}>
-                    STAY HERE
+                    GO TO {djName.toUpperCase()}&apos;S PAGE
                   </button>
-                  <button onClick={() => { window.location.href = "/patron-dashboard"; }}
+                  <button onClick={onClose}
                     className="w-full py-3 rounded-xl font-black text-xs tracking-widest uppercase transition"
                     style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", color: "#9CA3AF" }}>
-                    Go to My Portal
+                    Stay in My Portal
                   </button>
                   <button onClick={() => { window.location.href = "/"; }}
                     className="w-full py-2 text-gray-700 text-xs hover:text-gray-500 transition">
