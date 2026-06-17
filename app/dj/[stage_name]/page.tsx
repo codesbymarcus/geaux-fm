@@ -177,13 +177,7 @@ export default function DJProfilePage() {
             )}
           </div>
 
-          <div className="flex items-center justify-center gap-3 mb-2">
-            <h1 className="text-4xl sm:text-5xl font-black uppercase tracking-tight text-center">{dj.stage_name}</h1>
-            <button onClick={toggleFavorite} disabled={favLoading} title={isFavorite ? "Remove from favorites" : favoriteCount >= 8 ? "Max 8 favorites" : "Add to favorites"}
-              className="transition hover:scale-110 disabled:opacity-40" style={{ fontSize: "22px", lineHeight: 1 }}>
-              <span style={{ color: isFavorite ? "#f87171" : "#4B5563" }}>{isFavorite ? "♥" : "♡"}</span>
-            </button>
-          </div>
+          <h1 className="text-4xl sm:text-5xl font-black uppercase tracking-tight text-center mb-2">{dj.stage_name}</h1>
           <p className="text-xs text-gray-600 mb-4">@{dj.url_slug}</p>
 
           {dj.is_live ? (
