@@ -37,6 +37,7 @@ export default function DJProfilePage() {
   const [favLoading, setFavLoading] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [favMessage, setFavMessage] = useState("");
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   useEffect(() => {
     async function loadDJ() {
@@ -208,7 +209,9 @@ export default function DJProfilePage() {
         <div className="flex flex-col items-center mb-8">
           <div className="relative mb-6">
             {dj.avatar_url ? (
-              <img src={dj.avatar_url} alt={dj.stage_name} className="w-28 h-28 rounded-2xl object-cover" />
+              <button onClick={() => setLightboxOpen(true)} className="block">
+                <img src={dj.avatar_url} alt={dj.stage_name} className="w-28 h-28 rounded-2xl object-cover hover:opacity-90 transition" />
+              </button>
             ) : (
               <div className="w-28 h-28 rounded-2xl flex items-center justify-center text-4xl font-black" style={{ background: "rgba(0,137,123,0.2)", color: "#00897B" }}>
                 {dj.stage_name.charAt(0).toUpperCase()}
@@ -293,6 +296,13 @@ export default function DJProfilePage() {
         </div>
       </div>
 
+
+      {lightboxOpen && dj.avatar_url && (
+        <div className="fixed inset-0 bg-black/90 backdrop-blur-sm z-[60] flex items-center justify-center p-6" onClick={() => setLightboxOpen(false)}>
+          <button onClick={() => setLightboxOpen(false)} className="absolute top-6 right-6 text-white text-3xl leading-none hover:opacity-70 transition">×</button>
+          <img src={dj.avatar_url} alt={dj.stage_name} className="max-w-full max-h-full rounded-2xl object-contain" onClick={(e) => e.stopPropagation()} />
+        </div>
+      )}
 
       {/* Floating Bottom Nav */}
       <div className="fixed bottom-4 left-0 right-0 z-50 flex justify-center px-6">
