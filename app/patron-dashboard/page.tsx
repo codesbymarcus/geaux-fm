@@ -274,7 +274,7 @@ export default function PatronDashboard() {
       djCounts[r.dj_id].count++;
     }
   });
-  const topDJs = Object.values(djCounts).sort((a, b) => b.count - a.count).slice(0, 3);
+  const topDJs = Object.values(djCounts).sort((a, b) => b.count - a.count).slice(0, 8);
   const favDJ = topDJs[0];
 
   const initials = displayName ? displayName.split(" ").map(w => w[0]).join("").toUpperCase().slice(0, 2) : "?";
@@ -440,15 +440,17 @@ export default function PatronDashboard() {
                   </div>
                 </div>
                 {topDJs.length > 1 && (
-                  <div className="border-t border-white/5 px-5 py-3 flex items-center gap-2">
-                    <p className="text-xs text-gray-700 flex-shrink-0">Also vibing with:</p>
-                    {topDJs.slice(1).map(dj => (
-                      <a key={dj.slug} href={"/dj/" + dj.slug}
-                        className="flex-1 py-2 rounded-xl text-center text-xs font-black transition"
-                        style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", color: "#9CA3AF" }}>
-                        {dj.name}
-                      </a>
-                    ))}
+                  <div className="border-t border-white/5 px-5 py-4">
+                    <p className="text-xs text-gray-700 mb-3">Also vibing with</p>
+                    <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-1">
+                      {topDJs.slice(1).map(dj => (
+                        <a key={dj.slug} href={"/dj/" + dj.slug}
+                          className="py-2.5 px-3 rounded-xl text-center text-xs font-black transition truncate"
+                          style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", color: "#9CA3AF" }}>
+                          {dj.name}
+                        </a>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
