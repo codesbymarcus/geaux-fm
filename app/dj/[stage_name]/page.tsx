@@ -47,13 +47,14 @@ export default function DJProfilePage() {
 
   useEffect(() => {
     if (!dj?.id) return;
+    const djId = dj.id;
     async function loadFavorite() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
       const { data: favs } = await supabase.from("patron_favorites").select("dj_id").eq("patron_id", user.id);
       if (favs) {
         setFavoriteCount(favs.length);
-        setIsFavorite(favs.some(f => f.dj_id === dj.id));
+        setIsFavorite(favs.some(f => f.dj_id === djId));
       }
     }
     loadFavorite();
