@@ -39,6 +39,7 @@ export default function DJProfilePage() {
   const [favMessage, setFavMessage] = useState("");
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [events, setEvents] = useState<any[]>([]);
+  const [calendarOpen, setCalendarOpen] = useState(false);
 
   useEffect(() => {
     async function loadDJ() {
@@ -200,6 +201,9 @@ export default function DJProfilePage() {
                   style={{ color: isFavorite ? "#f87171" : "white" }}>
                   {isFavorite ? "Remove from Top 8" : "Add to Top 8"}
                 </button>
+                <button onClick={() => { setCalendarOpen(true); setMenuOpen(false); }} className="w-full text-left px-4 py-3 text-sm font-bold text-white hover:bg-white/5 transition border-t border-white/5">
+                  Upcoming Shows
+                </button>
                 <button onClick={shareProfile} className="w-full text-left px-4 py-3 text-sm font-bold text-white hover:bg-white/5 transition border-t border-white/5">
                   Share Profile
                 </button>
@@ -282,14 +286,23 @@ export default function DJProfilePage() {
               <p className="text-sm font-black text-gray-600 uppercase tracking-widest">DJ IS OFFLINE</p>
             </div>
             {events.length > 0 ? (
-              <div className="rounded-2xl p-4 flex items-center gap-3 text-left mb-2" style={{ background: "rgba(0,137,123,0.08)", border: "1px solid rgba(0,137,123,0.25)" }}>
-                <div className="text-center min-w-[40px] flex-shrink-0">
-                  <p className="text-xs font-black" style={{ color: "#00897B" }}>{new Date(events[0].event_date + "T00:00:00").toLocaleDateString("en-US", { month: "short" }).toUpperCase()}</p>
-                  <p className="text-lg font-black text-white">{new Date(events[0].event_date + "T00:00:00").getDate()}</p>
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs uppercase tracking-widest mb-0.5" style={{ color: "#00897B" }}>Next Show</p>
-                  <p className="text-sm font-black text-white truncate">{events[0].venue_name}{events[0].start_time ? " · " + events[0].start_time.slice(0,5) : ""}</p>
+              <div className="text-left">
+                <p className="text-xs uppercase tracking-widest text-gray-700 mb-3">Upcoming Shows</p>
+                <div className="space-y-2">
+                  {events.map((ev) => (
+                    <div key={ev.id} className="flex items-center gap-3 rounded-xl p-3" style={{ background: "rgba(0,137,123,0.08)", border: "1px solid rgba(0,137,123,0.2)" }}>
+                      <div className="text-center min-w-[40px] flex-shrink-0">
+                        <p className="text-xs font-black" style={{ color: "#00897B" }}>{new Date(ev.event_date + "T00:00:00").toLocaleDateString("en-US", { month: "short" }).toUpperCase()}</p>
+                        <p className="text-lg font-black text-white">{new Date(ev.event_date + "T00:00:00").getDate()}</p>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-black text-white truncate">{ev.venue_name}</p>
+                        {(ev.start_time || ev.description) && (
+                          <p className="text-xs text-gray-600 truncate">{ev.start_time ? ev.start_time.slice(0,5) : ""}{ev.start_time && ev.description ? " · " : ""}{ev.description || ""}</p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             ) : (
@@ -298,7 +311,7 @@ export default function DJProfilePage() {
           </div>
         )}
 
-        {events.length > 0 && (
+        {events.length > 0 && dj.is_live && (
           <div className="mt-6 pt-6 border-t border-white/5">
             <p className="text-xs uppercase tracking-widest text-gray-700 text-center mb-4">Upcoming Shows</p>
             <div className="space-y-2 max-w-sm mx-auto">
@@ -342,6 +355,45 @@ export default function DJProfilePage() {
         </div>
       </div>
 
+
+      {calendarOpen && (
+        <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-[70] flex items-end sm:items-center justify-center" onClick={() => setCalendarOpen(false)}>
+          <div className="bg-black border border-white/10 rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="sticky top-0 bg-black flex justify-between items-start p-6 pb-4 border-b border-white/5">
+              <div>
+                <h2 className="text-xl font-black text-white">Upcoming Shows</h2>
+                <p className="text-sm text-gray-500 mt-1">Catch {dj.stage_name} live</p>
+              </div>
+              <button onClick={() => setCalendarOpen(false)} className="text-gray-500 hover:text-white text-2xl leading-none ml-4 flex-shrink-0">×</button>
+            </div>
+            <div className="p-6">
+              {events.length === 0 ? (
+                <div className="text-center py-8">
+                  <p className="text-3xl mb-3">📅</p>
+                  <p className="text-sm text-gray-600">No upcoming shows scheduled yet</p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {events.map((ev) => (
+                    <div key={ev.id} className="flex items-center gap-3 rounded-xl p-3" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
+                      <div className="text-center min-w-[40px] flex-shrink-0">
+                        <p className="text-xs font-black" style={{ color: "#00897B" }}>{new Date(ev.event_date + "T00:00:00").toLocaleDateString("en-US", { month: "short" }).toUpperCase()}</p>
+                        <p className="text-lg font-black text-white">{new Date(ev.event_date + "T00:00:00").getDate()}</p>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-black text-white truncate">{ev.venue_name}</p>
+                        {(ev.start_time || ev.description) && (
+                          <p className="text-xs text-gray-600 truncate">{ev.start_time ? ev.start_time.slice(0,5) : ""}{ev.start_time && ev.description ? " · " : ""}{ev.description || ""}</p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {lightboxOpen && dj.avatar_url && (
         <div className="fixed inset-0 bg-black/90 backdrop-blur-sm z-[60] flex items-center justify-center p-6" onClick={() => setLightboxOpen(false)}>
