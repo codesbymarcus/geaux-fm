@@ -78,7 +78,7 @@ export default function PatronDashboard() {
       if (patronData) { setPatron(patronData); setDisplayName(patronData.display_name || ""); }
 
       const { data: reqData } = await supabase
-        .from("song_requests").select("*, djs(stage_name, url_slug)")
+        .from("song_requests").select("*, djs(stage_name, url_slug, avatar_url)")
         .eq("patron_id", user.id).order("created_at", { ascending: false }).limit(100);
       if (reqData) setRequests(reqData);
 
@@ -105,7 +105,7 @@ export default function PatronDashboard() {
     const poll = setInterval(async () => {
       const { data } = await supabase
         .from("song_requests")
-        .select("*, djs(stage_name, url_slug)")
+        .select("*, djs(stage_name, url_slug, avatar_url)")
         .eq("patron_id", patronId)
         .order("created_at", { ascending: false })
         .limit(100);
@@ -270,7 +270,7 @@ export default function PatronDashboard() {
   const djCounts: Record<string, { name: string; slug: string; count: number; avatar?: string }> = {};
   requests.forEach(r => {
     if (r.djs) {
-      if (!djCounts[r.dj_id]) djCounts[r.dj_id] = { name: r.djs.stage_name, slug: r.djs.url_slug, count: 0 };
+      if (!djCounts[r.dj_id]) djCounts[r.dj_id] = { name: r.djs.stage_name, slug: r.djs.url_slug, count: 0, avatar: r.djs.avatar_url || undefined };
       djCounts[r.dj_id].count++;
     }
   });
@@ -428,12 +428,14 @@ export default function PatronDashboard() {
                   <p className="text-xs uppercase tracking-widest mb-4" style={{ color: "rgba(0,137,123,0.7)" }}>Your Favorite DJ</p>
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-4">
-                      <div className="w-16 h-16 rounded-2xl flex items-center justify-center font-black text-2xl flex-shrink-0"
+                      <div className="w-16 h-16 rounded-2xl flex items-center justify-center font-black text-2xl flex-shrink-0 overflow-hidden"
                         style={{ background: "rgba(0,137,123,0.2)", color: BRAND, border: "1px solid rgba(0,137,123,0.25)" }}>
-                        {favDJ.name.charAt(0).toUpperCase()}
+                        {favDJ.avatar
+                          ? <img src={favDJ.avatar} alt={favDJ.name} className="w-full h-full object-cover" />
+                          : favDJ.name.charAt(0).toUpperCase()}
                       </div>
                       <div>
-                        <p className="text-xl font-black text-white">{favDJ.name}</p>
+                        <p className="font-black text-white">{favDJ.name}</p>
                         <p className="text-xs mt-0.5" style={{ color: "rgba(0,137,123,0.8)" }}>{favDJ.count} request{favDJ.count !== 1 ? "s" : ""} sent</p>
 
                       </div>
