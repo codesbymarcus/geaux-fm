@@ -95,6 +95,12 @@ export default function DashboardPage() {
   const [tipMax, setTipMax] = useState("");
   const [selectedRequest, setSelectedRequest] = useState<SongRequest | null>(null);
   const [bookings, setBookings] = useState<any[]>([]);
+  const [events, setEvents] = useState<any[]>([]);
+  const [newEventVenue, setNewEventVenue] = useState("");
+  const [newEventDate, setNewEventDate] = useState("");
+  const [newEventTime, setNewEventTime] = useState("");
+  const [newEventDesc, setNewEventDesc] = useState("");
+  const [addingEvent, setAddingEvent] = useState(false);
   const [chartRange, setChartRange] = useState<"7d"|"30d"|"ytd"|"1y"|"5y">("7d");
 
   const sanitizeSlug = (input: string) => input.toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-");
