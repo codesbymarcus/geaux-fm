@@ -65,6 +65,7 @@ export default function PatronDashboard() {
     const now = new Date();
     return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
   });
+  const [favorites, setFavorites] = useState<{ name: string; slug: string; avatar?: string }[]>([]);
 
   useEffect(() => {
     async function loadProfile() {
@@ -84,6 +85,11 @@ export default function PatronDashboard() {
 
       const { data: djData } = await supabase.from("djs").select("id,stage_name,url_slug,current_venue,avatar_url,now_playing,latitude,longitude").eq("is_live", true).limit(10);
       if (djData) setLiveDJs(djData);
+
+      const { data: favData } = await supabase.from("patron_favorites").select("djs(stage_name,url_slug,avatar_url)").eq("patron_id", user.id);
+      if (favData) {
+        setFavorites(favData.map((f: any) => ({ name: f.djs?.stage_name, slug: f.djs?.url_slug, avatar: f.djs?.avatar_url || undefined })).filter((f: any) => f.name));
+      }
 
       setLoading(false);
     }
@@ -422,37 +428,24 @@ export default function PatronDashboard() {
               )}
             </div>
 
-            {favDJ && (
+            {favorites.length > 0 && (
               <div className="rounded-2xl overflow-hidden" style={{ background: "linear-gradient(135deg, rgba(0,137,123,0.15) 0%, rgba(0,0,0,0.6) 100%)", border: "1px solid rgba(0,137,123,0.3)" }}>
-                <div className="px-5 pt-5 pb-3">
-                  <p className="text-xs uppercase tracking-widest mb-4" style={{ color: "rgba(0,137,123,0.7)" }}>Your Favorite DJ</p>
-                  <div className="flex items-center gap-4 mb-2">
-                    <div className="w-16 h-16 rounded-2xl flex items-center justify-center font-black text-2xl flex-shrink-0 overflow-hidden"
-                      style={{ background: "rgba(0,137,123,0.2)", color: BRAND, border: "1px solid rgba(0,137,123,0.25)" }}>
-                      {favDJ.avatar
-                        ? <img src={favDJ.avatar} alt={favDJ.name} className="w-full h-full object-cover" />
-                        : favDJ.name.charAt(0).toUpperCase()}
-                    </div>
-                    <div>
-                      <p className="font-black text-white">{favDJ.name}</p>
-                      <p className="text-xs mt-0.5" style={{ color: "rgba(0,137,123,0.8)" }}>{favDJ.count} request{favDJ.count !== 1 ? "s" : ""} sent</p>
-                    </div>
+                <div className="px-5 pt-5 pb-4">
+                  <p className="text-xs uppercase tracking-widest mb-4" style={{ color: "rgba(0,137,123,0.7)" }}>Your Top {favorites.length}</p>
+                  <div className="grid grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1">
+                    {favorites.map(dj => (
+                      <a key={dj.slug} href={"/dj/" + dj.slug}
+                        className="flex items-center gap-2.5 py-2.5 px-3 rounded-xl transition"
+                        style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                        <div className="w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs flex-shrink-0 overflow-hidden"
+                          style={{ background: "rgba(0,137,123,0.2)", color: BRAND }}>
+                          {dj.avatar ? <img src={dj.avatar} alt={dj.name} className="w-full h-full object-cover" /> : dj.name.charAt(0).toUpperCase()}
+                        </div>
+                        <p className="font-black text-white text-xs truncate">{dj.name}</p>
+                      </a>
+                    ))}
                   </div>
                 </div>
-                {topDJs.length > 1 && (
-                  <div className="border-t border-white/5 px-5 py-4">
-                    <p className="text-xs text-gray-700 mb-3">Also vibing with</p>
-                    <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-1">
-                      {topDJs.slice(1).map(dj => (
-                        <a key={dj.slug} href={"/dj/" + dj.slug}
-                          className="py-2.5 px-3 rounded-xl text-center text-xs font-black transition truncate"
-                          style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", color: "#9CA3AF" }}>
-                          {dj.name}
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
             )}
 
