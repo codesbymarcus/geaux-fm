@@ -22,6 +22,7 @@ export default function BookingModal({ djId, djName, djSlug, onClose }: {
   const [guestCount, setGuestCount] = useState("");
   const [vibe, setVibe] = useState<string[]>([]);
   const [budget, setBudget] = useState("");
+  const [isPublic, setIsPublic] = useState(true);
   const [notes, setNotes] = useState("");
   const [contactName, setContactName] = useState("");
   const [contactEmail, setContactEmail] = useState("");
@@ -43,6 +44,7 @@ export default function BookingModal({ djId, djName, djSlug, onClose }: {
         location, guest_count: parseInt(guestCount) || null, vibe: vibe.join(", "),
         budget: parseFloat(budget) || null, notes, contact_name: contactName,
         contact_email: contactEmail, contact_phone: contactPhone, status: "pending",
+        is_public: isPublic,
       });
       setStep("success");
     } catch { setError("Something went wrong. Please try again."); }
@@ -133,6 +135,21 @@ export default function BookingModal({ djId, djName, djSlug, onClose }: {
                 <span className="pl-4 text-gray-500">$</span>
                 <input type="number" value={budget} onChange={e => setBudget(e.target.value)} placeholder="0"
                   className="flex-1 bg-transparent px-2 py-3 text-sm text-white focus:outline-none" />
+              </div>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-widest text-gray-600 mb-2">Event Visibility</p>
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => setIsPublic(true)}
+                  className="py-2.5 px-3 rounded-xl text-xs font-black transition"
+                  style={{ background: isPublic ? "rgba(0,137,123,0.2)" : "rgba(255,255,255,0.03)", border: "1px solid " + (isPublic ? BRAND : "rgba(255,255,255,0.08)"), color: isPublic ? BRAND : "#9CA3AF" }}>
+                  Public — show on calendar
+                </button>
+                <button type="button" onClick={() => setIsPublic(false)}
+                  className="py-2.5 px-3 rounded-xl text-xs font-black transition"
+                  style={{ background: !isPublic ? "rgba(0,137,123,0.2)" : "rgba(255,255,255,0.03)", border: "1px solid " + (!isPublic ? BRAND : "rgba(255,255,255,0.08)"), color: !isPublic ? BRAND : "#9CA3AF" }}>
+                  Private event
+                </button>
               </div>
             </div>
             <div className="space-y-3">

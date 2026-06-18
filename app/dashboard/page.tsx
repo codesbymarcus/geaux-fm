@@ -859,7 +859,7 @@ export default function DashboardPage() {
 
         {/* BOOKINGS TAB */}
         {activeTab === "bookings" && (
-          <div className="space-y-4">
+          <div className="space-y-8">
             {bookings.length === 0 ? (
               <div className="rounded-2xl p-10 text-center" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
                 <p className="text-3xl mb-4">🎤</p>
@@ -867,80 +867,112 @@ export default function DashboardPage() {
                 <p className="text-xs text-gray-600">When someone books you for an event it will show up here</p>
               </div>
             ) : (
-              bookings.map((b) => (
-                <div key={b.id} className="rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid " + (b.status === "accepted" ? "rgba(0,137,123,0.4)" : b.status === "declined" ? "rgba(248,113,113,0.2)" : "rgba(255,255,255,0.08)") }}>
-                  <div className="p-5">
-                    <div className="flex items-start justify-between mb-4">
-                      <div>
-                        <p className="font-black text-white text-lg">{b.event_type}</p>
-                        <p className="text-xs text-gray-500 mt-0.5">{new Date(b.event_date).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</p>
-                      </div>
-                      <span className="text-xs font-black px-3 py-1.5 rounded-full flex-shrink-0" style={{
-                        background: b.status === "accepted" ? "rgba(0,137,123,0.2)" : b.status === "declined" ? "rgba(248,113,113,0.1)" : "rgba(250,199,117,0.15)",
-                        color: b.status === "accepted" ? "#00897B" : b.status === "declined" ? "#f87171" : "#FAC775"
-                      }}>
-                        {b.status === "pending" ? "NEW" : b.status.toUpperCase()}
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3 mb-4">
-                      {[
-                        { label: "Location", value: b.location },
-                        { label: "Hours", value: b.hours + " hrs" + (b.start_time ? " · " + b.start_time : "") },
-                        { label: "Guests", value: b.guest_count ? "~" + b.guest_count + " people" : "Not specified" },
-                        { label: "Budget", value: b.budget ? "$" + b.budget : "Not specified" },
-                      ].map(item => (
-                        <div key={item.label}>
-                          <p className="text-xs text-gray-600 mb-0.5">{item.label}</p>
-                          <p className="text-sm font-black text-white">{item.value}</p>
+              <>
+                {/* Pending Requests */}
+                <div className="space-y-4">
+                  <p className="text-xs uppercase tracking-widest text-gray-600">Pending Requests</p>
+                  {bookings.filter(b => b.status === "pending").length === 0 ? (
+                    <p className="text-xs text-gray-700">No new requests right now</p>
+                  ) : (
+                    bookings.filter(b => b.status === "pending").map((b) => (
+                      <div key={b.id} className="rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                        <div className="p-5">
+                          <div className="flex items-start justify-between mb-4">
+                            <div>
+                              <p className="font-black text-white text-lg">{b.event_type}</p>
+                              <p className="text-xs text-gray-500 mt-0.5">{new Date(b.event_date).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</p>
+                            </div>
+                            <span className="text-xs font-black px-3 py-1.5 rounded-full flex-shrink-0" style={{ background: "rgba(250,199,117,0.15)", color: "#FAC775" }}>NEW</span>
+                          </div>
+                          <div className="grid grid-cols-2 gap-3 mb-4">
+                            {[
+                              { label: "Location", value: b.location },
+                              { label: "Hours", value: b.hours + " hrs" + (b.start_time ? " · " + b.start_time : "") },
+                              { label: "Guests", value: b.guest_count ? "~" + b.guest_count + " people" : "Not specified" },
+                              { label: "Budget", value: b.budget ? "$" + b.budget : "Not specified" },
+                            ].map(item => (
+                              <div key={item.label}>
+                                <p className="text-xs text-gray-600 mb-0.5">{item.label}</p>
+                                <p className="text-sm font-black text-white">{item.value}</p>
+                              </div>
+                            ))}
+                          </div>
+                          {b.vibe && (
+                            <div className="mb-4">
+                              <p className="text-xs text-gray-600 mb-1">Vibe</p>
+                              <div className="flex flex-wrap gap-1.5">
+                                {b.vibe.split(", ").map((v: string) => (
+                                  <span key={v} className="text-xs px-2.5 py-1 rounded-full font-black" style={{ background: "rgba(0,137,123,0.1)", border: "1px solid rgba(0,137,123,0.2)", color: "#00897B" }}>{v}</span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                          {b.notes && (
+                            <div className="mb-4 p-3 rounded-xl" style={{ background: "rgba(255,255,255,0.03)" }}>
+                              <p className="text-xs text-gray-600 mb-1">Notes</p>
+                              <p className="text-sm text-gray-400">{b.notes}</p>
+                            </div>
+                          )}
+                          <div className="border-t border-white/5 pt-4">
+                            <p className="text-xs text-gray-600 mb-1">Contact</p>
+                            <p className="font-black text-white">{b.contact_name}</p>
+                            <p className="text-xs text-gray-500">{b.contact_email}</p>
+                            {b.contact_phone && <p className="text-xs text-gray-500">{b.contact_phone}</p>}
+                          </div>
+                          <div className="flex gap-2 mt-4">
+                            <button onClick={async () => {
+                              await supabase.from("booking_requests").update({ status: "accepted" }).eq("id", b.id);
+                              setBookings(prev => prev.map(x => x.id === b.id ? { ...x, status: "accepted" } : x));
+                              if (b.is_public && djId) {
+                                const { data: newEvent } = await supabase.from("dj_events").insert({
+                                  dj_id: djId, venue_name: b.location, event_date: b.event_date,
+                                  start_time: b.start_time || null, description: b.event_type,
+                                }).select().single();
+                                if (newEvent) setEvents(prev => [...prev, newEvent].sort((a, c) => a.event_date.localeCompare(c.event_date)));
+                              }
+                            }} className="flex-1 py-3 rounded-xl font-black text-sm text-white transition" style={{ background: "#00897B" }}>
+                              ✓ Accept
+                            </button>
+                            <button onClick={async () => {
+                              await supabase.from("booking_requests").update({ status: "declined" }).eq("id", b.id);
+                              setBookings(prev => prev.map(x => x.id === b.id ? { ...x, status: "declined" } : x));
+                            }} className="flex-1 py-3 rounded-xl font-black text-sm transition" style={{ background: "rgba(248,113,113,0.08)", border: "1px solid rgba(248,113,113,0.2)", color: "#f87171" }}>
+                              ✕ Decline
+                            </button>
+                          </div>
                         </div>
-                      ))}
-                    </div>
-                    {b.vibe && (
-                      <div className="mb-4">
-                        <p className="text-xs text-gray-600 mb-1">Vibe</p>
-                        <div className="flex flex-wrap gap-1.5">
-                          {b.vibe.split(", ").map((v: string) => (
-                            <span key={v} className="text-xs px-2.5 py-1 rounded-full font-black" style={{ background: "rgba(0,137,123,0.1)", border: "1px solid rgba(0,137,123,0.2)", color: "#00897B" }}>{v}</span>
-                          ))}
-                        </div>
                       </div>
-                    )}
-                    {b.notes && (
-                      <div className="mb-4 p-3 rounded-xl" style={{ background: "rgba(255,255,255,0.03)" }}>
-                        <p className="text-xs text-gray-600 mb-1">Notes</p>
-                        <p className="text-sm text-gray-400">{b.notes}</p>
-                      </div>
-                    )}
-                    <div className="border-t border-white/5 pt-4">
-                      <p className="text-xs text-gray-600 mb-1">Contact</p>
-                      <p className="font-black text-white">{b.contact_name}</p>
-                      <p className="text-xs text-gray-500">{b.contact_email}</p>
-                      {b.contact_phone && <p className="text-xs text-gray-500">{b.contact_phone}</p>}
-                    </div>
-                    {b.status === "pending" && (
-                      <div className="flex gap-2 mt-4">
-                        <button onClick={async () => {
-                          await supabase.from("booking_requests").update({ status: "accepted" }).eq("id", b.id);
-                          setBookings(prev => prev.map(x => x.id === b.id ? { ...x, status: "accepted" } : x));
-                        }} className="flex-1 py-3 rounded-xl font-black text-sm text-white transition" style={{ background: "#00897B" }}>
-                          ✓ Accept
-                        </button>
-                        <button onClick={async () => {
-                          await supabase.from("booking_requests").update({ status: "declined" }).eq("id", b.id);
-                          setBookings(prev => prev.map(x => x.id === b.id ? { ...x, status: "declined" } : x));
-                        }} className="flex-1 py-3 rounded-xl font-black text-sm transition" style={{ background: "rgba(248,113,113,0.08)", border: "1px solid rgba(248,113,113,0.2)", color: "#f87171" }}>
-                          ✕ Decline
-                        </button>
-                      </div>
-                    )}
-                    {b.status === "accepted" && (
-                      <div className="mt-4 p-3 rounded-xl text-center" style={{ background: "rgba(0,137,123,0.08)", border: "1px solid rgba(0,137,123,0.2)" }}>
-                        <p className="text-xs font-black" style={{ color: "#00897B" }}>✓ Booking Accepted · Reach out to {b.contact_name} to confirm details</p>
-                      </div>
-                    )}
-                  </div>
+                    ))
+                  )}
                 </div>
-              ))
+
+                {/* Confirmed Shows */}
+                {bookings.filter(b => b.status === "accepted").length > 0 && (
+                  <div className="space-y-4">
+                    <p className="text-xs uppercase tracking-widest text-gray-600">Confirmed Shows</p>
+                    {bookings.filter(b => b.status === "accepted").map((b) => (
+                      <div key={b.id} className="rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(0,137,123,0.4)" }}>
+                        <div className="p-5">
+                          <div className="flex items-start justify-between mb-3">
+                            <div>
+                              <p className="font-black text-white text-lg">{b.event_type}</p>
+                              <p className="text-xs text-gray-500 mt-0.5">{new Date(b.event_date).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</p>
+                            </div>
+                            <span className="text-xs font-black px-3 py-1.5 rounded-full flex-shrink-0" style={{ background: "rgba(0,137,123,0.2)", color: "#00897B" }}>CONFIRMED</span>
+                          </div>
+                          <p className="text-sm text-gray-400 mb-3">{b.location}</p>
+                          <div className="border-t border-white/5 pt-3">
+                            <p className="text-xs text-gray-600 mb-1">Contact</p>
+                            <p className="font-black text-white text-sm">{b.contact_name}</p>
+                            <p className="text-xs text-gray-500">{b.contact_email}</p>
+                          </div>
+                          <p className="text-xs mt-3" style={{ color: "#00897B" }}>{b.is_public ? "✓ Public — visible on your profile calendar" : "Private event — not shown publicly"}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
             )}
           </div>
         )}
