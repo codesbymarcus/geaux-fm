@@ -1065,7 +1065,17 @@ export default function DashboardPage() {
                             <p className="font-black text-white text-sm">{b.contact_name}</p>
                             <p className="text-xs text-gray-500">{b.contact_email}</p>
                           </div>
-                          <p className="text-xs mt-3" style={{ color: "#00897B" }}>{b.is_public ? "✓ Public — visible on your profile calendar" : "Private event — not shown publicly"}</p>
+                          <p className="text-xs mt-3 mb-3" style={{ color: "#00897B" }}>{b.is_public ? "✓ Public — visible on your profile calendar" : "Private event — not shown publicly"}</p>
+                          <button onClick={async () => {
+                            if (b.is_public) {
+                              await supabase.from("dj_events").delete().eq("dj_id", djId).eq("venue_name", b.location).eq("event_date", b.event_date);
+                              setEvents(prev => prev.filter(e => !(e.venue_name === b.location && e.event_date === b.event_date)));
+                            }
+                            await supabase.from("booking_requests").delete().eq("id", b.id);
+                            setBookings(prev => prev.filter(x => x.id !== b.id));
+                          }} className="w-full py-2.5 rounded-xl font-black text-xs tracking-widest uppercase transition" style={{ background: "rgba(248,113,113,0.08)", border: "1px solid rgba(248,113,113,0.2)", color: "#f87171" }}>
+                            Cancel Show
+                          </button>
                         </div>
                       </div>
                     ))}
