@@ -315,7 +315,6 @@ export default function DJProfilePage() {
                     <p className="text-base font-black text-white">{new Date(ev.event_date + "T00:00:00").getDate()}</p>
                   </div>
                   <p className="text-sm font-black text-white truncate flex-1">{ev.venue_name}</p>
-                  <span className="text-gray-700 flex-shrink-0">›</span>
                 </button>
               ))}
             </div>
