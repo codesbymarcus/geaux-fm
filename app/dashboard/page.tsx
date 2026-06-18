@@ -206,18 +206,30 @@ export default function DashboardPage() {
     return () => { supabase.removeChannel(channel); };
   }, [djId]);
 
-  const handleToggleLive = () => {
+  const handleToggleLive = async () => {
     const goingLive = !isLive;
     setIsLive(goingLive);
+
+    const updatePayload: Record<string, unknown> = { is_live: goingLive };
+    if (!goingLive) { updatePayload.now_playing = ""; updatePayload.now_playing_art = null; }
+
     if (goingLive && navigator.geolocation) {
       setGeoStatus("requesting");
       navigator.geolocation.getCurrentPosition(
-        (pos) => { setLatitude(pos.coords.latitude); setLongitude(pos.coords.longitude); setGeoStatus("granted"); },
-        () => { setGeoStatus("denied"); },
+        async (pos) => {
+          setLatitude(pos.coords.latitude); setLongitude(pos.coords.longitude); setGeoStatus("granted");
+          if (djId) await supabase.from("djs").update({ ...updatePayload, latitude: pos.coords.latitude, longitude: pos.coords.longitude, location_updated_at: new Date().toISOString() }).eq("id", djId);
+        },
+        async () => {
+          setGeoStatus("denied");
+          if (djId) await supabase.from("djs").update(updatePayload).eq("id", djId);
+        },
         { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
       );
+    } else {
+      setGeoStatus("none");
+      if (djId) await supabase.from("djs").update(updatePayload).eq("id", djId);
     }
-    if (!goingLive) setGeoStatus("none");
   };
 
   const handleStripeConnect = async () => {
