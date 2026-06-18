@@ -104,6 +104,11 @@ export default function DashboardPage() {
   const [newEventDate, setNewEventDate] = useState("");
   const [newEventTime, setNewEventTime] = useState("");
   const [newEventDesc, setNewEventDesc] = useState("");
+  const [newEventAddress, setNewEventAddress] = useState("");
+  const [newEventFlyer, setNewEventFlyer] = useState("");
+  const [newEventHighlight, setNewEventHighlight] = useState("");
+  const [newEventHighlights, setNewEventHighlights] = useState<string[]>([]);
+  const [uploadingFlyer, setUploadingFlyer] = useState(false);
   const [addingEvent, setAddingEvent] = useState(false);
   const [chartRange, setChartRange] = useState<"7d"|"30d"|"ytd"|"1y"|"5y">("7d");
 
@@ -359,10 +364,14 @@ export default function DashboardPage() {
     const { data, error } = await supabase.from("dj_events").insert({
       dj_id: djId, venue_name: newEventVenue.trim(), event_date: newEventDate,
       start_time: newEventTime || null, description: newEventDesc.trim() || null,
+      address: newEventAddress.trim() || null,
+      flyer_url: newEventFlyer || null,
+      highlight_urls: newEventHighlights.length > 0 ? newEventHighlights : null,
     }).select().single();
     if (!error && data) {
       setEvents(prev => [...prev, data].sort((a, b) => a.event_date.localeCompare(b.event_date)));
       setNewEventVenue(""); setNewEventDate(""); setNewEventTime(""); setNewEventDesc("");
+      setNewEventAddress(""); setNewEventFlyer(""); setNewEventHighlight(""); setNewEventHighlights([]);
     }
     setAddingEvent(false);
   };
@@ -985,7 +994,7 @@ export default function DashboardPage() {
 
               <div className="border-t border-white/5 pt-4 space-y-3">
                 <div className="grid grid-cols-2 gap-3">
-                  <input type="text" value={newEventVenue} onChange={(e) => setNewEventVenue(e.target.value)} placeholder="Venue or event name"
+                  <input type="text" value={newEventVenue} onChange={(e) => setNewEventVenue(e.target.value)} placeholder="Venue or event name *"
                     className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition" />
                   <input type="date" value={newEventDate} onChange={(e) => setNewEventDate(e.target.value)}
                     className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition" />
@@ -995,6 +1004,59 @@ export default function DashboardPage() {
                     className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition" />
                   <input type="text" value={newEventDesc} onChange={(e) => setNewEventDesc(e.target.value)} placeholder="Note (optional)"
                     className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition" />
+                </div>
+                <input type="text" value={newEventAddress} onChange={(e) => setNewEventAddress(e.target.value)} placeholder="Address (optional)"
+                  className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition" />
+                <div>
+                  <p className="text-xs uppercase tracking-widest text-gray-600 mb-2">Event Flyer / Artwork</p>
+                  <div className="flex gap-2 items-center">
+                    {newEventFlyer && <img src={newEventFlyer} alt="flyer" className="w-12 h-12 rounded-xl object-cover flex-shrink-0" />}
+                    <label className="flex-1 cursor-pointer">
+                      <span className="w-full block text-center py-2.5 rounded-xl text-xs font-black tracking-widest uppercase transition"
+                        style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: uploadingFlyer ? "#00897B" : "#9CA3AF" }}>
+                        {uploadingFlyer ? "UPLOADING..." : newEventFlyer ? "CHANGE FLYER" : "UPLOAD FLYER"}
+                      </span>
+                      <input type="file" accept="image/*" className="hidden" disabled={uploadingFlyer} onChange={async (e) => {
+                        const file = e.target.files?.[0]; if (!file || !djId) return;
+                        setUploadingFlyer(true);
+                        const ext = file.name.split(".").pop();
+                        const path = djId + "/events/" + Date.now() + "." + ext;
+                        const { error } = await supabase.storage.from("avatars").upload(path, file, { upsert: true });
+                        if (!error) {
+                          const { data: urlData } = supabase.storage.from("avatars").getPublicUrl(path);
+                          setNewEventFlyer(urlData.publicUrl);
+                        }
+                        setUploadingFlyer(false);
+                      }} />
+                    </label>
+                  </div>
+                </div>
+                <div>
+                  <p className="text-xs uppercase tracking-widest text-gray-600 mb-2">Video Highlights (YouTube / Instagram / TikTok)</p>
+                  <div className="flex gap-2">
+                    <input type="text" value={newEventHighlight} onChange={(e) => setNewEventHighlight(e.target.value)} placeholder="Paste a video URL"
+                      className="flex-1 bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition" />
+                    <button type="button" onClick={() => {
+                      if (newEventHighlight.trim() && newEventHighlights.length < 5) {
+                        setNewEventHighlights(prev => [...prev, newEventHighlight.trim()]);
+                        setNewEventHighlight("");
+                      }
+                    }} disabled={!newEventHighlight.trim() || newEventHighlights.length >= 5}
+                      className="px-4 rounded-xl font-black text-xs text-white transition disabled:opacity-30 flex-shrink-0"
+                      style={{ background: BRAND }}>
+                      ADD
+                    </button>
+                  </div>
+                  {newEventHighlights.length > 0 && (
+                    <div className="mt-2 space-y-1">
+                      {newEventHighlights.map((url, i) => (
+                        <div key={i} className="flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "rgba(255,255,255,0.03)" }}>
+                          <p className="text-xs text-gray-500 truncate flex-1">{url}</p>
+                          <button onClick={() => setNewEventHighlights(prev => prev.filter((_, j) => j !== i))} className="text-gray-600 hover:text-red-400 text-sm flex-shrink-0">×</button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <button onClick={handleAddEvent} disabled={addingEvent || !newEventVenue.trim() || !newEventDate}
                   className="w-full py-3 rounded-xl font-black text-xs tracking-widest uppercase text-white transition disabled:opacity-40"
