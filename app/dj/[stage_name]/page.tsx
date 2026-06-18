@@ -251,7 +251,7 @@ export default function DJProfilePage() {
           {dj.is_live ? (
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4" style={{ background: "rgba(0,137,123,0.12)", border: "1px solid rgba(0,137,123,0.35)" }}>
               <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#00897B", animation: "pulse-glow 1.5s ease-in-out infinite" }} />
-              <span className="text-xs font-black uppercase tracking-widest" style={{ color: "#00897B" }}>{liveText}</span>
+              <span className="text-xs font-black uppercase tracking-widest" style={{ color: "#00897B", animation: "pulse-glow 1.5s ease-in-out infinite" }}>{liveText}</span>
             </div>
           ) : (
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
@@ -289,7 +289,7 @@ export default function DJProfilePage() {
         <div className="mt-6 pt-6 border-t border-white/5 flex items-center justify-center gap-2">
           <button onClick={() => setInlineBookingOpen(true)}
             className="text-xs font-black uppercase tracking-widest transition"
-            style={{ color: "#00897B", animation: dj.is_live ? "pulse-glow 1.5s ease-in-out infinite" : "none" }}>
+            style={{ color: "#00897B" }}>
             Book Me
           </button>
           {events.length > 0 && (
