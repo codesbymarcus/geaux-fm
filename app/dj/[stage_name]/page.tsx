@@ -41,6 +41,7 @@ export default function DJProfilePage() {
   const [events, setEvents] = useState<any[]>([]);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<any>(null);
+  const [isOwnProfile, setIsOwnProfile] = useState(false);
   const [inlineBookingOpen, setInlineBookingOpen] = useState(false);
   const [menuBookingOpen, setMenuBookingOpen] = useState(false);
 
@@ -69,6 +70,7 @@ export default function DJProfilePage() {
     async function loadFavorite() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
+      setIsOwnProfile(user.id === djId);
       const { data: favs } = await supabase.from("patron_favorites").select("dj_id").eq("patron_id", user.id);
       if (favs) {
         setFavoriteCount(favs.length);
@@ -369,8 +371,19 @@ export default function DJProfilePage() {
                 <p className="text-sm text-white">{selectedEvent.description}</p>
               </div>
             )}
+            {isOwnProfile && (
+              <button onClick={async () => {
+                await supabase.from("dj_events").delete().eq("id", selectedEvent.id);
+                setEvents(prev => prev.filter(e => e.id !== selectedEvent.id));
+                setSelectedEvent(null);
+              }}
+                className="w-full py-3 rounded-xl font-black text-xs tracking-widest uppercase transition mt-4"
+                style={{ background: "rgba(248,113,113,0.08)", border: "1px solid rgba(248,113,113,0.2)", color: "#f87171" }}>
+                Delete Show
+              </button>
+            )}
             <button onClick={() => setSelectedEvent(null)}
-              className="w-full py-3 rounded-xl font-black text-xs tracking-widest uppercase text-white transition mt-4"
+              className="w-full py-3 rounded-xl font-black text-xs tracking-widest uppercase text-white transition mt-2"
               style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)" }}>
               CLOSE
             </button>
