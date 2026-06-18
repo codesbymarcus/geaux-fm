@@ -360,7 +360,7 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="flex gap-4 items-center">
-            {urlSlug && <a href={"/dj/" + urlSlug} target="_blank" rel="noopener noreferrer" className="text-xs text-gray-500 hover:text-white transition">View Profile</a>}
+            {urlSlug && <a href={"/dj/" + urlSlug} className="text-xs text-gray-500 hover:text-white transition">View Profile</a>}
             <button onClick={handleSignOut} className="text-xs text-gray-500 hover:text-white transition">Sign out</button>
           </div>
         </div>
