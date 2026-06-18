@@ -38,16 +38,25 @@ export default function BookingModal({ djId, djName, djSlug, onClose }: {
     setSubmitting(true); setError("");
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      await supabase.from("booking_requests").insert({
+      const { error: insertError } = await supabase.from("booking_requests").insert({
         dj_id: djId, patron_id: user?.id || null, event_type: eventType,
-        event_date: eventDate, start_time: startTime, hours: parseInt(hours),
-        location, guest_count: parseInt(guestCount) || null, vibe: vibe.join(", "),
-        budget: parseFloat(budget) || null, notes, contact_name: contactName,
-        contact_email: contactEmail, contact_phone: contactPhone, status: "pending",
+        event_date: eventDate, start_time: startTime || null, hours: parseInt(hours) || null,
+        location, guest_count: parseInt(guestCount) || null, vibe: vibe.join(", ") || null,
+        budget: parseFloat(budget) || null, notes: notes || null, contact_name: contactName,
+        contact_email: contactEmail, contact_phone: contactPhone || null, status: "pending",
         is_public: isPublic,
       });
+      if (insertError) {
+        console.error("Booking insert failed:", insertError);
+        setError(insertError.message || "Something went wrong. Please try again.");
+        setSubmitting(false);
+        return;
+      }
       setStep("success");
-    } catch { setError("Something went wrong. Please try again."); }
+    } catch (e) {
+      console.error("Booking submit exception:", e);
+      setError("Something went wrong. Please try again.");
+    }
     setSubmitting(false);
   };
 
