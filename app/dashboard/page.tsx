@@ -206,6 +206,24 @@ export default function DashboardPage() {
     return () => { supabase.removeChannel(channel); };
   }, [djId]);
 
+  useEffect(() => {
+    if (!djId) return;
+    const bookingsChannel = supabase.channel("booking_requests_realtime")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "booking_requests", filter: "dj_id=eq." + djId }, (payload) => {
+        setBookings((prev) => [payload.new as any, ...prev]);
+      })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "booking_requests", filter: "dj_id=eq." + djId }, (payload) => {
+        const updated = payload.new as any;
+        setBookings((prev) => prev.map((b) => (b.id === updated.id ? updated : b)));
+      })
+      .subscribe();
+    const bookingsPoll = setInterval(async () => {
+      const { data } = await supabase.from("booking_requests").select("*").eq("dj_id", djId).order("created_at", { ascending: false });
+      if (data) setBookings(data);
+    }, 5000);
+    return () => { supabase.removeChannel(bookingsChannel); clearInterval(bookingsPoll); };
+  }, [djId]);
+
   const handleToggleLive = async () => {
     const goingLive = !isLive;
     setIsLive(goingLive);
