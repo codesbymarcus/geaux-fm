@@ -41,6 +41,7 @@ export default function DJProfilePage() {
   const [events, setEvents] = useState<any[]>([]);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<any>(null);
+  const [inlineBookingOpen, setInlineBookingOpen] = useState(false);
   const [menuBookingOpen, setMenuBookingOpen] = useState(false);
 
   useEffect(() => {
@@ -285,13 +286,26 @@ export default function DJProfilePage() {
           <TipModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
         </div>
 
-        <div className="mt-6 pt-6 border-t border-white/5 flex justify-center">
-          <BookingModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
+        <div className="mt-6 pt-6 border-t border-white/5 flex items-center justify-center gap-2">
+          <button onClick={() => setInlineBookingOpen(true)}
+            className="text-xs font-black uppercase tracking-widest transition"
+            style={{ color: "#00897B", animation: "pulse-glow 1.5s ease-in-out infinite" }}>
+            Book Me
+          </button>
+          {events.length > 0 && (
+            <>
+              <span className="text-gray-700 text-xs">/</span>
+              <span className="text-xs font-black uppercase tracking-widest text-gray-500">Upcoming Shows</span>
+            </>
+          )}
         </div>
 
+        {inlineBookingOpen && (
+          <BookingModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} onClose={() => setInlineBookingOpen(false)} />
+        )}
+
         {events.length > 0 && (
-          <div className="mt-6 pt-6 border-t border-white/5">
-            <p className="text-xs uppercase tracking-widest text-gray-700 text-center mb-4">Upcoming Shows</p>
+          <div className="mt-4">
             <div className="max-w-sm mx-auto divide-y divide-white/5" style={{ maxHeight: "186px", overflowY: events.length > 3 ? "auto" : "visible" }}>
               {events.map((ev) => (
                 <button key={ev.id} onClick={() => setSelectedEvent(ev)}
