@@ -472,12 +472,26 @@ export default function DashboardPage() {
                       )}
                     </div>
                     <div className="relative">
-                      <input type="text" value={nowPlaying}
-                        onChange={(e) => setNowPlaying(e.target.value)}
-                        onFocus={() => setNowPlayingFocused(true)}
-                        onBlur={() => setTimeout(() => setNowPlayingFocused(false), 150)}
-                        placeholder="Search a song — e.g. Levels"
-                        className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-white/25 transition" />
+                      <div className="flex gap-2">
+                        <input type="text" value={nowPlaying}
+                          onChange={(e) => setNowPlaying(e.target.value)}
+                          onFocus={() => setNowPlayingFocused(true)}
+                          onBlur={() => setTimeout(() => setNowPlayingFocused(false), 150)}
+                          placeholder="Search a song — e.g. Levels"
+                          className="flex-1 bg-black border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-white/25 transition" />
+                        <button type="button"
+                          onClick={async () => {
+                            if (!nowPlaying.trim() || !djId) return;
+                            setNowPlayingFocused(false);
+                            setNowPlayingResults([]);
+                            await supabase.from("djs").update({ now_playing: nowPlaying.trim(), now_playing_art: null }).eq("id", djId);
+                          }}
+                          disabled={!nowPlaying.trim()}
+                          className="px-4 rounded-xl font-black text-xs tracking-widest uppercase text-white transition disabled:opacity-30 flex-shrink-0"
+                          style={{ background: BRAND }}>
+                          ▶ PLAY
+                        </button>
+                      </div>
                       {nowPlayingFocused && nowPlaying.trim().length >= 2 && (nowPlayingSearching || nowPlayingResults.length > 0) && (
                         <div className="absolute left-0 right-0 mt-1 rounded-xl overflow-hidden z-20 max-h-64 overflow-y-auto" style={{ background: "#111", border: "1px solid rgba(255,255,255,0.1)" }}>
                           {nowPlayingSearching ? (
