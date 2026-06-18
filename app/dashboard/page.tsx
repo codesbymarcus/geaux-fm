@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
@@ -63,6 +63,10 @@ export default function DashboardPage() {
   const [isLive, setIsLive] = useState(false);
   const [currentVenue, setCurrentVenue] = useState("");
   const [nowPlaying, setNowPlaying] = useState("");
+  const [nowPlayingResults, setNowPlayingResults] = useState<any[]>([]);
+  const [nowPlayingSearching, setNowPlayingSearching] = useState(false);
+  const [nowPlayingFocused, setNowPlayingFocused] = useState(false);
+  const [nowPlayingJustSelected, setNowPlayingJustSelected] = useState(false);
   const [genres, setGenres] = useState<string[]>([]);
   const [newGenre, setNewGenre] = useState("");
   const [instagram, setInstagram] = useState("");
@@ -174,6 +178,22 @@ export default function DashboardPage() {
     }
     loadProfile();
   }, []);
+
+  useEffect(() => {
+    if (nowPlayingJustSelected) { setNowPlayingJustSelected(false); return; }
+    if (nowPlaying.trim().length < 2) { setNowPlayingResults([]); return; }
+    const t = setTimeout(async () => {
+      setNowPlayingSearching(true);
+      try {
+        const res = await fetch("/api/spotify/search?q=" + encodeURIComponent(nowPlaying.trim()) + "&type=track");
+        const data = await res.json();
+        const tracks = (data?.tracks?.items || []).sort((a: any, b: any) => b.popularity - a.popularity).slice(0, 8);
+        setNowPlayingResults(tracks);
+      } catch {}
+      setNowPlayingSearching(false);
+    }, 350);
+    return () => clearTimeout(t);
+  }, [nowPlaying]);
 
   useEffect(() => {
     if (!djId) return;
@@ -439,8 +459,43 @@ export default function DashboardPage() {
                         </button>
                       )}
                     </div>
-                    <input type="text" value={nowPlaying} onChange={(e) => setNowPlaying(e.target.value)} placeholder="e.g. Levels — Avicii" className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-white/25 transition" />
-                    <p className="text-xs text-gray-700 mt-1">Shows live on your profile page · auto-updates when you hit Playing Now</p>
+                    <div className="relative">
+                      <input type="text" value={nowPlaying}
+                        onChange={(e) => setNowPlaying(e.target.value)}
+                        onFocus={() => setNowPlayingFocused(true)}
+                        onBlur={() => setTimeout(() => setNowPlayingFocused(false), 150)}
+                        placeholder="Search a song — e.g. Levels"
+                        className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-white/25 transition" />
+                      {nowPlayingFocused && nowPlaying.trim().length >= 2 && (nowPlayingSearching || nowPlayingResults.length > 0) && (
+                        <div className="absolute left-0 right-0 mt-1 rounded-xl overflow-hidden z-20 max-h-64 overflow-y-auto" style={{ background: "#111", border: "1px solid rgba(255,255,255,0.1)" }}>
+                          {nowPlayingSearching ? (
+                            <p className="text-xs text-gray-600 px-4 py-3">Searching...</p>
+                          ) : (
+                            nowPlayingResults.map((track: any) => (
+                              <button key={track.id} type="button"
+                                onClick={async () => {
+                                  const artistNames = (track.artists || []).map((a: any) => a.name).join(", ");
+                                  const text = track.name + " — " + artistNames;
+                                  const art = track.album?.images?.[0]?.url || null;
+                                  setNowPlayingJustSelected(true);
+                                  setNowPlaying(text);
+                                  setNowPlayingResults([]);
+                                  setNowPlayingFocused(false);
+                                  if (djId) await supabase.from("djs").update({ now_playing: text, now_playing_art: art }).eq("id", djId);
+                                }}
+                                className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-white/5 transition border-t border-white/5 first:border-t-0">
+                                {track.album?.images?.[2]?.url ? <img src={track.album.images[2].url} alt="" className="w-9 h-9 rounded-lg flex-shrink-0" /> : <div className="w-9 h-9 rounded-lg bg-zinc-800 flex-shrink-0" />}
+                                <div className="min-w-0">
+                                  <p className="text-sm font-black text-white truncate">{track.name}</p>
+                                  <p className="text-xs text-gray-500 truncate">{(track.artists || []).map((a: any) => a.name).join(", ")}</p>
+                                </div>
+                              </button>
+                            ))
+                          )}
+                        </div>
+                      )}
+                    </div>
+                    <p className="text-xs text-gray-700 mt-1">Search and select a song · saves instantly with album art</p>
                   </div>
                 )}
               </div>
