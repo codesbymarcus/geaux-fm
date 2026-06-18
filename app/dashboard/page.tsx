@@ -326,7 +326,7 @@ export default function DashboardPage() {
     { id: "live", label: "Live", dot: isLive },
     { id: "money", label: "Money" },
     { id: "history", label: "History" },
-    { id: "bookings", label: "Bookings", dot: bookings.length > 0 },
+    { id: "bookings", label: "Bookings", dot: bookings.some(b => b.status === "pending") },
     { id: "profile", label: "Profile" },
     { id: "settings", label: "Settings" },
   ];
