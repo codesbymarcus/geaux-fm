@@ -189,7 +189,6 @@ export default function BookingModal({ djId, djName, djSlug, onClose }: {
         )}
         {step === "success" && (
           <div className="p-8 text-center">
-            <div className="text-5xl mb-4">🎤</div>
             <h2 className="text-2xl font-black text-white mb-2">Request Sent!</h2>
             <p className="text-gray-500 text-sm mb-2">{djName} has been notified and will get back to you soon.</p>
             <p className="text-xs text-gray-700 mb-8">Check your email for confirmation details.</p>
