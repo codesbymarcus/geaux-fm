@@ -289,7 +289,7 @@ export default function DJProfilePage() {
         <div className="mt-6 pt-6 border-t border-white/5 flex items-center justify-center gap-2">
           <button onClick={() => setInlineBookingOpen(true)}
             className="text-xs font-black uppercase tracking-widest transition"
-            style={{ color: "#00897B", animation: "pulse-glow 1.5s ease-in-out infinite" }}>
+            style={{ color: "#00897B", animation: dj.is_live ? "pulse-glow 1.5s ease-in-out infinite" : "none" }}>
             Book Me
           </button>
           {events.length > 0 && (
