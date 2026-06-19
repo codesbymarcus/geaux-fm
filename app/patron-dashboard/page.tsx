@@ -54,6 +54,7 @@ export default function PatronDashboard() {
   const [saveMessage, setSaveMessage] = useState("");
   const [activeTab, setActiveTab] = useState<"activity" | "bookings" | "gifts" | "explore" | "settings">("activity");
   const [patronBookings, setPatronBookings] = useState<any[]>([]);
+  const [confirmModal, setConfirmModal] = useState<{ message: string; onConfirm: () => void } | null>(null);
   const [bookingSearch, setBookingSearch] = useState("");
   const [globeLoaded, setGlobeLoaded] = useState(false);
   const [djSearch, setDjSearch] = useState("");
@@ -519,12 +520,16 @@ export default function PatronDashboard() {
                   placeholder="Search by DJ, event type, or location..."
                   className="flex-1 bg-black border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-white/25 transition" />
                 <button onClick={async () => {
-                  if (!window.confirm("Clear all cancelled and declined bookings from your history?")) return;
-                  const toDelete = patronBookings.filter(b => b.status === "cancelled" || b.status === "declined");
-                  for (const b of toDelete) {
-                    await supabase.from("booking_requests").delete().eq("id", b.id);
-                  }
-                  setPatronBookings(prev => prev.filter(b => b.status !== "cancelled" && b.status !== "declined"));
+                  setConfirmModal({
+                    message: "Clear all cancelled and declined bookings?",
+                    onConfirm: async () => {
+                      const toDelete = patronBookings.filter(b => b.status === "cancelled" || b.status === "declined");
+                      for (const b of toDelete) {
+                        await supabase.from("booking_requests").delete().eq("id", b.id);
+                      }
+                      setPatronBookings(prev => prev.filter(b => b.status !== "cancelled" && b.status !== "declined"));
+                    }
+                  });
                 }} className="px-4 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase transition flex-shrink-0"
                   style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "#6B7280" }}>
                   Clear
@@ -597,14 +602,15 @@ export default function PatronDashboard() {
                       const now = new Date();
                       const hoursUntilEvent = (eventDate.getTime() - now.getTime()) / (1000 * 60 * 60);
                       const within72hrs = hoursUntilEvent <= 72 && hoursUntilEvent > 0;
-                      const confirmed = window.confirm(
-                        within72hrs
+                      setConfirmModal({
+                        message: within72hrs
                           ? "⚠️ This event is within 72 hours. Cancelling now means you forfeit your deposit. Are you sure?"
-                          : "Are you sure you want to cancel this booking?"
-                      );
-                      if (!confirmed) return;
-                      await supabase.from("booking_requests").update({ status: "cancelled" }).eq("id", b.id);
-                      setPatronBookings(prev => prev.map(x => x.id === b.id ? { ...x, status: "cancelled" } : x));
+                          : "Are you sure you want to cancel this booking?",
+                        onConfirm: async () => {
+                          await supabase.from("booking_requests").update({ status: "cancelled" }).eq("id", b.id);
+                          setPatronBookings(prev => prev.map(x => x.id === b.id ? { ...x, status: "cancelled" } : x));
+                        }
+                      });
                     }}
                       className="w-full py-2.5 rounded-xl font-black text-xs tracking-widest uppercase transition mt-1"
                       style={{ background: "rgba(248,113,113,0.08)", border: "1px solid rgba(248,113,113,0.2)", color: "#f87171" }}>
@@ -814,6 +820,17 @@ export default function PatronDashboard() {
       />
     )}
     {activeDJ && modalType === "tip" && (
+      {confirmModal && (
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center px-6" onClick={() => setConfirmModal(null)}>
+          <div className="bg-[#0a0a0a] border border-white/10 rounded-2xl p-6 w-full max-w-sm space-y-4" onClick={e => e.stopPropagation()}>
+            <p className="text-white font-black text-base text-center">{confirmModal.message}</p>
+            <div className="flex gap-3">
+              <button onClick={() => setConfirmModal(null)} className="flex-1 py-3 rounded-xl font-black text-xs tracking-widest uppercase transition" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "#6B7280" }}>Cancel</button>
+              <button onClick={() => { confirmModal.onConfirm(); setConfirmModal(null); }} className="flex-1 py-3 rounded-xl font-black text-xs tracking-widest uppercase transition" style={{ background: "rgba(248,113,113,0.12)", border: "1px solid rgba(248,113,113,0.3)", color: "#f87171" }}>Confirm</button>
+            </div>
+          </div>
+        </div>
+      )}
       <TipModal
         djId={activeDJ.id}
         djName={activeDJ.name}
