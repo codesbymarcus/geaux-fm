@@ -89,11 +89,15 @@ export default function PatronDashboard() {
 
       const { data: bookingById } = await supabase.from("booking_requests").select("*, djs(stage_name, url_slug)").eq("patron_id", user.id).order("created_at", { ascending: false });
       const patronEmail = user.email;
-      const { data: bookingByEmail } = patronEmail
+      console.log("Patron user.id:", user.id, "email:", patronEmail);
+      console.log("Bookings by id:", bookingById);
+      const { data: bookingByEmail, error: emailErr } = patronEmail
         ? await supabase.from("booking_requests").select("*, djs(stage_name, url_slug)").eq("contact_email", patronEmail).is("patron_id", null).order("created_at", { ascending: false })
-        : { data: [] };
+        : { data: [], error: null };
+      console.log("Bookings by email:", bookingByEmail, "error:", emailErr);
       const allBookings = [...(bookingById || []), ...(bookingByEmail || [])];
       const uniqueBookings = allBookings.filter((b, i, arr) => arr.findIndex(x => x.id === b.id) === i);
+      console.log("Total bookings:", uniqueBookings.length);
       setPatronBookings(uniqueBookings);
 
       const { data: favData } = await supabase.from("patron_favorites").select("djs(stage_name,url_slug,avatar_url)").eq("patron_id", user.id);
