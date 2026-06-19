@@ -576,12 +576,22 @@ export default function DashboardPage() {
             <div>
               <div className="flex items-center justify-between mb-3">
                 <p className="text-xs uppercase tracking-widest text-gray-500">Incoming Requests</p>
-                {pendingCount > 0 && (
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: BRAND }} />
-                    <span className="text-xs font-black uppercase tracking-widest" style={{ color: BRAND }}>{pendingCount} new</span>
-                  </div>
-                )}
+                <div className="flex items-center gap-3">
+                  {pendingCount > 0 && (
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: BRAND }} />
+                      <span className="text-xs font-black uppercase tracking-widest" style={{ color: BRAND }}>{pendingCount} new</span>
+                    </div>
+                  )}
+                  {requests.some(r => r.status === "pending") && (
+                    <button onClick={() => setConfirmModal({
+                      message: "Clear all pending requests?",
+                      onConfirm: () => handleClearByStatus("pending")
+                    })} className="text-xs font-black tracking-widest uppercase transition" style={{ color: "#4B5563" }}>
+                      Clear Pending
+                    </button>
+                  )}
+                </div>
               </div>
               <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
                 {requests.length === 0 ? (
