@@ -90,6 +90,9 @@ export default function PatronDashboard() {
       const { data: bookingData } = await supabase.from("booking_requests").select("*, djs(stage_name, url_slug)").eq("patron_id", user.id).order("created_at", { ascending: false });
       if (bookingData) setPatronBookings(bookingData);
 
+      const { data: bookingData } = await supabase.from("booking_requests").select("*, djs(stage_name, url_slug)").eq("patron_id", user.id).order("created_at", { ascending: false });
+      if (bookingData) setPatronBookings(bookingData);
+
       const { data: favData } = await supabase.from("patron_favorites").select("djs(stage_name,url_slug,avatar_url)").eq("patron_id", user.id);
       if (favData) {
         setFavorites(favData.map((f: any) => ({ name: f.djs?.stage_name, slug: f.djs?.url_slug, avatar: f.djs?.avatar_url || undefined })).filter((f: any) => f.name));
@@ -123,9 +126,6 @@ export default function PatronDashboard() {
       // Also refresh live DJs
       const { data: djData } = await supabase.from("djs").select("id,stage_name,url_slug,current_venue,avatar_url,now_playing,latitude,longitude").eq("is_live", true).limit(10);
       if (djData) setLiveDJs(djData);
-
-      const { data: bookingData } = await supabase.from("booking_requests").select("*, djs(stage_name, url_slug)").eq("patron_id", user.id).order("created_at", { ascending: false });
-      if (bookingData) setPatronBookings(bookingData);
     }, 2000);
     return () => { supabase.removeChannel(channel); clearInterval(poll); };
   }, [patron]);
