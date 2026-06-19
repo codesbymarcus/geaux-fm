@@ -88,8 +88,7 @@ export default function PatronDashboard() {
       if (djData) setLiveDJs(djData);
 
       const { data: bookingById } = await supabase.from("booking_requests").select("*, djs(stage_name, url_slug)").eq("patron_id", user.id).order("created_at", { ascending: false });
-      const { data: patronEmailData } = await supabase.from("patrons").select("email").eq("id", user.id).single();
-      const patronEmail = patronEmailData?.email || user.email;
+      const patronEmail = user.email;
       const { data: bookingByEmail } = patronEmail
         ? await supabase.from("booking_requests").select("*, djs(stage_name, url_slug)").eq("contact_email", patronEmail).is("patron_id", null).order("created_at", { ascending: false })
         : { data: [] };
