@@ -87,8 +87,15 @@ export default function PatronDashboard() {
       const { data: djData } = await supabase.from("djs").select("id,stage_name,url_slug,current_venue,avatar_url,now_playing,latitude,longitude").eq("is_live", true).limit(10);
       if (djData) setLiveDJs(djData);
 
-      const { data: bookingData } = await supabase.from("booking_requests").select("*, djs(stage_name, url_slug)").eq("patron_id", user.id).order("created_at", { ascending: false });
-      if (bookingData) setPatronBookings(bookingData);
+      const { data: bookingById } = await supabase.from("booking_requests").select("*, djs(stage_name, url_slug)").eq("patron_id", user.id).order("created_at", { ascending: false });
+      const { data: patronEmailData } = await supabase.from("patrons").select("email").eq("id", user.id).single();
+      const patronEmail = patronEmailData?.email || user.email;
+      const { data: bookingByEmail } = patronEmail
+        ? await supabase.from("booking_requests").select("*, djs(stage_name, url_slug)").eq("contact_email", patronEmail).is("patron_id", null).order("created_at", { ascending: false })
+        : { data: [] };
+      const allBookings = [...(bookingById || []), ...(bookingByEmail || [])];
+      const uniqueBookings = allBookings.filter((b, i, arr) => arr.findIndex(x => x.id === b.id) === i);
+      setPatronBookings(uniqueBookings);
 
       const { data: favData } = await supabase.from("patron_favorites").select("djs(stage_name,url_slug,avatar_url)").eq("patron_id", user.id);
       if (favData) {
