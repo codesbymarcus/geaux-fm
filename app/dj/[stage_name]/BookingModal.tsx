@@ -37,14 +37,8 @@ export default function BookingModal({ djId, djName, djSlug, onClose }: {
     }
     setSubmitting(true); setError("");
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      let patronId: string | null = null;
-      if (user?.id) {
-        const { data: patronCheck } = await supabase.from("patrons").select("id").eq("id", user.id).single();
-        if (patronCheck) patronId = user.id;
-      }
       const { error: insertError } = await supabase.from("booking_requests").insert({
-        dj_id: djId, patron_id: patronId, event_type: eventType,
+        dj_id: djId, event_type: eventType,
         event_date: eventDate, start_time: startTime || null, hours: parseInt(hours) || null,
         location, guest_count: parseInt(guestCount) || null, vibe: vibe.join(", ") || null,
         budget: parseFloat(budget) || null, notes: notes || null, contact_name: contactName,
