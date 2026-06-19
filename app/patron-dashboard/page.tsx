@@ -48,6 +48,7 @@ export default function PatronDashboard() {
   const [loading, setLoading] = useState(true);
   const [patron, setPatron] = useState<PatronProfile | null>(null);
   const [requests, setRequests] = useState<SongRequest[]>([]);
+  const [requestFilter, setRequestFilter] = useState<"all" | "pending" | "played" | "declined">("all");
   const [liveDJs, setLiveDJs] = useState<LiveDJ[]>([]);
   const [displayName, setDisplayName] = useState("");
   const [saving, setSaving] = useState(false);
@@ -468,7 +469,33 @@ export default function PatronDashboard() {
 
             {/* Recent Requests */}
             <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
-              <p className="text-xs uppercase tracking-widest text-gray-600 px-5 pt-5 pb-3">Your Request History</p>
+              <div className="flex items-center justify-between px-5 pt-5 pb-3">
+                <p className="text-xs uppercase tracking-widest text-gray-600">Your Request History</p>
+                {requests.length > 0 && (
+                  <button onClick={() => setConfirmModal({
+                    message: "Clear all played and declined requests?",
+                    onConfirm: async () => {
+                      const patron = (await supabase.auth.getUser()).data.user;
+                      if (!patron) return;
+                      await supabase.from("song_requests").delete().eq("patron_id", patron.id).in("status", ["played", "declined"]);
+                      setRequests(prev => prev.filter(r => r.status !== "played" && r.status !== "declined"));
+                    }
+                  })} className="text-xs font-black tracking-widest uppercase transition" style={{ color: "#4B5563" }}>
+                    Clear
+                  </button>
+                )}
+              </div>
+              {requests.length > 0 && (
+                <div className="flex gap-2 px-5 pb-3 overflow-x-auto">
+                  {(["all", "pending", "played", "declined"] as const).map(f => (
+                    <button key={f} onClick={() => setRequestFilter(f)}
+                      className="px-3 py-1.5 rounded-lg font-black text-xs tracking-widest uppercase flex-shrink-0 transition"
+                      style={{ background: requestFilter === f ? "rgba(0,137,123,0.15)" : "rgba(255,255,255,0.04)", color: requestFilter === f ? "#00897B" : "#6B7280", border: requestFilter === f ? "1px solid rgba(0,137,123,0.3)" : "1px solid rgba(255,255,255,0.06)" }}>
+                      {f}
+                    </button>
+                  ))}
+                </div>
+              )}
               {requests.length === 0 ? (
                 <div className="text-center py-12 px-5">
                   <p className="text-4xl mb-4">🎵</p>
@@ -480,7 +507,7 @@ export default function PatronDashboard() {
                 </div>
               ) : (
                 <div className="divide-y divide-white/5 max-h-96 overflow-y-auto">
-                  {requests.map(req => (
+                  {requests.filter(req => requestFilter === "all" || req.status === requestFilter).map(req => (
                     <div key={req.id} className="flex items-center justify-between px-5 py-3.5" style={{ opacity: req.status === "declined" ? 0.35 : 1 }}>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-black truncate" style={{ color: req.status === "declined" ? "#6B7280" : "white", textDecoration: req.status === "declined" ? "line-through" : "none" }}>{req.song_title}</p>
