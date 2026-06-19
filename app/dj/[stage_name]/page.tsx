@@ -359,6 +359,11 @@ export default function DJProfilePage() {
               </div>
               <button onClick={() => setSelectedEvent(null)} className="text-gray-500 hover:text-white text-2xl leading-none ml-4 flex-shrink-0">×</button>
             </div>
+            {selectedEvent.flyer_url && (
+              <div className="mb-3 rounded-xl overflow-hidden">
+                <img src={selectedEvent.flyer_url} alt="Event flyer" className="w-full object-cover rounded-xl" style={{ maxHeight: "280px" }} />
+              </div>
+            )}
             {selectedEvent.start_time && (
               <div className="rounded-xl p-3 mb-3" style={{ background: "rgba(255,255,255,0.03)" }}>
                 <p className="text-xs uppercase tracking-widest text-gray-600 mb-1">Start Time</p>
