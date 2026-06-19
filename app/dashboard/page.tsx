@@ -92,6 +92,7 @@ export default function DashboardPage() {
   const [loyalPatrons, setLoyalPatrons] = useState<LoyalPatron[]>([]);
   const [allRequests, setAllRequests] = useState<SongRequest[]>([]);
   const [clearingHistory, setClearingHistory] = useState(false);
+  const [confirmModal, setConfirmModal] = useState<{ message: string; onConfirm: () => void } | null>(null);
   const [requestSearch, setRequestSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
   const [showFilters, setShowFilters] = useState(false);
@@ -1468,6 +1469,17 @@ export default function DashboardPage() {
         </div>
       )}
 
+      {confirmModal && (
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center px-6" onClick={() => setConfirmModal(null)}>
+          <div className="bg-[#0a0a0a] border border-white/10 rounded-2xl p-6 w-full max-w-sm space-y-4" onClick={e => e.stopPropagation()}>
+            <p className="text-white font-black text-base text-center">{confirmModal.message}</p>
+            <div className="flex gap-3">
+              <button onClick={() => setConfirmModal(null)} className="flex-1 py-3 rounded-xl font-black text-xs tracking-widest uppercase transition" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "#6B7280" }}>Cancel</button>
+              <button onClick={() => { confirmModal.onConfirm(); setConfirmModal(null); }} className="flex-1 py-3 rounded-xl font-black text-xs tracking-widest uppercase transition" style={{ background: "rgba(248,113,113,0.12)", border: "1px solid rgba(248,113,113,0.3)", color: "#f87171" }}>Confirm</button>
+            </div>
+          </div>
+        </div>
+      )}
       {/* Bottom Bar */}
       <div className="fixed bottom-0 left-0 right-0 bg-black py-4 px-6 border-t border-white/5 z-10">
         <div className="max-w-3xl mx-auto flex items-center justify-between gap-4">
