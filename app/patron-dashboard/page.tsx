@@ -527,10 +527,10 @@ export default function PatronDashboard() {
                       <p className="text-xs text-gray-500 mt-0.5">{new Date(b.event_date).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</p>
                     </div>
                     <span className="text-xs font-black px-3 py-1.5 rounded-full flex-shrink-0" style={{
-                      background: b.status === "accepted" ? "rgba(0,137,123,0.2)" : b.status === "declined" ? "rgba(248,113,113,0.1)" : "rgba(250,199,117,0.15)",
-                      color: b.status === "accepted" ? "#00897B" : b.status === "declined" ? "#f87171" : "#FAC775"
+                      background: b.status === "accepted" ? "rgba(0,137,123,0.2)" : (b.status === "declined" || b.status === "cancelled") ? "rgba(248,113,113,0.1)" : "rgba(250,199,117,0.15)",
+                      color: b.status === "accepted" ? "#00897B" : (b.status === "declined" || b.status === "cancelled") ? "#f87171" : "#FAC775"
                     }}>
-                      {b.status === "pending" ? "PENDING" : b.status.toUpperCase()}
+                      {b.status === "pending" ? "PENDING" : b.status === "cancelled" ? "CANCELLED" : b.status.toUpperCase()}
                     </span>
                   </div>
                   {b.djs && (
