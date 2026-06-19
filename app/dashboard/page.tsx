@@ -93,6 +93,8 @@ export default function DashboardPage() {
   const [allRequests, setAllRequests] = useState<SongRequest[]>([]);
   const [clearingHistory, setClearingHistory] = useState(false);
   const [confirmModal, setConfirmModal] = useState<{ message: string; onConfirm: () => void } | null>(null);
+  const [clearHistoryModal, setClearHistoryModal] = useState(false);
+  const [clearStatuses, setClearStatuses] = useState<string[]>([]);
   const [requestSearch, setRequestSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
   const [showFilters, setShowFilters] = useState(false);
@@ -894,20 +896,11 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between mb-3">
                 <p className="text-xs uppercase tracking-widest text-gray-500">Request History</p>
                 {allRequests.length > 0 && (
-                  <div className="flex gap-3">
-                    {["played", "declined", "pending"].map(s => (
-                      allRequests.some(r => r.status === s) && (
-                        <button key={s} onClick={() => setConfirmModal({
-                          message: "Clear all " + s + " requests?",
-                          onConfirm: () => handleClearByStatus(s)
-                        })} disabled={clearingHistory}
-                          className="text-xs font-black tracking-wider uppercase transition disabled:opacity-50"
-                          style={{ color: "#4B5563" }}>
-                          {s}
-                        </button>
-                      )
-                    ))}
-                  </div>
+                  <button onClick={() => setClearHistoryModal(true)} disabled={clearingHistory}
+                    className="text-xs font-black tracking-wider uppercase transition disabled:opacity-50"
+                    style={{ color: "#4B5563" }}>
+                    Clear History
+                  </button>
                 )}
               </div>
 
@@ -1476,6 +1469,50 @@ export default function DashboardPage() {
             <div className="flex gap-3">
               <button onClick={() => setConfirmModal(null)} className="flex-1 py-3 rounded-xl font-black text-xs tracking-widest uppercase transition" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "#6B7280" }}>Cancel</button>
               <button onClick={() => { confirmModal.onConfirm(); setConfirmModal(null); }} className="flex-1 py-3 rounded-xl font-black text-xs tracking-widest uppercase transition" style={{ background: "rgba(248,113,113,0.12)", border: "1px solid rgba(248,113,113,0.3)", color: "#f87171" }}>Confirm</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {clearHistoryModal && (
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center px-6" onClick={() => { setClearHistoryModal(false); setClearStatuses([]); }}>
+          <div className="bg-[#0a0a0a] border border-white/10 rounded-2xl p-6 w-full max-w-sm space-y-4" onClick={e => e.stopPropagation()}>
+            <p className="text-white font-black text-base text-center">Clear Request History</p>
+            <p className="text-xs text-gray-600 text-center">Select which requests to clear</p>
+            <div className="space-y-2">
+              {["played", "declined", "pending"].filter(s => allRequests.some(r => r.status === s)).map(s => (
+                <button key={s} onClick={() => setClearStatuses(prev => prev.includes(s) ? prev.filter(x => x !== s) : [...prev, s])}
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition"
+                  style={{ background: clearStatuses.includes(s) ? "rgba(0,137,123,0.1)" : "rgba(255,255,255,0.03)", border: clearStatuses.includes(s) ? "1px solid rgba(0,137,123,0.3)" : "1px solid rgba(255,255,255,0.08)" }}>
+                  <div className="w-4 h-4 rounded flex items-center justify-center flex-shrink-0" style={{ background: clearStatuses.includes(s) ? "#00897B" : "transparent", border: clearStatuses.includes(s) ? "1px solid #00897B" : "1px solid rgba(255,255,255,0.2)" }}>
+                    {clearStatuses.includes(s) && <span className="text-white text-xs font-black">✓</span>}
+                  </div>
+                  <span className="text-sm font-black capitalize" style={{ color: clearStatuses.includes(s) ? "white" : "#6B7280" }}>{s}</span>
+                  <span className="ml-auto text-xs text-gray-600">{allRequests.filter(r => r.status === s).length} requests</span>
+                </button>
+              ))}
+            </div>
+            <div className="flex gap-3">
+              <button onClick={() => { setClearHistoryModal(false); setClearStatuses([]); }}
+                className="flex-1 py-3 rounded-xl font-black text-xs tracking-widest uppercase transition"
+                style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "#6B7280" }}>Cancel</button>
+              <button onClick={async () => {
+                if (clearStatuses.length === 0) return;
+                setClearingHistory(true);
+                for (const s of clearStatuses) {
+                  await supabase.from("song_requests").delete().eq("dj_id", djId).eq("status", s);
+                }
+                setAllRequests(prev => prev.filter(r => !clearStatuses.includes(r.status)));
+                setRequests(prev => prev.filter(r => !clearStatuses.includes(r.status)));
+                setClearingHistory(false);
+                setSaveMessage("History cleared.");
+                setTimeout(() => setSaveMessage(""), 3000);
+                setClearHistoryModal(false);
+                setClearStatuses([]);
+              }} disabled={clearStatuses.length === 0 || clearingHistory}
+                className="flex-1 py-3 rounded-xl font-black text-xs tracking-widest uppercase transition disabled:opacity-40"
+                style={{ background: "rgba(248,113,113,0.12)", border: "1px solid rgba(248,113,113,0.3)", color: "#f87171" }}>
+                {clearingHistory ? "Clearing..." : "Clear"}
+              </button>
             </div>
           </div>
         </div>
