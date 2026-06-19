@@ -49,6 +49,8 @@ export default function PatronDashboard() {
   const [patron, setPatron] = useState<PatronProfile | null>(null);
   const [requests, setRequests] = useState<SongRequest[]>([]);
   const [requestFilter, setRequestFilter] = useState<"all" | "pending" | "played" | "declined">("all");
+  const [requestDateFrom, setRequestDateFrom] = useState("");
+  const [requestDateTo, setRequestDateTo] = useState("");
   const [liveDJs, setLiveDJs] = useState<LiveDJ[]>([]);
   const [displayName, setDisplayName] = useState("");
   const [saving, setSaving] = useState(false);
@@ -496,6 +498,19 @@ export default function PatronDashboard() {
                   ))}
                 </div>
               )}
+              {requests.length > 0 && (
+                <div className="flex gap-2 px-5 pb-3 items-center">
+                  <input type="date" value={requestDateFrom} onChange={e => setRequestDateFrom(e.target.value)}
+                    className="flex-1 bg-black border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-white/25 transition" />
+                  <span className="text-gray-600 text-xs font-black">—</span>
+                  <input type="date" value={requestDateTo} onChange={e => setRequestDateTo(e.target.value)}
+                    className="flex-1 bg-black border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-white/25 transition" />
+                  {(requestDateFrom || requestDateTo) && (
+                    <button onClick={() => { setRequestDateFrom(""); setRequestDateTo(""); }}
+                      className="text-gray-600 hover:text-white text-xs font-black transition flex-shrink-0">✕</button>
+                  )}
+                </div>
+              )}
               {requests.length === 0 ? (
                 <div className="text-center py-12 px-5">
                   <p className="text-4xl mb-4">🎵</p>
@@ -507,7 +522,12 @@ export default function PatronDashboard() {
                 </div>
               ) : (
                 <div className="divide-y divide-white/5 max-h-96 overflow-y-auto">
-                  {requests.filter(req => requestFilter === "all" || req.status === requestFilter).map(req => (
+                  {requests.filter(req => {
+                    if (requestFilter !== "all" && req.status !== requestFilter) return false;
+                    if (requestDateFrom && req.created_at < requestDateFrom) return false;
+                    if (requestDateTo && req.created_at > requestDateTo + "T23:59:59") return false;
+                    return true;
+                  }).map(req => (
                     <div key={req.id} className="flex items-center justify-between px-5 py-3.5" style={{ opacity: req.status === "declined" ? 0.35 : 1 }}>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-black truncate" style={{ color: req.status === "declined" ? "#6B7280" : "white", textDecoration: req.status === "declined" ? "line-through" : "none" }}>{req.song_title}</p>
