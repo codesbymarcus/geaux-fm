@@ -54,6 +54,7 @@ export default function PatronDashboard() {
   const [saveMessage, setSaveMessage] = useState("");
   const [activeTab, setActiveTab] = useState<"activity" | "bookings" | "gifts" | "explore" | "settings">("activity");
   const [patronBookings, setPatronBookings] = useState<any[]>([]);
+  const [bookingSearch, setBookingSearch] = useState("");
   const [globeLoaded, setGlobeLoaded] = useState(false);
   const [djSearch, setDjSearch] = useState("");
   const [activeDJ, setActiveDJ] = useState<{ id: string; name: string; slug: string } | null>(null);
@@ -512,6 +513,24 @@ export default function PatronDashboard() {
 
         {activeTab === "bookings" && (
           <div className="space-y-4">
+            {patronBookings.length > 0 && (
+              <div className="flex gap-2 items-center">
+                <input type="text" value={bookingSearch} onChange={e => setBookingSearch(e.target.value)}
+                  placeholder="Search by DJ, event type, or location..."
+                  className="flex-1 bg-black border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-white/25 transition" />
+                <button onClick={async () => {
+                  if (!window.confirm("Clear all cancelled and declined bookings from your history?")) return;
+                  const toDelete = patronBookings.filter(b => b.status === "cancelled" || b.status === "declined");
+                  for (const b of toDelete) {
+                    await supabase.from("booking_requests").delete().eq("id", b.id);
+                  }
+                  setPatronBookings(prev => prev.filter(b => b.status !== "cancelled" && b.status !== "declined"));
+                }} className="px-4 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase transition flex-shrink-0"
+                  style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "#6B7280" }}>
+                  Clear
+                </button>
+              </div>
+            )}
             {patronBookings.length === 0 ? (
               <div className="rounded-2xl p-10 text-center" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
                 <p className="text-3xl mb-4">🎤</p>
@@ -519,7 +538,15 @@ export default function PatronDashboard() {
                 <p className="text-xs text-gray-600">Visit a DJ profile and tap Book Me to request a booking</p>
               </div>
             ) : (
-              patronBookings.map((b) => (
+              patronBookings.filter(b => {
+                if (!bookingSearch.trim()) return true;
+                const q = bookingSearch.toLowerCase();
+                return (
+                  (b.event_type || "").toLowerCase().includes(q) ||
+                  (b.location || "").toLowerCase().includes(q) ||
+                  (b.djs?.stage_name || "").toLowerCase().includes(q)
+                );
+              }).map((b) => (
                 <div key={b.id} className="rounded-2xl p-5 space-y-3" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid " + (b.status === "accepted" ? "rgba(0,137,123,0.4)" : b.status === "declined" ? "rgba(248,113,113,0.2)" : "rgba(255,255,255,0.08)") }}>
                   <div className="flex items-start justify-between">
                     <div>
