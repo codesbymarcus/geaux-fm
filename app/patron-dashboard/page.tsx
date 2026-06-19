@@ -52,7 +52,8 @@ export default function PatronDashboard() {
   const [displayName, setDisplayName] = useState("");
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
-  const [activeTab, setActiveTab] = useState<"activity" | "gifts" | "explore" | "settings">("activity");
+  const [activeTab, setActiveTab] = useState<"activity" | "bookings" | "gifts" | "explore" | "settings">("activity");
+  const [patronBookings, setPatronBookings] = useState<any[]>([]);
   const [globeLoaded, setGlobeLoaded] = useState(false);
   const [djSearch, setDjSearch] = useState("");
   const [activeDJ, setActiveDJ] = useState<{ id: string; name: string; slug: string } | null>(null);
@@ -85,6 +86,9 @@ export default function PatronDashboard() {
 
       const { data: djData } = await supabase.from("djs").select("id,stage_name,url_slug,current_venue,avatar_url,now_playing,latitude,longitude").eq("is_live", true).limit(10);
       if (djData) setLiveDJs(djData);
+
+      const { data: bookingData } = await supabase.from("booking_requests").select("*, djs(stage_name, url_slug)").eq("patron_id", user.id).order("created_at", { ascending: false });
+      if (bookingData) setPatronBookings(bookingData);
 
       const { data: favData } = await supabase.from("patron_favorites").select("djs(stage_name,url_slug,avatar_url)").eq("patron_id", user.id);
       if (favData) {
@@ -119,6 +123,9 @@ export default function PatronDashboard() {
       // Also refresh live DJs
       const { data: djData } = await supabase.from("djs").select("id,stage_name,url_slug,current_venue,avatar_url,now_playing,latitude,longitude").eq("is_live", true).limit(10);
       if (djData) setLiveDJs(djData);
+
+      const { data: bookingData } = await supabase.from("booking_requests").select("*, djs(stage_name, url_slug)").eq("patron_id", user.id).order("created_at", { ascending: false });
+      if (bookingData) setPatronBookings(bookingData);
     }, 2000);
     return () => { supabase.removeChannel(channel); clearInterval(poll); };
   }, [patron]);
@@ -331,7 +338,7 @@ export default function PatronDashboard() {
 
         {/* Tabs */}
         <div className="flex gap-0 border-b border-white/5 mb-6">
-          {(["activity", "explore", "settings", "gifts"] as const).map(tab => (
+          {(["activity", "bookings", "explore", "settings", "gifts"] as const).map(tab => (
             <button key={tab}
               onClick={() => { if (tab === "gifts") return; setActiveTab(tab); if (tab === "explore" && !globeLoaded) { setGlobeLoaded(true); } }}
               className="px-5 py-3 text-xs font-black uppercase tracking-widest transition capitalize relative"
@@ -492,6 +499,66 @@ export default function PatronDashboard() {
                 </div>
               )}
             </div>
+          </div>
+        )}
+
+        {activeTab === "bookings" && (
+          <div className="space-y-4">
+            {patronBookings.length === 0 ? (
+              <div className="rounded-2xl p-10 text-center" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                <p className="text-3xl mb-4">🎤</p>
+                <p className="font-black text-white mb-2">No bookings yet</p>
+                <p className="text-xs text-gray-600">Visit a DJ profile and tap Book Me to request a booking</p>
+              </div>
+            ) : (
+              patronBookings.map((b) => (
+                <div key={b.id} className="rounded-2xl p-5 space-y-3" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid " + (b.status === "accepted" ? "rgba(0,137,123,0.4)" : b.status === "declined" ? "rgba(248,113,113,0.2)" : "rgba(255,255,255,0.08)") }}>
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <p className="font-black text-white">{b.event_type}</p>
+                      <p className="text-xs text-gray-500 mt-0.5">{new Date(b.event_date).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</p>
+                    </div>
+                    <span className="text-xs font-black px-3 py-1.5 rounded-full flex-shrink-0" style={{
+                      background: b.status === "accepted" ? "rgba(0,137,123,0.2)" : b.status === "declined" ? "rgba(248,113,113,0.1)" : "rgba(250,199,117,0.15)",
+                      color: b.status === "accepted" ? "#00897B" : b.status === "declined" ? "#f87171" : "#FAC775"
+                    }}>
+                      {b.status === "pending" ? "PENDING" : b.status.toUpperCase()}
+                    </span>
+                  </div>
+                  {b.djs && (
+                    <a href={"/dj/" + b.djs.url_slug} className="flex items-center gap-2 text-xs font-black" style={{ color: "#00897B" }}>
+                      ↗ {b.djs.stage_name}
+                    </a>
+                  )}
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <p className="text-xs text-gray-600 mb-0.5">Location</p>
+                      <p className="text-sm font-black text-white">{b.location}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-600 mb-0.5">Hours</p>
+                      <p className="text-sm font-black text-white">{b.hours} hrs{b.start_time ? " · " + b.start_time.slice(0,5) : ""}</p>
+                    </div>
+                  </div>
+                  {b.budget && (
+                    <div>
+                      <p className="text-xs text-gray-600 mb-0.5">Budget</p>
+                      <p className="text-sm font-black text-white">${b.budget}</p>
+                    </div>
+                  )}
+                  {b.status === "accepted" && (
+                    <div className="rounded-xl p-3" style={{ background: "rgba(0,137,123,0.08)", border: "1px solid rgba(0,137,123,0.2)" }}>
+                      <p className="text-xs font-black" style={{ color: "#00897B" }}>✓ Confirmed — the DJ will reach out to finalize details</p>
+                    </div>
+                  )}
+                  {b.status === "declined" && (
+                    <div className="rounded-xl p-3" style={{ background: "rgba(248,113,113,0.06)", border: "1px solid rgba(248,113,113,0.15)" }}>
+                      <p className="text-xs font-black text-red-400">The DJ is unavailable for this date</p>
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
           </div>
         )}
 
