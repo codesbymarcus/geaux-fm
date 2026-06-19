@@ -479,8 +479,8 @@ export default function PatronDashboard() {
                     onConfirm: async () => {
                       const patron = (await supabase.auth.getUser()).data.user;
                       if (!patron) return;
-                      await supabase.from("song_requests").delete().eq("patron_id", patron.id).in("status", ["played", "declined"]);
-                      setRequests(prev => prev.filter(r => r.status !== "played" && r.status !== "declined"));
+                      await supabase.from("song_requests").delete().eq("patron_id", patron.id).in("status", ["played", "declined", "pending"]);
+                      setRequests(prev => prev.filter(r => r.status !== "played" && r.status !== "declined" && r.status !== "pending"));
                     }
                   })} className="text-xs font-black tracking-widest uppercase transition" style={{ color: "#4B5563" }}>
                     Clear
