@@ -100,6 +100,11 @@ export default function DashboardPage() {
   const [selectedRequest, setSelectedRequest] = useState<SongRequest | null>(null);
   const [bookings, setBookings] = useState<any[]>([]);
   const [events, setEvents] = useState<any[]>([]);
+  const [editingEventId, setEditingEventId] = useState<string | null>(null);
+  const [editingEventVenue, setEditingEventVenue] = useState("");
+  const [editingEventDate, setEditingEventDate] = useState("");
+  const [editingEventTime, setEditingEventTime] = useState("");
+  const [editingEventDesc, setEditingEventDesc] = useState("");
   const [newEventVenue, setNewEventVenue] = useState("");
   const [newEventDate, setNewEventDate] = useState("");
   const [newEventTime, setNewEventTime] = useState("");
@@ -379,6 +384,17 @@ export default function DashboardPage() {
   const handleDeleteEvent = async (id: string) => {
     await supabase.from("dj_events").delete().eq("id", id);
     setEvents(prev => prev.filter(e => e.id !== id));
+  };
+
+  const handleSaveEvent = async (id: string) => {
+    const updates: any = {};
+    if (editingEventVenue.trim()) updates.venue_name = editingEventVenue.trim();
+    if (editingEventDate) updates.event_date = editingEventDate;
+    if (editingEventTime) updates.start_time = editingEventTime;
+    updates.description = editingEventDesc;
+    await supabase.from("dj_events").update(updates).eq("id", id);
+    setEvents(prev => prev.map(e => e.id === id ? { ...e, ...updates } : e));
+    setEditingEventId(null);
   };
 
   const tabs: { id: Tab; label: string; dot?: boolean }[] = [
@@ -977,16 +993,33 @@ export default function DashboardPage() {
               {events.length > 0 && (
                 <div className="space-y-2">
                   {events.map(ev => (
-                    <div key={ev.id} className="flex items-center gap-3 rounded-xl p-3" style={{ background: "rgba(255,255,255,0.04)" }}>
-                      <div className="text-center min-w-[44px] flex-shrink-0">
-                        <p className="text-xs font-black" style={{ color: BRAND }}>{new Date(ev.event_date + "T00:00:00").toLocaleDateString("en-US", { month: "short" }).toUpperCase()}</p>
-                        <p className="text-lg font-black text-white">{new Date(ev.event_date + "T00:00:00").getDate()}</p>
+                    <div key={ev.id} className="rounded-xl p-3 space-y-2" style={{ background: "rgba(255,255,255,0.04)" }}>
+                      <div className="flex items-center gap-3">
+                        <div className="text-center min-w-[44px] flex-shrink-0">
+                          <p className="text-xs font-black" style={{ color: BRAND }}>{new Date(ev.event_date + "T00:00:00").toLocaleDateString("en-US", { month: "short" }).toUpperCase()}</p>
+                          <p className="text-lg font-black text-white">{new Date(ev.event_date + "T00:00:00").getDate()}</p>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-black text-white truncate">{ev.venue_name}</p>
+                          <p className="text-xs text-gray-600 truncate">{ev.start_time ? ev.start_time.slice(0,5) : ""}{ev.description ? (ev.start_time ? " · " : "") + ev.description : ""}</p>
+                        </div>
+                        <button onClick={() => { setEditingEventId(editingEventId === ev.id ? null : ev.id); setEditingEventVenue(ev.venue_name); setEditingEventDate(ev.event_date); setEditingEventTime(ev.start_time || ""); setEditingEventDesc(ev.description || ""); }} className="text-gray-600 hover:text-white text-sm flex-shrink-0 px-1 transition">✏️</button>
+                        <button onClick={() => handleDeleteEvent(ev.id)} className="text-gray-600 hover:text-red-400 text-lg leading-none flex-shrink-0 px-1 transition">×</button>
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-black text-white truncate">{ev.venue_name}</p>
-                        <p className="text-xs text-gray-600 truncate">{ev.start_time ? ev.start_time.slice(0,5) : ""}{ev.description ? (ev.start_time ? " · " : "") + ev.description : ""}</p>
-                      </div>
-                      <button onClick={() => handleDeleteEvent(ev.id)} className="text-gray-600 hover:text-red-400 text-lg leading-none flex-shrink-0 px-1 transition">×</button>
+                      {editingEventId === ev.id && (
+                        <div className="space-y-2 pt-2 border-t border-white/5">
+                          <input type="text" value={editingEventVenue} onChange={e => setEditingEventVenue(e.target.value)} placeholder="Venue or event name" className="w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white/25" />
+                          <div className="flex gap-2">
+                            <input type="date" value={editingEventDate} onChange={e => setEditingEventDate(e.target.value)} className="flex-1 bg-black border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white/25" />
+                            <input type="time" value={editingEventTime} onChange={e => setEditingEventTime(e.target.value)} className="flex-1 bg-black border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white/25" />
+                          </div>
+                          <input type="text" value={editingEventDesc} onChange={e => setEditingEventDesc(e.target.value)} placeholder="Description (optional)" className="w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white/25" />
+                          <div className="flex gap-2">
+                            <button onClick={() => handleSaveEvent(ev.id)} className="flex-1 py-2 rounded-lg text-xs font-black tracking-widest uppercase transition" style={{ background: "rgba(0,137,123,0.2)", color: "#00897B", border: "1px solid rgba(0,137,123,0.3)" }}>Save</button>
+                            <button onClick={() => setEditingEventId(null)} className="flex-1 py-2 rounded-lg text-xs font-black tracking-widest uppercase transition" style={{ background: "rgba(255,255,255,0.04)", color: "#6B7280", border: "1px solid rgba(255,255,255,0.08)" }}>Cancel</button>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
