@@ -564,6 +564,31 @@ export default function PatronDashboard() {
                       <p className="text-xs font-black text-red-400">The DJ is unavailable for this date</p>
                     </div>
                   )}
+                  {(b.status === "pending" || b.status === "accepted") && (
+                    <button onClick={async () => {
+                      const eventDate = new Date(b.event_date);
+                      const now = new Date();
+                      const hoursUntilEvent = (eventDate.getTime() - now.getTime()) / (1000 * 60 * 60);
+                      const within72hrs = hoursUntilEvent <= 72 && hoursUntilEvent > 0;
+                      const confirmed = window.confirm(
+                        within72hrs
+                          ? "⚠️ This event is within 72 hours. Cancelling now means you forfeit your deposit. Are you sure?"
+                          : "Are you sure you want to cancel this booking?"
+                      );
+                      if (!confirmed) return;
+                      await supabase.from("booking_requests").update({ status: "cancelled" }).eq("id", b.id);
+                      setPatronBookings(prev => prev.map(x => x.id === b.id ? { ...x, status: "cancelled" } : x));
+                    }}
+                      className="w-full py-2.5 rounded-xl font-black text-xs tracking-widest uppercase transition mt-1"
+                      style={{ background: "rgba(248,113,113,0.08)", border: "1px solid rgba(248,113,113,0.2)", color: "#f87171" }}>
+                      Cancel Booking
+                    </button>
+                  )}
+                  {b.status === "cancelled" && (
+                    <div className="rounded-xl p-3" style={{ background: "rgba(248,113,113,0.06)", border: "1px solid rgba(248,113,113,0.15)" }}>
+                      <p className="text-xs font-black text-red-400">Booking cancelled</p>
+                    </div>
+                  )}
                 </div>
               ))
             )}
