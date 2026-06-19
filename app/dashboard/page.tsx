@@ -320,15 +320,14 @@ export default function DashboardPage() {
     setTimeout(() => setSaveMessage(""), 3000);
   };
 
-  const handleClearHistory = async () => {
+  const handleClearByStatus = async (status: string) => {
     if (!djId) return;
-    const confirmed = window.confirm("Are you sure you want to clear your request history? This cannot be undone.");
-    if (!confirmed) return;
     setClearingHistory(true);
-    await supabase.from("song_requests").delete().eq("dj_id", djId).in("status", ["played", "declined"]);
-    setAllRequests((prev) => prev.filter((r) => r.status !== "played" && r.status !== "declined"));
+    await supabase.from("song_requests").delete().eq("dj_id", djId).eq("status", status);
+    setAllRequests((prev) => prev.filter((r) => r.status !== status));
+    setRequests((prev) => prev.filter((r) => r.status !== status));
     setClearingHistory(false);
-    setSaveMessage("Request history cleared.");
+    setSaveMessage("Cleared " + status + " requests.");
     setTimeout(() => setSaveMessage(""), 3000);
   };
 
@@ -894,9 +893,20 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between mb-3">
                 <p className="text-xs uppercase tracking-widest text-gray-500">Request History</p>
                 {allRequests.length > 0 && (
-                  <button onClick={handleClearHistory} disabled={clearingHistory} className="text-xs text-red-500 hover:text-red-400 font-black tracking-wider transition disabled:opacity-50">
-                    {clearingHistory ? "CLEARING..." : "CLEAR"}
-                  </button>
+                  <div className="flex gap-3">
+                    {["played", "declined", "pending"].map(s => (
+                      allRequests.some(r => r.status === s) && (
+                        <button key={s} onClick={() => setConfirmModal({
+                          message: "Clear all " + s + " requests?",
+                          onConfirm: () => handleClearByStatus(s)
+                        })} disabled={clearingHistory}
+                          className="text-xs font-black tracking-wider uppercase transition disabled:opacity-50"
+                          style={{ color: "#4B5563" }}>
+                          {s}
+                        </button>
+                      )
+                    ))}
+                  </div>
                 )}
               </div>
 
