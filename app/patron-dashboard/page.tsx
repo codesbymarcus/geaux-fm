@@ -819,8 +819,7 @@ export default function PatronDashboard() {
         onClose={() => { setActiveDJ(null); setModalType(null); }}
       />
     )}
-    {activeDJ && modalType === "tip" && (
-      {confirmModal && (
+    {confirmModal && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center px-6" onClick={() => setConfirmModal(null)}>
           <div className="bg-[#0a0a0a] border border-white/10 rounded-2xl p-6 w-full max-w-sm space-y-4" onClick={e => e.stopPropagation()}>
             <p className="text-white font-black text-base text-center">{confirmModal.message}</p>
@@ -831,6 +830,7 @@ export default function PatronDashboard() {
           </div>
         </div>
       )}
+    {activeDJ && modalType === "tip" && (
       <TipModal
         djId={activeDJ.id}
         djName={activeDJ.name}
