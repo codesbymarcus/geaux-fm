@@ -1068,7 +1068,7 @@ export default function DashboardPage() {
 
             {bookings.length === 0 ? (
               <div className="rounded-2xl p-10 text-center" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
-                <p className="text-3xl mb-4">🎤</p>
+                
                 <p className="font-black text-white mb-2">No booking requests yet</p>
                 <p className="text-xs text-gray-600">When someone books you for an event it will show up here</p>
               </div>
