@@ -533,7 +533,7 @@ export default function PatronDashboard() {
             )}
             {patronBookings.length === 0 ? (
               <div className="rounded-2xl p-10 text-center" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
-                <p className="text-3xl mb-4">🎤</p>
+                
                 <p className="font-black text-white mb-2">No bookings yet</p>
                 <p className="text-xs text-gray-600">Visit a DJ profile and tap Book Me to request a booking</p>
               </div>
