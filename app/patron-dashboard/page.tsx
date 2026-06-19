@@ -124,7 +124,15 @@ export default function PatronDashboard() {
       const { data: djData } = await supabase.from("djs").select("id,stage_name,url_slug,current_venue,avatar_url,now_playing,latitude,longitude").eq("is_live", true).limit(10);
       if (djData) setLiveDJs(djData);
     }, 2000);
-    return () => { supabase.removeChannel(channel); clearInterval(poll); };
+    const bookingsChannel = supabase
+      .channel("patron_bookings_realtime")
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "booking_requests" }, (payload) => {
+        const updated = payload.new as any;
+        setPatronBookings(prev => prev.map(b => b.id === updated.id ? { ...b, ...updated } : b));
+      })
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); supabase.removeChannel(bookingsChannel); clearInterval(poll); };
   }, [patron]);
 
   useEffect(() => {
