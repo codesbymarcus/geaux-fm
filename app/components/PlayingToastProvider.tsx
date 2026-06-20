@@ -31,7 +31,7 @@ export default function PlayingToastProvider() {
               .eq("id", updated.dj_id)
               .single();
             setToast({ song: updated.song_title, dj: dj?.stage_name || "your DJ" });
-            setTimeout(() => setToast(null), 6000);
+            setTimeout(() => setToast(null), 10000);
           }
         })
         .subscribe();
