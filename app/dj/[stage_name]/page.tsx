@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { supabase } from "../../lib/supabase";
-import RequestSongButton from "./RequestSongButton";
+import InlineRequestBar from "./InlineRequestBar";
 import TipModal from "./TipModal";
 import SpinningRecord from "./SpinningRecord";
 import BookingModal from "./BookingModal";
@@ -284,7 +284,7 @@ export default function DJProfilePage() {
         )}
 
         <div className="space-y-3 max-w-sm mx-auto">
-          <RequestSongButton djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
+          <InlineRequestBar djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
           <TipModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
         </div>
 
