@@ -48,6 +48,7 @@ export default function PatronDashboard() {
   const [loading, setLoading] = useState(true);
   const [patron, setPatron] = useState<PatronProfile | null>(null);
   const [requests, setRequests] = useState<SongRequest[]>([]);
+  const [playingToast, setPlayingToast] = useState<{ song: string; dj: string } | null>(null);
   const [requestFilter, setRequestFilter] = useState<"all" | "pending" | "played" | "declined">("all");
   const [requestDateFrom, setRequestDateFrom] = useState("");
   const [requestDateTo, setRequestDateTo] = useState("");
@@ -117,7 +118,14 @@ export default function PatronDashboard() {
         event: "UPDATE", schema: "public", table: "song_requests"
       }, (payload) => {
         const updated = payload.new as SongRequest;
-        setRequests(prev => prev.map(r => r.id === updated.id ? { ...r, status: updated.status } : r));
+        setRequests(prev => {
+          const existing = prev.find(r => r.id === updated.id);
+          if (updated.status === "playing" && existing && existing.status !== "playing") {
+            setPlayingToast({ song: existing.song_title, dj: existing.djs?.stage_name || "your DJ" });
+            setTimeout(() => setPlayingToast(null), 6000);
+          }
+          return prev.map(r => r.id === updated.id ? { ...r, status: updated.status } : r);
+        });
       })
       .subscribe();
     const poll = setInterval(async () => {
@@ -865,6 +873,19 @@ export default function PatronDashboard() {
         djSlug={activeDJ.slug}
         onClose={() => { setActiveDJ(null); setModalType(null); }}
       />
+    )}
+    {playingToast && (
+      <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[200] px-4 w-full max-w-sm">
+        <div className="rounded-2xl px-5 py-4 flex items-center gap-4 shadow-2xl"
+          style={{ background: "#00897B", border: "1px solid rgba(255,255,255,0.15)" }}>
+          <span className="text-2xl flex-shrink-0">🎵</span>
+          <div className="flex-1 min-w-0">
+            <p className="text-white font-black text-sm truncate">Your song is playing!</p>
+            <p className="text-white/80 text-xs truncate">{playingToast.song} · {playingToast.dj}</p>
+          </div>
+          <button onClick={() => setPlayingToast(null)} className="text-white/60 hover:text-white text-lg leading-none flex-shrink-0">×</button>
+        </div>
+      </div>
     )}
     {confirmModal && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center px-6" onClick={() => setConfirmModal(null)}>
