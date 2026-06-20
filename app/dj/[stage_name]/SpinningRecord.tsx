@@ -133,7 +133,7 @@ export default function SpinningRecord({ artUrl, nowPlaying }: { artUrl: string 
             ))}
           </div>
           <span className="text-xs font-black uppercase tracking-widest" style={{ color: "#00897B" }}>
-            {isDragging ? "Scratch 🎧" : "Now Playing"}
+            "Now Playing"
           </span>
         </div>
         <p className="text-sm font-black text-white text-center max-w-xs">{nowPlaying}</p>
