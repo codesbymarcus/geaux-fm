@@ -254,15 +254,10 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
               </button>
             ))}
           </div>
-          <div className="flex gap-2">
-            <div className="flex-1 bg-black border border-white/10 rounded-xl flex items-center overflow-hidden">
+          <div className="bg-black border border-white/10 rounded-xl flex items-center overflow-hidden">
               <span className="pl-4 text-gray-500 text-sm">$</span>
               <input type="number" min="1" value={customTip} onFocus={() => { setTipAmount(-1); setSkippedTip(false); }} onChange={e => { setCustomTip(e.target.value); setTipAmount(-1); setSkippedTip(false); }}
-                placeholder="custom" className="flex-1 bg-transparent px-2 py-3 text-sm text-white focus:outline-none" />
-            </div>
-            <button onClick={handleCustomTip} disabled={submitting || !customTip}
-              className="px-4 rounded-xl font-black text-sm text-white transition disabled:opacity-30"
-              style={{ background: BRAND }}>SEND</button>
+                placeholder="custom amount" className="flex-1 bg-transparent px-2 py-3 text-sm text-white focus:outline-none" />
           </div>
           {error && <p className="text-xs text-red-400">{error}</p>}
           <div className="flex gap-2">
@@ -273,11 +268,12 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
             </button>
             <button onClick={async () => {
                 if (skippedTip) { await handleSkipTip(); }
+                else if (customTip && parseFloat(customTip) >= 1) { await handleCustomTip(); }
                 else if (tipAmount > 0) { await handleTip(tipAmount); }
               }}
-              disabled={submitting || (!skippedTip && tipAmount < 0)}
+              disabled={submitting || (!skippedTip && tipAmount < 0 && !(customTip && parseFloat(customTip) >= 1))}
               className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase transition disabled:opacity-30"
-              style={{ background: (skippedTip || tipAmount > 0) ? BRAND : "rgba(0,137,123,0.1)", border: "1px solid " + ((skippedTip || tipAmount > 0) ? BRAND : "rgba(0,137,123,0.2)"), color: "white" }}>
+              style={{ background: (skippedTip || tipAmount > 0 || (customTip && parseFloat(customTip) >= 1)) ? BRAND : "rgba(0,137,123,0.1)", border: "1px solid " + ((skippedTip || tipAmount > 0 || (customTip && parseFloat(customTip) >= 1)) ? BRAND : "rgba(0,137,123,0.2)"), color: "white" }}>
               {submitting ? "Sending..." : "♪ Submit"}
             </button>
           </div>
