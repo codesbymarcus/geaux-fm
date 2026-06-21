@@ -285,7 +285,7 @@ export default function DJProfilePage() {
 
         <div className="max-w-sm mx-auto space-y-1">
           <div className="flex gap-2 items-center px-1">
-            <p className="flex-[3] text-xs font-black uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.35)" }}>♪ Song Request</p>
+            <p className="flex-[3] text-xs font-black uppercase tracking-widest text-center" style={{ color: "rgba(255,255,255,0.35)" }}>Song Request</p>
             <p className="flex-[1] text-xs font-black uppercase tracking-widest text-center" style={{ color: "rgba(255,255,255,0.35)" }}>Tip the DJ</p>
           </div>
           <div className="flex gap-2 items-stretch">
