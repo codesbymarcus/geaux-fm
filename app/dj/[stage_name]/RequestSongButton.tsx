@@ -60,6 +60,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
   const [patronName, setPatronName] = useState("");
   const [message, setMessage] = useState("");
   const [skippedTip, setSkippedTip] = useState(false);
+  const [editingSong, setEditingSong] = useState(false);
   const justSelected = useRef(false);
 
   const [typedPlaceholder, setTypedPlaceholder] = useState("");
@@ -173,7 +174,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
   const reset = () => {
     setStep("search"); setQuery(""); setResults([]); setSelectedTrack(null);
     setTipAmount(0); setCustomTip(""); setClientSecret(""); setSubmitting(false); setError("");
-    setPatronName(""); setMessage(""); setSkippedTip(false); setTipAmount(-1);
+    setPatronName(""); setMessage(""); setSkippedTip(false); setTipAmount(-1); setEditingSong(false);
   };
 
   return (
@@ -224,17 +225,45 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
             <button onClick={reset} className="w-7 h-7 rounded-full flex items-center justify-center transition hover:bg-white/10" style={{ color: "#6B7280" }}>✕</button>
           </div>
         <div className="p-4 space-y-3">
-          <div className="flex items-center gap-2 rounded-xl px-3 py-2.5" style={{ background: "rgba(0,137,123,0.08)", border: "1px solid rgba(0,137,123,0.2)", minWidth: 0 }}>
-            {selectedTrack.album?.images?.[2]?.url
-              ? <img src={selectedTrack.album.images[2].url} alt="" className="w-9 h-9 rounded-lg flex-shrink-0" />
-              : <div className="w-9 h-9 rounded-lg flex-shrink-0" style={{ background: "rgba(0,137,123,0.2)" }} />}
-            <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
-              <p style={{ fontSize: "13px", fontWeight: 900, color: "white", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{selectedTrack.name}</p>
-              <p style={{ fontSize: "11px", color: BRAND, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{selectedTrack.artists?.[0]?.name}</p>
+          {editingSong ? (
+            <div style={{ position: "relative" }}>
+              <div className="relative flex items-center">
+                <span className="absolute left-4 text-base pointer-events-none" style={{ color: "black" }}>♪</span>
+                <input type="text" value={query} autoFocus
+                  onChange={e => { setQuery(e.target.value); justSelected.current = false; }}
+                  placeholder="Type a song or artist..."
+                  className="w-full rounded-xl focus:outline-none font-black tracking-wide text-sm"
+                  style={{ background: BRAND, border: "2px solid rgba(255,255,255,0.25)", padding: "14px 16px 14px 40px", color: "white", WebkitTextFillColor: "white", caretColor: "white" }} />
+              </div>
+              {results.length > 0 && (
+                <div className="rounded-xl overflow-hidden mt-2" style={{ border: "1px solid rgba(255,255,255,0.08)", background: "#0a0a0a", maxHeight: "260px", overflowY: "auto" }}>
+                  {results.map(track => (
+                    <button key={track.id} onClick={() => { handleSelect(track); setEditingSong(false); }}
+                      className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition border-b border-white/5 last:border-0 text-left">
+                      {track.album?.images?.[2]?.url
+                        ? <img src={track.album.images[2].url} alt="" className="w-10 h-10 rounded-lg flex-shrink-0" />
+                        : <div className="w-10 h-10 rounded-lg flex-shrink-0" style={{ background: "rgba(0,137,123,0.1)" }} />}
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-black text-white truncate">{track.name}</p>
+                        <p className="text-xs text-gray-500 truncate">{track.artists?.[0]?.name} · {track.album?.name}</p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
-            <button onClick={reset} className="flex-shrink-0" style={{ color: "#6B7280", fontSize: "13px", padding: "0 2px" }}>✎</button>
-            <button onClick={reset} className="flex-shrink-0" style={{ color: "#6B7280", fontSize: "18px", lineHeight: 1, padding: "0 2px" }}>×</button>
-          </div>
+          ) : (
+            <div className="flex items-center gap-2 rounded-xl px-3 py-2.5" style={{ background: "rgba(0,137,123,0.08)", border: "1px solid rgba(0,137,123,0.2)", minWidth: 0 }}>
+              {selectedTrack.album?.images?.[2]?.url
+                ? <img src={selectedTrack.album.images[2].url} alt="" className="w-9 h-9 rounded-lg flex-shrink-0" />
+                : <div className="w-9 h-9 rounded-lg flex-shrink-0" style={{ background: "rgba(0,137,123,0.2)" }} />}
+              <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
+                <p style={{ fontSize: "13px", fontWeight: 900, color: "white", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{selectedTrack.name}</p>
+                <p style={{ fontSize: "11px", color: BRAND, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{selectedTrack.artists?.[0]?.name}</p>
+              </div>
+              <button onClick={() => { setQuery(""); setResults([]); setEditingSong(true); }} className="flex-shrink-0" style={{ color: "#6B7280", fontSize: "13px", padding: "0 2px" }}>✎</button>
+            </div>
+          )}
           <div className="space-y-2">
             <input type="text" value={patronName} onChange={e => setPatronName(e.target.value)}
               placeholder="Your name (optional)"
