@@ -226,11 +226,18 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
               style={{ background: BRAND }}>SEND</button>
           </div>
           {error && <p className="text-xs text-red-400">{error}</p>}
-          <button onClick={handleSkipTip} disabled={submitting}
-            className="w-full py-2.5 rounded-xl font-black text-xs tracking-widest uppercase transition"
-            style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)", color: "#4B5563" }}>
-            {submitting ? "Sending..." : "♪ Skip tip — just send request"}
-          </button>
+          <div className="flex gap-2">
+            <button onClick={handleSkipTip} disabled={submitting}
+              className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase transition"
+              style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)", color: "#4B5563" }}>
+              Skip Tip
+            </button>
+            <button onClick={handleSkipTip} disabled={submitting}
+              className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase transition"
+              style={{ background: submitting ? "rgba(0,137,123,0.3)" : BRAND, color: "white" }}>
+              {submitting ? "Sending..." : "♪ Submit Request"}
+            </button>
+          </div>
         </div>
       )}
 
