@@ -204,7 +204,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
               onFocus={() => { animationStopped.current = true; setTypedPlaceholder(""); }}
               placeholder={typedPlaceholder || "type a song or artist..."}
               className="w-full rounded-xl font-black tracking-wide text-sm focus:outline-none transition"
-              style={{ background: BRAND, border: "2px solid rgba(255,255,255,0.25)", padding: "11px 40px 11px 40px", height: "44px", color: "white", caretColor: "white" }}
+              style={{ background: BRAND, border: "2px solid rgba(255,255,255,0.25)", padding: "11px 40px 11px 40px", height: "44px", color: "white", caretColor: "white" }} data-placeholder-white="true"
             />
 
             {searching
