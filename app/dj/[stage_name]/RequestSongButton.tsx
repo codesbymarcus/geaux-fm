@@ -73,26 +73,31 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
 
   useEffect(() => {
     const full = "type a song or artist...";
+    const words = full.split(" ");
+    let wordIndex = 0;
     let charIndex = 0;
-    let typing = true;
     let cycles = 0;
     let timeout: ReturnType<typeof setTimeout>;
     const tick = () => {
-      if (typing) {
-        charIndex++;
-        setTypedPlaceholder(full.slice(0, charIndex));
-        if (charIndex < full.length) {
-          timeout = setTimeout(tick, 80);
-        } else {
-          typing = false;
-          cycles++;
-          if (cycles < 3) timeout = setTimeout(tick, 5000);
-        }
-      } else {
+      const currentWord = words[wordIndex];
+      charIndex++;
+      const built = words.slice(0, wordIndex).join(" ") + (wordIndex > 0 ? " " : "") + currentWord.slice(0, charIndex);
+      setTypedPlaceholder(built);
+      if (charIndex < currentWord.length) {
+        timeout = setTimeout(tick, 80);
+      } else if (wordIndex < words.length - 1) {
+        wordIndex++;
         charIndex = 0;
-        setTypedPlaceholder("");
-        typing = true;
-        timeout = setTimeout(tick, 300);
+        timeout = setTimeout(tick, 80);
+      } else {
+        cycles++;
+        if (cycles < 3) {
+          timeout = setTimeout(() => {
+            wordIndex = 0; charIndex = 0;
+            setTypedPlaceholder("");
+            timeout = setTimeout(tick, 400);
+          }, 5000);
+        }
       }
     };
     timeout = setTimeout(tick, 800);
@@ -189,18 +194,18 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
       {step === "search" && (
         <div style={{ position: "relative" }}>
           <div className="relative flex items-center">
-            <span className="absolute left-4 text-base select-none pointer-events-none" style={{ color: "black" }}>♪</span>
+            <span className="absolute left-4 text-base select-none pointer-events-none" style={{ color: "white" }}>♪</span>
             <input
               type="text"
               value={query}
               onChange={e => { setQuery(e.target.value); justSelected.current = false; }}
               placeholder=""
-              className="w-full rounded-xl pl-10 pr-10 font-black tracking-wide text-sm focus:outline-none transition"
-              style={{ background: BRAND, border: "2px solid rgba(255,255,255,0.25)", padding: "17px 40px 17px 40px", minHeight: "56px", color: "white", WebkitTextFillColor: "white", caretColor: "white" }}
+              className="w-full rounded-xl font-black tracking-wide text-sm focus:outline-none transition"
+              style={{ background: BRAND, border: "2px solid rgba(255,255,255,0.25)", padding: "16px 40px 16px 40px", height: "56px", color: "white", WebkitTextFillColor: "white", caretColor: "white" }}
             />
             {!query && (
               <div className="absolute pointer-events-none overflow-hidden" style={{ left: "40px", right: "16px", top: "50%", transform: "translateY(-50%)" }}>
-                <span style={{ fontSize: "14px", fontWeight: 900, letterSpacing: "0.05em", color: "rgba(255,255,255,0.7)", whiteSpace: "nowrap", display: "block" }}>
+                <span style={{ fontSize: "14px", fontWeight: 900, letterSpacing: "0.025em", color: "white", whiteSpace: "nowrap", display: "block" }}>
                   Song request — {typedPlaceholder}
                 </span>
               </div>
