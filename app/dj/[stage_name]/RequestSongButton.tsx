@@ -202,7 +202,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
               placeholder="Your name (optional)"
               className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition" />
             <input type="text" value={message} onChange={e => setMessage(e.target.value)}
-              placeholder="Shoutout or message to the DJ (optional)"
+              placeholder="Shoutout or message (optional)"
               className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition" />
           </div>
           <p className="text-xs uppercase tracking-widest text-center" style={{ color: "#4B5563" }}>Add a tip?</p>
