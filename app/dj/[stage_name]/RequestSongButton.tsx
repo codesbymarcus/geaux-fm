@@ -252,7 +252,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
           <div className="flex gap-2">
             <div className="flex-1 bg-black border border-white/10 rounded-xl flex items-center overflow-hidden">
               <span className="pl-4 text-gray-500 text-sm">$</span>
-              <input type="number" min="1" value={customTip} onChange={e => setCustomTip(e.target.value)}
+              <input type="number" min="1" value={customTip} onChange={e => { setCustomTip(e.target.value); setTipAmount(-1); setSkippedTip(false); }}
                 placeholder="custom" className="flex-1 bg-transparent px-2 py-3 text-sm text-white focus:outline-none" />
             </div>
             <button onClick={handleCustomTip} disabled={submitting || !customTip}
