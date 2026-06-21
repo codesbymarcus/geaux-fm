@@ -235,7 +235,8 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
               className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition" />
             <input type="text" value={message} onChange={e => setMessage(e.target.value)}
               placeholder="Shoutout or message (optional)"
-              className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition" />
+              className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition"
+              style={{ WebkitBoxShadow: "0 0 0px 1000px #000 inset", WebkitTextFillColor: "white" }} />
           </div>
           <p className="text-xs uppercase tracking-widest text-center" style={{ color: "#4B5563" }}>Add a tip?</p>
           <div className="grid grid-cols-4 gap-2">
