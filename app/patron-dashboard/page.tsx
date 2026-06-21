@@ -358,11 +358,11 @@ export default function PatronDashboard() {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-0 border-b border-white/5 mb-6">
+        <div className="flex gap-0 border-b border-white/5 mb-6 overflow-x-auto scrollbar-hide" style={{ WebkitOverflowScrolling: "touch" }}>
           {(["activity", "bookings", "explore", "settings", "gifts"] as const).map(tab => (
             <button key={tab}
               onClick={() => { if (tab === "gifts") return; setActiveTab(tab); if (tab === "explore" && !globeLoaded) { setGlobeLoaded(true); } }}
-              className="px-5 py-3 text-xs font-black uppercase tracking-widest transition capitalize relative"
+              className="px-3 py-3 text-xs font-black uppercase tracking-widest transition capitalize relative flex-shrink-0"
               style={{ color: tab === "gifts" ? "#374151" : activeTab === tab ? "white" : "#4B5563", borderBottom: activeTab === tab ? "2px solid #00897B" : "2px solid transparent", cursor: tab === "gifts" ? "default" : "pointer" }}>
               {tab === "gifts" ? (
                 <span style={{ opacity: 0.4, pointerEvents: "none" }}>
