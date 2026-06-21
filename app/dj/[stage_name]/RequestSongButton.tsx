@@ -158,7 +158,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
             />
             {searching
               ? <span className="absolute right-4 text-xs text-gray-600">...</span>
-              : <span className="absolute right-4 text-gray-600 text-lg">🔍</span>
+              : null
             }
           </div>
           {results.length > 0 && (
