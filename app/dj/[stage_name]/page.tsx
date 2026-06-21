@@ -283,9 +283,11 @@ export default function DJProfilePage() {
           </div>
         )}
 
-        <div className="space-y-3 max-w-sm mx-auto">
+        <div className="max-w-sm mx-auto space-y-3">
           <RequestSongButton djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
-          <TipModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
+          <div className="w-full">
+            <TipModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
+          </div>
         </div>
 
         <div className="mt-6 pt-6 border-t border-white/5 flex items-center justify-center gap-2">

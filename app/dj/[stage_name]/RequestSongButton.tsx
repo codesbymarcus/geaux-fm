@@ -142,7 +142,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
   };
 
   return (
-    <div className="rounded-2xl overflow-visible" style={{ background: "rgba(0,137,123,0.06)", border: "1px solid rgba(0,137,123,0.25)" }}>
+    <div className="rounded-xl overflow-visible" style={{ background: "rgba(0,137,123,0.06)", border: "1px solid rgba(0,137,123,0.25)" }}>
 
       {/* Search bar — always visible */}
       {step === "search" && (
@@ -153,9 +153,9 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
               type="text"
               value={query}
               onChange={e => { setQuery(e.target.value); justSelected.current = false; }}
-              placeholder="Song request — search a song or artist..."
-              className="w-full bg-black rounded-xl pl-10 pr-4 py-3.5 text-sm text-white focus:outline-none transition"
-              style={{ border: "1px solid rgba(0,137,123,0.3)" }}
+              placeholder="♪ Song request — search a song or artist..."
+              className="w-full bg-black rounded-xl pl-10 pr-4 py-3.5 text-sm font-black tracking-wide text-white focus:outline-none transition placeholder:font-black placeholder:tracking-widest placeholder:text-xs"
+              style={{ border: "1px solid rgba(0,137,123,0.3)", minHeight: "54px" }}
             />
             {searching && <span className="absolute right-4 text-xs text-gray-600">...</span>}
           </div>
