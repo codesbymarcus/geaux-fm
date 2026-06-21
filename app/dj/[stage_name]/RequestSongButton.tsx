@@ -217,7 +217,12 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
 
       {/* Tip step */}
       {step === "tip" && selectedTrack && (
-        <div className="rounded-xl p-4 space-y-3" style={{ background: "rgba(0,137,123,0.06)", border: "1px solid rgba(0,137,123,0.25)" }}>
+        <div className="rounded-xl overflow-hidden" style={{ background: "rgba(0,137,123,0.06)", border: "1px solid rgba(0,137,123,0.25)" }}>
+          <div className="flex items-center justify-between px-4 py-3 border-b border-white/5">
+            <p className="text-xs font-black uppercase tracking-widest" style={{ color: BRAND }}>♪ Song Request</p>
+            <button onClick={reset} className="w-7 h-7 rounded-full flex items-center justify-center transition hover:bg-white/10" style={{ color: "#6B7280" }}>✕</button>
+          </div>
+        <div className="p-4 space-y-3">
           <div className="flex items-center gap-3 rounded-xl px-3 py-2.5" style={{ background: "rgba(0,137,123,0.08)", border: "1px solid rgba(0,137,123,0.2)" }}>
             {selectedTrack.album?.images?.[2]?.url
               ? <img src={selectedTrack.album.images[2].url} alt="" className="w-9 h-9 rounded-lg flex-shrink-0" />
@@ -276,6 +281,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
               {submitting ? "Sending..." : "♪ Submit"}
             </button>
           </div>
+        </div>
         </div>
       )}
 
