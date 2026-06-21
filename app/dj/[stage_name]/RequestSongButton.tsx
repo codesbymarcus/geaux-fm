@@ -188,8 +188,8 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
               value={query}
               onChange={e => { setQuery(e.target.value); justSelected.current = false; }}
               placeholder={query ? "" : ("Song request — " + typedPlaceholder)}
-              className="w-full rounded-xl pl-10 pr-10 font-black tracking-wide text-sm text-white focus:outline-none transition"
-              style={{ background: BRAND, border: "none", padding: "17px 40px 17px 40px", minHeight: "56px" }}
+              className="w-full rounded-xl pl-10 pr-10 font-black tracking-wide text-sm focus:outline-none transition"
+              style={{ background: BRAND, border: "none", padding: "17px 40px 17px 40px", minHeight: "56px", color: "black", WebkitTextFillColor: "black" }}
             />
             {searching
               ? <span className="absolute right-4 text-xs text-gray-600">...</span>
@@ -227,6 +227,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
               <p className="text-xs truncate" style={{ color: BRAND }}>{selectedTrack.artists?.[0]?.name}</p>
             </div>
             <button onClick={reset} className="text-gray-600 hover:text-white text-sm flex-shrink-0 px-1">✎</button>
+            <button onClick={reset} className="text-gray-600 hover:text-red-400 text-lg leading-none flex-shrink-0 px-1">×</button>
           </div>
           <div className="space-y-2">
             <input type="text" value={patronName} onChange={e => setPatronName(e.target.value)}
