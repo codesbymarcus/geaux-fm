@@ -51,15 +51,20 @@ export default function DJProfilePage() {
 
 
   useEffect(() => {
-    const timer = setInterval(() => {
+    const checkOverlap = () => {
       if (!barRef.current) return;
-      clearInterval(timer);
-      const observer = new IntersectionObserver(([entry]) => {
-        setShowNav(!entry.isIntersecting);
-      }, { threshold: 0.1 });
-      observer.observe(barRef.current);
-    }, 300);
-    return () => clearInterval(timer);
+      const barRect = barRef.current.getBoundingClientRect();
+      const navTop = window.innerHeight - 80;
+      const overlapping = barRect.bottom > navTop && barRect.top < window.innerHeight;
+      setShowNav(!overlapping);
+    };
+    checkOverlap();
+    window.addEventListener("scroll", checkOverlap, { passive: true });
+    window.addEventListener("resize", checkOverlap, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", checkOverlap);
+      window.removeEventListener("resize", checkOverlap);
+    };
   }, []);
 
   useEffect(() => {
