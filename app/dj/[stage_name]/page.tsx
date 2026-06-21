@@ -51,30 +51,15 @@ export default function DJProfilePage() {
 
 
   useEffect(() => {
-    let barsVisible = false;
-    let scrolledDown = false;
-
-    const onScroll = () => {
-      scrolledDown = window.scrollY > 80;
-      setShowNav(scrolledDown && !barsVisible);
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-
     const timer = setInterval(() => {
       if (!barRef.current) return;
+      clearInterval(timer);
       const observer = new IntersectionObserver(([entry]) => {
-        barsVisible = entry.isIntersecting;
-        setShowNav(scrolledDown && !barsVisible);
+        setShowNav(!entry.isIntersecting);
       }, { threshold: 0.1 });
       observer.observe(barRef.current);
-      clearInterval(timer);
-    }, 500);
-
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      clearInterval(timer);
-    };
+    }, 300);
+    return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
