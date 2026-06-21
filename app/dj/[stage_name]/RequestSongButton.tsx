@@ -62,6 +62,36 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
   const [skippedTip, setSkippedTip] = useState(false);
   const justSelected = useRef(false);
 
+  const [typedPlaceholder, setTypedPlaceholder] = useState("");
+
+  useEffect(() => {
+    const full = "Type a song or artist...";
+    let charIndex = 0;
+    let typing = true;
+    let cycles = 0;
+    let timeout: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      if (typing) {
+        charIndex++;
+        setTypedPlaceholder(full.slice(0, charIndex));
+        if (charIndex < full.length) {
+          timeout = setTimeout(tick, 80);
+        } else {
+          typing = false;
+          cycles++;
+          if (cycles < 3) timeout = setTimeout(tick, 5000);
+        }
+      } else {
+        charIndex = 0;
+        setTypedPlaceholder("");
+        typing = true;
+        timeout = setTimeout(tick, 300);
+      }
+    };
+    timeout = setTimeout(tick, 800);
+    return () => clearTimeout(timeout);
+  }, []);
+
   useEffect(() => {
     if (justSelected.current || query.trim().length < 2) { setResults([]); return; }
     const t = setTimeout(async () => {
@@ -157,7 +187,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
               type="text"
               value={query}
               onChange={e => { setQuery(e.target.value); justSelected.current = false; }}
-              placeholder="Song request — type a song or artist..."
+              placeholder={query ? "" : (typedPlaceholder || "♪ Song request...")}
               className="w-full rounded-xl pl-10 pr-10 font-black tracking-wide text-sm text-white focus:outline-none transition"
               style={{ background: "rgba(0,137,123,0.06)", border: "1px solid rgba(0,137,123,0.25)", padding: "17px 40px 17px 40px", minHeight: "56px" }}
             />
