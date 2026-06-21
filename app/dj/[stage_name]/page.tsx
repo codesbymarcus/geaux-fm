@@ -314,7 +314,7 @@ export default function DJProfilePage() {
             <p className="flex-[1] text-xs font-black uppercase tracking-widest text-center" style={{ color: "rgba(255,255,255,0.35)" }}>Tip the DJ</p>
           </div>
           <div className="flex gap-2 items-stretch">
-            <div className="flex-[3]" onPointerDown={() => setShowNav(false)}>
+            <div className="flex-[3]" onPointerDown={() => setShowNav(false)} onFocus={() => setShowNav(false)} onBlur={() => setShowNav(true)}>
               <RequestSongButton djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
             </div>
             <div className="flex-[1]" onPointerDown={() => setShowNav(false)}>
