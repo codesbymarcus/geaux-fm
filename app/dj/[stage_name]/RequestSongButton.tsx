@@ -182,14 +182,14 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
       {step === "search" && (
         <div>
           <div className="relative flex items-center">
-            <span className="absolute left-4 text-base select-none pointer-events-none" style={{ color: "black" }}>♪</span>
+            <span className="absolute left-4 text-base select-none pointer-events-none" style={{ color: "white" }}>♪</span>
             <input
               type="text"
               value={query}
               onChange={e => { setQuery(e.target.value); justSelected.current = false; }}
               placeholder={query ? "" : ("Song request — " + typedPlaceholder)}
               className="w-full rounded-xl pl-10 pr-10 font-black tracking-wide text-sm focus:outline-none transition"
-              style={{ background: BRAND, border: "none", padding: "17px 40px 17px 40px", minHeight: "56px", color: "black", WebkitTextFillColor: "black" }}
+              style={{ background: BRAND, border: "none", padding: "17px 40px 17px 40px", minHeight: "56px", color: "white", WebkitTextFillColor: "white" }}
             />
             {searching
               ? <span className="absolute right-4 text-xs text-gray-600">...</span>
