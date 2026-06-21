@@ -180,7 +180,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
     <div>
       {/* Search step */}
       {step === "search" && (
-        <div>
+        <div style={{ position: "relative" }}>
           <div className="relative flex items-center">
             <span className="absolute left-4 text-base select-none pointer-events-none" style={{ color: "black" }}>♪</span>
             <input
@@ -197,7 +197,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
             }
           </div>
           {results.length > 0 && (
-            <div className="rounded-xl overflow-hidden mt-2" style={{ border: "1px solid rgba(255,255,255,0.08)", background: "#0a0a0a", maxHeight: "260px", overflowY: "auto" }}>
+            <div className="rounded-xl overflow-hidden mt-2" style={{ border: "1px solid rgba(255,255,255,0.08)", background: "#0a0a0a", maxHeight: "260px", overflowY: "auto", position: "absolute", left: 0, right: 0, zIndex: 50 }}>
               {results.map(track => (
                 <button key={track.id} onClick={() => handleSelect(track)}
                   className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition border-b border-white/5 last:border-0 text-left">
