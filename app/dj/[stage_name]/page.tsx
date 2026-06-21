@@ -285,6 +285,21 @@ export default function DJProfilePage() {
 
 
 
+        <div className="max-w-sm mx-auto space-y-1 mb-6">
+          <div className="flex gap-2 items-center px-1">
+            <p className="flex-[3] text-xs font-black uppercase tracking-widest text-center" style={{ color: "rgba(255,255,255,0.35)" }}>Song Request</p>
+            <p className="flex-[1] text-xs font-black uppercase tracking-widest text-center" style={{ color: "rgba(255,255,255,0.35)" }}>Tip the DJ</p>
+          </div>
+          <div className="flex gap-2 items-stretch">
+            <div className="flex-[3]">
+              <RequestSongButton djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
+            </div>
+            <div className="flex-[1]">
+              <TipModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
+            </div>
+          </div>
+        </div>
+
         <div className="mt-6 pt-6 border-t border-white/5 flex items-center justify-center gap-2">
           <button onClick={() => setInlineBookingOpen(true)}
             className="text-xs font-black uppercase tracking-widest transition"
@@ -438,24 +453,6 @@ export default function DJProfilePage() {
           <img src={dj.avatar_url} alt={dj.stage_name} className="max-w-full max-h-full rounded-2xl object-contain" onClick={(e) => e.stopPropagation()} />
         </div>
       )}
-
-      {/* Fixed Song Request + Tip Bar */}
-      <div className="fixed left-0 right-0 z-40 px-4" style={{ bottom: "80px" }}>
-        <div className="max-w-sm mx-auto space-y-1">
-          <div className="flex gap-2 items-center px-1">
-            <p className="flex-[3] text-xs font-black uppercase tracking-widest text-center" style={{ color: "rgba(255,255,255,0.5)" }}>Song Request</p>
-            <p className="flex-[1] text-xs font-black uppercase tracking-widest text-center" style={{ color: "rgba(255,255,255,0.5)" }}>Tip the DJ</p>
-          </div>
-          <div className="flex gap-2 items-stretch">
-            <div className="flex-[3]">
-              <RequestSongButton djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
-            </div>
-            <div className="flex-[1]">
-              <TipModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
-            </div>
-          </div>
-        </div>
-      </div>
 
       {/* Floating Bottom Nav */}
       <div className="fixed bottom-4 left-0 right-0 z-50 flex justify-center px-6">
