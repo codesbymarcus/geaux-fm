@@ -72,7 +72,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
   const [typedPlaceholder, setTypedPlaceholder] = useState("");
 
   useEffect(() => {
-    const full = "type a song or artist";
+    const full = "type a song or artist...";
     let charIndex = 0;
     let typing = true;
     let cycles = 0;
@@ -194,10 +194,17 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
               type="text"
               value={query}
               onChange={e => { setQuery(e.target.value); justSelected.current = false; }}
-              placeholder={query ? "" : ("♪  " + (typedPlaceholder || "song request..."))}
+              placeholder=""
               className="w-full rounded-xl pl-10 pr-10 font-black tracking-wide text-sm focus:outline-none transition"
               style={{ background: BRAND, border: "2px solid rgba(255,255,255,0.25)", padding: "17px 40px 17px 40px", minHeight: "56px", color: "white", WebkitTextFillColor: "white", caretColor: "white" }}
             />
+            {!query && (
+              <div className="absolute pointer-events-none overflow-hidden" style={{ left: "40px", right: "16px", top: "50%", transform: "translateY(-50%)" }}>
+                <span style={{ fontSize: "14px", fontWeight: 900, letterSpacing: "0.05em", color: "rgba(255,255,255,0.7)", whiteSpace: "nowrap", display: "block" }}>
+                  ♪ &nbsp;Song request — {typedPlaceholder}
+                </span>
+              </div>
+            )}
             {searching
               ? <span className="absolute right-4 text-xs text-gray-600">...</span>
               : null
