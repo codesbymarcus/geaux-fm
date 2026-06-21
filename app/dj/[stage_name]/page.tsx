@@ -58,7 +58,7 @@ export default function DJProfilePage() {
     );
     observer.observe(barRef.current);
     return () => observer.disconnect();
-  }, []);
+  }, [barRef.current]);
 
   useEffect(() => {
     async function loadDJ() {
