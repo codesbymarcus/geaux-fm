@@ -50,8 +50,12 @@ export default function DJProfilePage() {
     const onScroll = () => {
       const scrolled = window.scrollY;
       const total = document.body.scrollHeight - window.innerHeight;
-      const nearBottom = total - scrolled < 160;
-      setShowNav(scrolled > 10 && !nearBottom);
+      const nearBottom = total - scrolled < 200;
+      if (nearBottom) {
+        setShowNav(false);
+      } else if (scrolled > 80) {
+        setShowNav(true);
+      }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
