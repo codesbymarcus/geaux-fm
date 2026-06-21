@@ -56,7 +56,8 @@ export default function DJProfilePage() {
       const barRect = barRef.current.getBoundingClientRect();
       const navTop = window.innerHeight - 80;
       const overlapping = barRect.bottom > navTop && barRect.top < window.innerHeight;
-      setShowNav(!overlapping);
+      if (!overlapping) setShowNav(true);
+      else setShowNav(false);
     };
     checkOverlap();
     window.addEventListener("scroll", checkOverlap, { passive: true });
@@ -313,10 +314,10 @@ export default function DJProfilePage() {
             <p className="flex-[1] text-xs font-black uppercase tracking-widest text-center" style={{ color: "rgba(255,255,255,0.35)" }}>Tip the DJ</p>
           </div>
           <div className="flex gap-2 items-stretch">
-            <div className="flex-[3]">
+            <div className="flex-[3]" onPointerDown={() => setShowNav(false)}>
               <RequestSongButton djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
             </div>
-            <div className="flex-[1]">
+            <div className="flex-[1]" onPointerDown={() => setShowNav(false)}>
               <TipModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
             </div>
           </div>
