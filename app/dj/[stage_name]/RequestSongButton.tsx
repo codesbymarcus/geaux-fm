@@ -189,7 +189,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
               onChange={e => { setQuery(e.target.value); justSelected.current = false; }}
               placeholder={query ? "" : ("Song request — " + typedPlaceholder)}
               className="w-full rounded-xl pl-10 pr-10 font-black tracking-wide text-sm focus:outline-none transition"
-              style={{ background: BRAND, border: "none", padding: "17px 40px 17px 40px", minHeight: "56px", color: "white", WebkitTextFillColor: "white", caretColor: "black" }}
+              style={{ background: BRAND, border: "2px solid rgba(255,255,255,0.25)", padding: "17px 40px 17px 40px", minHeight: "56px", color: "white", WebkitTextFillColor: "white", caretColor: "white" }}
             />
             {searching
               ? <span className="absolute right-4 text-xs text-gray-600">...</span>
