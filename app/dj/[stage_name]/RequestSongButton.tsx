@@ -273,8 +273,8 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
                 else if (tipAmount > 0) { await handleTip(tipAmount); }
               }}
               disabled={submitting || (!skippedTip && tipAmount < 0 && !(customTip && parseFloat(customTip) >= 1))}
-              className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase transition disabled:opacity-30"
-              style={{ background: (skippedTip || tipAmount > 0 || (customTip && parseFloat(customTip) >= 1)) ? BRAND : "rgba(0,137,123,0.1)", border: "1px solid " + ((skippedTip || tipAmount > 0 || (customTip && parseFloat(customTip) >= 1)) ? BRAND : "rgba(0,137,123,0.2)"), color: "white" }}>
+              className={"flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase transition disabled:opacity-30" + ((skippedTip || tipAmount > 0 || (customTip && parseFloat(customTip) >= 1)) && !submitting ? " animate-pulse" : "")}
+              style={{ background: (skippedTip || tipAmount > 0 || (customTip && parseFloat(customTip) >= 1)) ? BRAND : "rgba(0,137,123,0.1)", border: "1px solid " + ((skippedTip || tipAmount > 0 || (customTip && parseFloat(customTip) >= 1)) ? BRAND : "rgba(0,137,123,0.2)"), color: "white", boxShadow: (skippedTip || tipAmount > 0 || (customTip && parseFloat(customTip) >= 1)) && !submitting ? "0 0 20px rgba(0,137,123,0.5)" : "none" }}>
               {submitting ? "Sending..." : "♪ Submit"}
             </button>
           </div>
