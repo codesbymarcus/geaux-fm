@@ -223,13 +223,13 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
             <button onClick={reset} className="w-7 h-7 rounded-full flex items-center justify-center transition hover:bg-white/10" style={{ color: "#6B7280" }}>✕</button>
           </div>
         <div className="p-4 space-y-3">
-          <div className="flex items-center gap-3 rounded-xl px-3 py-2.5" style={{ background: "rgba(0,137,123,0.08)", border: "1px solid rgba(0,137,123,0.2)" }}>
+          <div className="flex items-center gap-3 rounded-xl px-3 py-2.5 overflow-hidden" style={{ background: "rgba(0,137,123,0.08)", border: "1px solid rgba(0,137,123,0.2)" }}>
             {selectedTrack.album?.images?.[2]?.url
               ? <img src={selectedTrack.album.images[2].url} alt="" className="w-9 h-9 rounded-lg flex-shrink-0" />
               : <div className="w-9 h-9 rounded-lg flex-shrink-0" style={{ background: "rgba(0,137,123,0.2)" }} />}
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-black text-white truncate">{selectedTrack.name}</p>
-              <p className="text-xs truncate" style={{ color: BRAND }}>{selectedTrack.artists?.[0]?.name}</p>
+            <div className="flex-1 min-w-0 overflow-hidden">
+              <p className="text-sm font-black text-white truncate max-w-full">{selectedTrack.name}</p>
+              <p className="text-xs truncate max-w-full" style={{ color: BRAND }}>{selectedTrack.artists?.[0]?.name}</p>
             </div>
             <button onClick={reset} className="text-gray-600 hover:text-white text-sm flex-shrink-0 px-1">✎</button>
             <button onClick={reset} className="text-gray-600 hover:text-red-400 text-lg leading-none flex-shrink-0 px-1">×</button>
