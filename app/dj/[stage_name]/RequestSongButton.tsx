@@ -57,6 +57,8 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
   const [clientSecret, setClientSecret] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [patronName, setPatronName] = useState("");
+  const [message, setMessage] = useState("");
   const justSelected = useRef(false);
 
   useEffect(() => {
@@ -95,6 +97,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
       song_title: selectedTrack?.name || query,
       artist: selectedTrack?.artists?.[0]?.name || null,
       patron_id: patronId,
+      comment: [patronName.trim() ? "From: " + patronName.trim() : "", message.trim()].filter(Boolean).join(" — ") || null,
     });
     setSubmitting(false);
     if (ie) { setError(ie.message); return false; }
@@ -139,6 +142,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
   const reset = () => {
     setStep("search"); setQuery(""); setResults([]); setSelectedTrack(null);
     setTipAmount(0); setCustomTip(""); setClientSecret(""); setSubmitting(false); setError("");
+    setPatronName(""); setMessage("");
   };
 
   return (
@@ -192,6 +196,14 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
               <p className="text-xs truncate" style={{ color: BRAND }}>{selectedTrack.artists?.[0]?.name}</p>
             </div>
             <button onClick={reset} className="text-gray-600 hover:text-white text-sm flex-shrink-0 px-1">✎</button>
+          </div>
+          <div className="space-y-2">
+            <input type="text" value={patronName} onChange={e => setPatronName(e.target.value)}
+              placeholder="Your name (optional)"
+              className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition" />
+            <input type="text" value={message} onChange={e => setMessage(e.target.value)}
+              placeholder="Shoutout or message to the DJ (optional)"
+              className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition" />
           </div>
           <p className="text-xs uppercase tracking-widest text-center" style={{ color: "#4B5563" }}>Add a tip?</p>
           <div className="grid grid-cols-4 gap-2">
