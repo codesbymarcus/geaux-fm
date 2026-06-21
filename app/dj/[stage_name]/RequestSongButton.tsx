@@ -59,6 +59,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
   const [error, setError] = useState("");
   const [patronName, setPatronName] = useState("");
   const [message, setMessage] = useState("");
+  const [skippedTip, setSkippedTip] = useState(false);
   const justSelected = useRef(false);
 
   useEffect(() => {
@@ -142,7 +143,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
   const reset = () => {
     setStep("search"); setQuery(""); setResults([]); setSelectedTrack(null);
     setTipAmount(0); setCustomTip(""); setClientSecret(""); setSubmitting(false); setError("");
-    setPatronName(""); setMessage("");
+    setPatronName(""); setMessage(""); setSkippedTip(false);
   };
 
   return (
@@ -227,15 +228,15 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
           </div>
           {error && <p className="text-xs text-red-400">{error}</p>}
           <div className="flex gap-2">
-            <button onClick={handleSkipTip} disabled={submitting}
+            <button onClick={() => setSkippedTip(true)} disabled={submitting}
               className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase transition"
-              style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)", color: "#4B5563" }}>
+              style={{ background: skippedTip ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.04)", border: "1px solid " + (skippedTip ? "rgba(255,255,255,0.15)" : "rgba(255,255,255,0.06)"), color: skippedTip ? "white" : "#4B5563" }}>
               Skip Tip
             </button>
-            <button onClick={handleSkipTip} disabled={submitting}
-              className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase transition"
-              style={{ background: submitting ? "rgba(0,137,123,0.3)" : BRAND, color: "white" }}>
-              {submitting ? "Sending..." : "♪ Submit Request"}
+            <button onClick={handleSkipTip} disabled={submitting || !skippedTip}
+              className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase transition disabled:opacity-30"
+              style={{ background: skippedTip ? BRAND : "rgba(0,137,123,0.1)", border: "1px solid " + (skippedTip ? BRAND : "rgba(0,137,123,0.2)"), color: "white" }}>
+              {submitting ? "Sending..." : "♪ Submit"}
             </button>
           </div>
         </div>
