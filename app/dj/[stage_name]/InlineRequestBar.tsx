@@ -5,7 +5,7 @@ import { loadStripe } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js";
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
-const BRAND = "#00897B";
+const BRAND = "#0097A7";
 const TIP_OPTIONS = [2, 5, 10, 20];
 
 type SpotifyTrack = {

@@ -9,7 +9,7 @@ import {
 } from "@stripe/react-stripe-js";
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
-const BRAND = "#00897B";
+const BRAND = "#0097A7";
 const PRESET_AMOUNTS = [2, 5, 10, 20];
 
 function CheckoutForm({ amount, djName, onSuccess, onCancel }: {
@@ -59,7 +59,7 @@ function CheckoutForm({ amount, djName, onSuccess, onCancel }: {
         onClick={handleSubmit}
         disabled={processing || !stripe}
         className="w-full mt-6 py-3 rounded font-bold tracking-wider text-white text-sm transition disabled:opacity-50"
-        style={{ background: "transparent", border: "1px solid rgba(0,137,123,0.5)", color: "#00897B" }}
+        style={{ background: "transparent", border: "1px solid rgba(0,137,123,0.5)", color: "#0097A7" }}
       >
         {processing ? "PROCESSING..." : `TIP $${amount}`}
       </button>
@@ -135,7 +135,7 @@ export default function TipModal({ djId, djName, djSlug, onClose }: {
         className="w-full font-black tracking-widest text-sm rounded-xl hover:opacity-90 transition flex items-center justify-center gap-2"
         style={{ height: "44px", background: "transparent", border: "1px solid rgba(0,137,123,0.5)", color: "white" }}
       >
-        <span style={{ color: "#f87171" }}>♥</span><span style={{ color: "white" }}> TIP </span><span style={{ color: "#00897B" }}>$</span>
+        <span style={{ color: "#f87171" }}>♥</span><span style={{ color: "white" }}> TIP </span><span style={{ color: "#0097A7" }}>$</span>
       </button>
     );
   }

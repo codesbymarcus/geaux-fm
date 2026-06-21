@@ -5,7 +5,7 @@ import { supabase } from "../lib/supabase";
 import RequestModal from "../components/RequestModal";
 import TipModal from "../dj/[stage_name]/TipModal";
 
-const BRAND = "#00897B";
+const BRAND = "#0097A7";
 
 type SongRequest = {
   id: string;
@@ -230,8 +230,8 @@ export default function PatronDashboard() {
         if(!s.v)return;
         const pulse=0.55+0.45*Math.sin(now/800+i*1.4);
         ctx.beginPath();ctx.arc(s.x,s.y,10*pulse,0,Math.PI*2);ctx.strokeStyle=`rgba(0,137,123,${0.3*pulse})`;ctx.lineWidth=1;ctx.stroke();
-        ctx.beginPath();ctx.arc(s.x,s.y,5,0,Math.PI*2);ctx.fillStyle="#00897B";ctx.fill();
-        ctx.font="bold 9px -apple-system,sans-serif";ctx.fillStyle="#00897B";ctx.textAlign="left";ctx.fillText(dj.stage_name,s.x+8,s.y+3);
+        ctx.beginPath();ctx.arc(s.x,s.y,5,0,Math.PI*2);ctx.fillStyle="#0097A7";ctx.fill();
+        ctx.font="bold 9px -apple-system,sans-serif";ctx.fillStyle="#0097A7";ctx.textAlign="left";ctx.fillText(dj.stage_name,s.x+8,s.y+3);
       });
       ctx.restore();
       requestAnimationFrame(draw);
@@ -386,7 +386,7 @@ export default function PatronDashboard() {
             <button key={tab}
               onClick={() => { if (tab === "gifts") return; setActiveTab(tab); if (tab === "explore" && !globeLoaded) { setGlobeLoaded(true); } }}
               className="px-3 py-3 text-xs font-black uppercase tracking-widest transition capitalize relative flex-shrink-0"
-              style={{ color: tab === "gifts" ? "#374151" : activeTab === tab ? "white" : "#4B5563", borderBottom: activeTab === tab ? "2px solid #00897B" : "2px solid transparent", cursor: tab === "gifts" ? "default" : "pointer" }}>
+              style={{ color: tab === "gifts" ? "#374151" : activeTab === tab ? "white" : "#4B5563", borderBottom: activeTab === tab ? "2px solid #0097A7" : "2px solid transparent", cursor: tab === "gifts" ? "default" : "pointer" }}>
               {tab === "gifts" ? (
                 <span style={{ opacity: 0.4, pointerEvents: "none" }}>
                   Gifts <span style={{ fontSize: "8px", background: "rgba(250,199,117,0.15)", color: "#FAC775", border: "1px solid rgba(250,199,117,0.3)", padding: "2px 6px", borderRadius: "20px", marginLeft: "4px", verticalAlign: "middle" }}>SOON</span>
@@ -465,7 +465,7 @@ export default function PatronDashboard() {
                           onClick={() => { setActiveDJ({ id: dj.id, name: dj.stage_name, slug: dj.url_slug }); setModalType("tip"); }}
                           className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase text-center transition"
                           style={{ background: "transparent", border: "1px solid rgba(0,137,123,0.4)", color: "white" }}>
-                          <span style={{ color: "#f87171" }}>♥</span><span style={{ color: "white" }}> TIP </span><span style={{ color: "#00897B" }}>$</span>
+                          <span style={{ color: "#f87171" }}>♥</span><span style={{ color: "white" }}> TIP </span><span style={{ color: "#0097A7" }}>$</span>
                         </button>
                       </div>
                     </div>
@@ -523,7 +523,7 @@ export default function PatronDashboard() {
                   {(["all", "pending", "played", "declined"] as const).map(f => (
                     <button key={f} onClick={() => setRequestFilter(f)}
                       className="px-3 py-1.5 rounded-lg font-black text-xs tracking-widest uppercase flex-shrink-0 transition"
-                      style={{ background: requestFilter === f ? "rgba(0,137,123,0.15)" : "rgba(255,255,255,0.04)", color: requestFilter === f ? "#00897B" : "#6B7280", border: requestFilter === f ? "1px solid rgba(0,137,123,0.3)" : "1px solid rgba(255,255,255,0.06)" }}>
+                      style={{ background: requestFilter === f ? "rgba(0,137,123,0.15)" : "rgba(255,255,255,0.04)", color: requestFilter === f ? "#0097A7" : "#6B7280", border: requestFilter === f ? "1px solid rgba(0,137,123,0.3)" : "1px solid rgba(255,255,255,0.06)" }}>
                       {f}
                     </button>
                   ))}
@@ -638,13 +638,13 @@ export default function PatronDashboard() {
                     </div>
                     <span className="text-xs font-black px-3 py-1.5 rounded-full flex-shrink-0" style={{
                       background: b.status === "accepted" ? "rgba(0,137,123,0.2)" : (b.status === "declined" || b.status === "cancelled") ? "rgba(248,113,113,0.1)" : "rgba(250,199,117,0.15)",
-                      color: b.status === "accepted" ? "#00897B" : (b.status === "declined" || b.status === "cancelled") ? "#f87171" : "#FAC775"
+                      color: b.status === "accepted" ? "#0097A7" : (b.status === "declined" || b.status === "cancelled") ? "#f87171" : "#FAC775"
                     }}>
                       {b.status === "pending" ? "PENDING" : b.status === "cancelled" ? "CANCELLED" : b.status.toUpperCase()}
                     </span>
                   </div>
                   {b.djs && (
-                    <a href={"/dj/" + b.djs.url_slug} className="flex items-center gap-2 text-xs font-black" style={{ color: "#00897B" }}>
+                    <a href={"/dj/" + b.djs.url_slug} className="flex items-center gap-2 text-xs font-black" style={{ color: "#0097A7" }}>
                       ↗ {b.djs.stage_name}
                     </a>
                   )}
@@ -666,7 +666,7 @@ export default function PatronDashboard() {
                   )}
                   {b.status === "accepted" && (
                     <div className="rounded-xl p-3" style={{ background: "rgba(0,137,123,0.08)", border: "1px solid rgba(0,137,123,0.2)" }}>
-                      <p className="text-xs font-black" style={{ color: "#00897B" }}>✓ Confirmed — the DJ will reach out to finalize details</p>
+                      <p className="text-xs font-black" style={{ color: "#0097A7" }}>✓ Confirmed — the DJ will reach out to finalize details</p>
                     </div>
                   )}
                   {b.status === "declined" && (
@@ -764,7 +764,7 @@ export default function PatronDashboard() {
               <div className="divide-y divide-white/5">
                 {[
                   { tier: "NEWCOMER", emoji: "🌱", color: "#6B7280", gifts: ["Welcome message from DJ", "TMD profile badge"], req: "0+ requests" },
-                  { tier: "REGULAR", emoji: "⭐", color: "#00897B", gifts: ["Free drink voucher", "Priority request queue"], req: "5+ requests" },
+                  { tier: "REGULAR", emoji: "⭐", color: "#0097A7", gifts: ["Free drink voucher", "Priority request queue"], req: "5+ requests" },
                   { tier: "VIP", emoji: "💜", color: "#C084FC", gifts: ["Venue entry voucher", "Gas gift card", "DoorDash credit", "DJ shoutout"], req: "20+ requests" },
                   { tier: "LEGEND", emoji: "👑", color: "#FFD700", gifts: ["Visa gift card", "Meet the DJ", "TMD merch", "Free venue table", "Unlimited priority requests"], req: "50+ requests" },
                 ].map((t, i) => (
@@ -803,7 +803,7 @@ export default function PatronDashboard() {
             <p className="text-xs uppercase tracking-widest text-gray-600 mb-4">Live DJs Right Now</p>
             <div id="globe-container" className="rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
               <div style={{ padding: "16px 16px 8px", textAlign: "center" }}>
-                <span style={{ color: "#00897B", fontSize: "11px", fontWeight: 900, letterSpacing: ".2em", textTransform: "uppercase" }}>● Live DJs Worldwide</span>
+                <span style={{ color: "#0097A7", fontSize: "11px", fontWeight: 900, letterSpacing: ".2em", textTransform: "uppercase" }}>● Live DJs Worldwide</span>
               </div>
               {globeLoaded && <canvas id="tmd-globe" width="340" height="340" style={{ display: "block", margin: "0 auto", cursor: "grab", touchAction: "none" }}></canvas>}
               {!globeLoaded && <div style={{ height: "340px", display: "flex", alignItems: "center", justifyContent: "center" }}><p style={{ color: "#4B5563", fontSize: "12px" }}>Loading globe...</p></div>}
@@ -824,19 +824,19 @@ export default function PatronDashboard() {
                     className="flex items-center gap-3 p-4 rounded-2xl transition hover:opacity-80"
                     style={{ background: "rgba(0,137,123,0.06)", border: "1px solid rgba(0,137,123,0.15)" }}>
                     <div className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm flex-shrink-0"
-                      style={{ background: "rgba(0,137,123,0.2)", color: "#00897B" }}>
+                      style={{ background: "rgba(0,137,123,0.2)", color: "#0097A7" }}>
                       {dj.avatar_url
                         ? <img src={dj.avatar_url} alt={dj.stage_name} className="w-full h-full object-cover rounded-xl" />
                         : dj.stage_name.charAt(0).toUpperCase()}
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-black text-white text-sm truncate">{dj.stage_name}</p>
-                      <p className="text-xs truncate" style={{ color: "#00897B" }}>
+                      <p className="text-xs truncate" style={{ color: "#0097A7" }}>
                         {dj.current_venue ? "Live at " + dj.current_venue : "Live Now"}
                         {dj.now_playing ? " · " + dj.now_playing : ""}
                       </p>
                     </div>
-                    <span className="text-xs font-black flex-shrink-0" style={{ color: "#00897B" }}>→</span>
+                    <span className="text-xs font-black flex-shrink-0" style={{ color: "#0097A7" }}>→</span>
                   </a>
                 ))}
               </div>
@@ -900,7 +900,7 @@ export default function PatronDashboard() {
     {playingToast && (
       <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[200] px-4 w-full max-w-sm">
         <div className="rounded-2xl px-5 py-4 flex items-center gap-4 shadow-2xl"
-          style={{ background: "#00897B", border: "1px solid rgba(255,255,255,0.15)" }}>
+          style={{ background: "#0097A7", border: "1px solid rgba(255,255,255,0.15)" }}>
           <span className="text-2xl flex-shrink-0">🎵</span>
           <div className="flex-1 min-w-0">
             <p className="text-white font-black text-sm truncate">Your song is playing!</p>

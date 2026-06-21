@@ -249,7 +249,7 @@ export default function DJProfilePage() {
       </header>
       {favMessage && (
         <div className="fixed top-16 left-0 right-0 z-50 flex justify-center px-6">
-          <div className="px-4 py-2 rounded-full text-xs font-black" style={{ background: "rgba(0,137,123,0.15)", border: "1px solid rgba(0,137,123,0.4)", color: "#00897B" }}>
+          <div className="px-4 py-2 rounded-full text-xs font-black" style={{ background: "rgba(0,137,123,0.15)", border: "1px solid rgba(0,137,123,0.4)", color: "#0097A7" }}>
             {favMessage}
           </div>
         </div>
@@ -263,12 +263,12 @@ export default function DJProfilePage() {
                 <img src={dj.avatar_url} alt={dj.stage_name} className="w-28 h-28 rounded-2xl object-cover hover:opacity-90 transition" />
               </button>
             ) : (
-              <div className="w-28 h-28 rounded-2xl flex items-center justify-center text-4xl font-black" style={{ background: "rgba(0,137,123,0.2)", color: "#00897B" }}>
+              <div className="w-28 h-28 rounded-2xl flex items-center justify-center text-4xl font-black" style={{ background: "rgba(0,137,123,0.2)", color: "#0097A7" }}>
                 {dj.stage_name.charAt(0).toUpperCase()}
               </div>
             )}
             {dj.is_live && (
-              <div className="absolute -bottom-2 -right-2 w-6 h-6 rounded-full border-2 border-black flex items-center justify-center" style={{ background: "#00897B" }}>
+              <div className="absolute -bottom-2 -right-2 w-6 h-6 rounded-full border-2 border-black flex items-center justify-center" style={{ background: "#0097A7" }}>
                 <span className="w-2 h-2 rounded-full bg-white" style={{ animation: "pulse-glow 1.5s ease-in-out infinite" }} />
               </div>
             )}
@@ -279,8 +279,8 @@ export default function DJProfilePage() {
 
           {dj.is_live ? (
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4" style={{ background: "rgba(0,137,123,0.12)", border: "1px solid rgba(0,137,123,0.35)" }}>
-              <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#00897B", animation: "pulse-glow 1.5s ease-in-out infinite" }} />
-              <span className="text-xs font-black uppercase tracking-widest" style={{ color: "#00897B", animation: "pulse-glow 1.5s ease-in-out infinite" }}>{liveText}</span>
+              <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#0097A7", animation: "pulse-glow 1.5s ease-in-out infinite" }} />
+              <span className="text-xs font-black uppercase tracking-widest" style={{ color: "#0097A7", animation: "pulse-glow 1.5s ease-in-out infinite" }}>{liveText}</span>
             </div>
           ) : (
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
@@ -303,7 +303,7 @@ export default function DJProfilePage() {
         {dj.genres && dj.genres.length > 0 && (
           <div className="flex flex-wrap justify-center gap-2 mb-10">
             {dj.genres.map((genre: string) => (
-              <span key={genre} className="text-xs font-black uppercase tracking-widest px-3 py-1.5 rounded-full" style={{ background: "rgba(0,137,123,0.12)", border: "1px solid rgba(0,137,123,0.25)", color: "#00897B" }}>
+              <span key={genre} className="text-xs font-black uppercase tracking-widest px-3 py-1.5 rounded-full" style={{ background: "rgba(0,137,123,0.12)", border: "1px solid rgba(0,137,123,0.25)", color: "#0097A7" }}>
                 {genre}
               </span>
             ))}
@@ -330,7 +330,7 @@ export default function DJProfilePage() {
         <div className="mt-6 pt-6 border-t border-white/5 flex items-center justify-center gap-2">
           <button onClick={() => setInlineBookingOpen(true)}
             className="text-xs font-black uppercase tracking-widest transition"
-            style={{ color: "#00897B" }}>
+            style={{ color: "#0097A7" }}>
             Book Me
           </button>
           {events.length > 0 && (
@@ -352,7 +352,7 @@ export default function DJProfilePage() {
                 <button key={ev.id} onClick={() => setSelectedEvent(ev)}
                   className="w-full flex items-center gap-3 py-3 text-left transition hover:opacity-70">
                   <div className="text-center min-w-[36px] flex-shrink-0">
-                    <p className="text-xs font-black" style={{ color: "#00897B" }}>{new Date(ev.event_date + "T00:00:00").toLocaleDateString("en-US", { month: "short" }).toUpperCase()}</p>
+                    <p className="text-xs font-black" style={{ color: "#0097A7" }}>{new Date(ev.event_date + "T00:00:00").toLocaleDateString("en-US", { month: "short" }).toUpperCase()}</p>
                     <p className="text-base font-black text-white">{new Date(ev.event_date + "T00:00:00").getDate()}</p>
                   </div>
                   <p className="text-sm font-black text-white truncate flex-1">{ev.venue_name}</p>
@@ -391,7 +391,7 @@ export default function DJProfilePage() {
           <div className="bg-black border border-white/10 rounded-t-2xl sm:rounded-2xl w-full sm:max-w-sm p-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-between items-start mb-5">
               <div>
-                <p className="text-xs uppercase tracking-widest mb-1" style={{ color: "#00897B" }}>
+                <p className="text-xs uppercase tracking-widest mb-1" style={{ color: "#0097A7" }}>
                   {new Date(selectedEvent.event_date + "T00:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
                 </p>
                 <h2 className="text-xl font-black text-white">{selectedEvent.venue_name}</h2>
@@ -456,7 +456,7 @@ export default function DJProfilePage() {
                   {events.map((ev) => (
                     <div key={ev.id} className="flex items-center gap-3 rounded-xl p-3" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
                       <div className="text-center min-w-[40px] flex-shrink-0">
-                        <p className="text-xs font-black" style={{ color: "#00897B" }}>{new Date(ev.event_date + "T00:00:00").toLocaleDateString("en-US", { month: "short" }).toUpperCase()}</p>
+                        <p className="text-xs font-black" style={{ color: "#0097A7" }}>{new Date(ev.event_date + "T00:00:00").toLocaleDateString("en-US", { month: "short" }).toUpperCase()}</p>
                         <p className="text-lg font-black text-white">{new Date(ev.event_date + "T00:00:00").getDate()}</p>
                       </div>
                       <div className="min-w-0 flex-1">

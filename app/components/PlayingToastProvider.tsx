@@ -45,7 +45,7 @@ export default function PlayingToastProvider() {
   return (
     <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[9999] px-4 w-full max-w-sm">
       <div className="rounded-2xl px-5 py-4 flex items-center gap-4 shadow-2xl"
-        style={{ background: "#00897B", border: "1px solid rgba(255,255,255,0.15)" }}>
+        style={{ background: "#0097A7", border: "1px solid rgba(255,255,255,0.15)" }}>
         <span className="text-2xl flex-shrink-0">🎵</span>
         <div className="flex-1 min-w-0">
           <p className="text-white font-black text-sm truncate">Your song is playing!</p>

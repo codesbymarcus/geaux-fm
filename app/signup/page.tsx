@@ -49,7 +49,7 @@ export default function SignupPage() {
         <div className="text-center mb-12">
           <a href="/" className="text-xs font-black tracking-[0.3em] uppercase text-white">T·M·D</a>
           <h1 className="text-4xl font-black uppercase tracking-tight mt-6 mb-2">
-            Join <span style={{ color: "#00897B" }}>TMD.</span>
+            Join <span style={{ color: "#0097A7" }}>TMD.</span>
           </h1>
           <p className="text-sm text-gray-600">Create your account</p>
         </div>
@@ -63,7 +63,7 @@ export default function SignupPage() {
           </button>
           <button type="button" onClick={() => setRole("dj")}
             className="flex-1 py-3 text-xs font-black tracking-widest uppercase rounded-lg transition"
-            style={{ background: role === "dj" ? "#00897B" : "transparent", color: role === "dj" ? "white" : "#6B7280" }}>
+            style={{ background: role === "dj" ? "#0097A7" : "transparent", color: role === "dj" ? "white" : "#6B7280" }}>
             I&apos;m a DJ
           </button>
         </div>
@@ -106,7 +106,7 @@ export default function SignupPage() {
 
           <button onClick={handleSignup} disabled={loading}
             className="w-full py-4 rounded-xl font-black tracking-widest text-sm text-white transition disabled:opacity-50 mt-2"
-            style={{ background: role === "dj" ? "#00897B" : "white", color: role === "dj" ? "white" : "black" }}>
+            style={{ background: role === "dj" ? "#0097A7" : "white", color: role === "dj" ? "white" : "black" }}>
             {loading ? "CREATING ACCOUNT..." : "CREATE ACCOUNT →"}
           </button>
         </div>

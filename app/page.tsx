@@ -144,11 +144,11 @@ export default function LandingPage() {
       {/* Header */}
       <header className="px-6 py-5 flex justify-between items-center max-w-6xl mx-auto w-full">
         <div className="flex items-center gap-2">
-          <div className="w-2 h-2 rounded-full" style={{ background: "#00897B", animation: "pulse-glow 2s ease-in-out infinite" }} />
+          <div className="w-2 h-2 rounded-full" style={{ background: "#0097A7", animation: "pulse-glow 2s ease-in-out infinite" }} />
           <span className="text-sm font-black tracking-[0.3em] uppercase text-white">GO DJ</span>
         </div>
         <div className="flex items-center gap-2">
-          <Link href="/signup" className="text-xs font-black tracking-widest uppercase transition" style={{ color: "#00897B", animation: "pulse-glow 1.5s ease-in-out infinite" }}>Join Now</Link>
+          <Link href="/signup" className="text-xs font-black tracking-widest uppercase transition" style={{ color: "#0097A7", animation: "pulse-glow 1.5s ease-in-out infinite" }}>Join Now</Link>
             <Link href="/signin" className="text-xs font-bold tracking-widest uppercase px-3 py-1.5 rounded-full border border-white/20 hover:border-white/60 transition">Sign In</Link>
         </div>
       </header>
@@ -161,7 +161,7 @@ export default function LandingPage() {
 
             <h1 className="text-6xl sm:text-8xl font-black tracking-tight leading-none mb-6 uppercase">
               That&apos;s<br />
-              <span style={{ color: "#00897B" }} className="text-glow">My DJ.</span>
+              <span style={{ color: "#0097A7" }} className="text-glow">My DJ.</span>
             </h1>
 
             <p className="text-lg sm:text-xl text-gray-400 font-medium max-w-lg leading-relaxed">
@@ -182,15 +182,15 @@ export default function LandingPage() {
                     {nearbyDJ.avatar_url ? (
                       <img src={nearbyDJ.avatar_url} alt={nearbyDJ.stage_name} className="w-16 h-16 rounded-xl object-cover" />
                     ) : (
-                      <div className="w-16 h-16 rounded-xl flex items-center justify-center text-xl font-black" style={{ background: "rgba(0,137,123,0.3)", color: "#00897B" }}>
+                      <div className="w-16 h-16 rounded-xl flex items-center justify-center text-xl font-black" style={{ background: "rgba(0,137,123,0.3)", color: "#0097A7" }}>
                         {nearbyDJ.stage_name.charAt(0).toUpperCase()}
                       </div>
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: "#00897B", animation: "pulse-glow 1.5s ease-in-out infinite" }} />
-                      <span className="text-xs font-bold uppercase tracking-widest truncate" style={{ color: "#00897B" }}>
+                      <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: "#0097A7", animation: "pulse-glow 1.5s ease-in-out infinite" }} />
+                      <span className="text-xs font-bold uppercase tracking-widest truncate" style={{ color: "#0097A7" }}>
                         {nearbyDJ.current_venue ? "Live at " + nearbyDJ.current_venue : "Live Now"}
                         {nearbyDJ.distance_mi !== undefined && nearbyDJ.distance_mi < 50 ? " · " + formatDistance(nearbyDJ.distance_mi) : ""}
                       </span>
@@ -206,7 +206,7 @@ export default function LandingPage() {
                   <div className="mx-5 mb-4 px-4 py-2.5 rounded-xl flex items-center gap-3" style={{ background: "rgba(0,137,123,0.1)", border: "1px solid rgba(0,137,123,0.2)" }}>
                     <div className="flex gap-0.5 items-end flex-shrink-0">
                       {[1,2,3,4].map(i => (
-                        <div key={i} className="w-0.5 rounded-full" style={{ background: "#00897B", height: (8 + i * 3) + "px", animation: `pulse-glow ${0.8 + i * 0.15}s ease-in-out infinite` }} />
+                        <div key={i} className="w-0.5 rounded-full" style={{ background: "#0097A7", height: (8 + i * 3) + "px", animation: `pulse-glow ${0.8 + i * 0.15}s ease-in-out infinite` }} />
                       ))}
                     </div>
                     <div className="min-w-0">
@@ -221,16 +221,16 @@ export default function LandingPage() {
                   <button
                     onClick={() => setShowRequestModal(true)}
                     className="py-4 rounded-xl font-black text-sm tracking-widest uppercase text-white transition hover:opacity-90 flex items-center justify-center gap-2"
-                    style={{ background: "#00897B" }}
+                    style={{ background: "#0097A7" }}
                   >
                     <span style={{ color: "black" }}>♪</span> Song Request
                   </button>
                   <button
                     onClick={() => setShowTipModal(true)}
                     className="py-4 rounded-xl font-black text-sm tracking-widest uppercase transition hover:opacity-90 flex items-center justify-center gap-2"
-                    style={{ background: "transparent", border: "1px solid rgba(0,137,123,0.5)", color: "#00897B" }}
+                    style={{ background: "transparent", border: "1px solid rgba(0,137,123,0.5)", color: "#0097A7" }}
                   >
-                    <span style={{ color: "#f87171" }}>♥</span><span style={{ color: "white" }}> TIP </span><span style={{ color: "#00897B" }}>$</span>
+                    <span style={{ color: "#f87171" }}>♥</span><span style={{ color: "white" }}> TIP </span><span style={{ color: "#0097A7" }}>$</span>
                   </button>
                 </div>
 
@@ -262,7 +262,7 @@ export default function LandingPage() {
                     <button
                       onClick={handleGo}
                       className="m-1.5 px-5 py-2.5 rounded-lg text-white text-xs font-black tracking-widest uppercase"
-                      style={{ background: "#00897B" }}
+                      style={{ background: "#0097A7" }}
                     >
                       GO
                     </button>
@@ -280,7 +280,7 @@ export default function LandingPage() {
                             {dj.avatar_url ? (
                               <img src={dj.avatar_url} alt={dj.stage_name} className="w-9 h-9 rounded-lg object-cover flex-shrink-0" />
                             ) : (
-                              <div className="w-9 h-9 rounded-lg flex items-center justify-center text-sm font-black flex-shrink-0" style={{ background: "rgba(0,137,123,0.3)", color: "#00897B" }}>
+                              <div className="w-9 h-9 rounded-lg flex items-center justify-center text-sm font-black flex-shrink-0" style={{ background: "rgba(0,137,123,0.3)", color: "#0097A7" }}>
                                 {dj.stage_name.charAt(0).toUpperCase()}
                               </div>
                             )}
@@ -289,8 +289,8 @@ export default function LandingPage() {
                               <p className="text-xs text-gray-500 truncate">{dj.current_venue ? "Live at " + dj.current_venue : "@" + dj.url_slug}</p>
                             </div>
                             <div className="flex items-center gap-1 flex-shrink-0">
-                              <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#00897B" }} />
-                              <span className="text-xs font-bold" style={{ color: "#00897B" }}>LIVE</span>
+                              <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#0097A7" }} />
+                              <span className="text-xs font-bold" style={{ color: "#0097A7" }}>LIVE</span>
                             </div>
                           </Link>
                         ))
@@ -343,14 +343,14 @@ export default function LandingPage() {
               <p className="text-xs font-black uppercase tracking-[0.3em] text-gray-600 mb-3">For Patrons</p>
               <h2 className="text-4xl font-black uppercase tracking-tight leading-none mb-3">
                 Be part<br />
-                <span style={{ color: "#00897B" }}>of the night.</span>
+                <span style={{ color: "#0097A7" }}>of the night.</span>
               </h2>
               <p className="text-sm text-gray-500 max-w-sm leading-relaxed">
                 Request songs, tip your DJ, and track your night. Create a free account and never lose your request history.
               </p>
             </div>
             <div className="flex flex-col gap-3 flex-shrink-0">
-              <Link href="/signup" className="px-8 py-4 rounded-xl font-black text-sm tracking-widest uppercase text-white transition hover:opacity-90" style={{ background: "#00897B" }}>
+              <Link href="/signup" className="px-8 py-4 rounded-xl font-black text-sm tracking-widest uppercase text-white transition hover:opacity-90" style={{ background: "#0097A7" }}>
                 Sign Up Free →
               </Link>
               <Link href="/signin" className="px-8 py-4 rounded-xl font-black text-sm tracking-widest uppercase text-center transition hover:opacity-90" style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", color: "white" }}>
@@ -365,7 +365,7 @@ export default function LandingPage() {
             <div>
               <h2 className="text-4xl font-black uppercase tracking-tight leading-none mb-3">
                 Get paid<br />
-                <span style={{ color: "#00897B" }}>to do what<br />you love.</span>
+                <span style={{ color: "#0097A7" }}>to do what<br />you love.</span>
               </h2>
               <p className="text-sm text-gray-500 max-w-sm leading-relaxed">
                 Accept tips directly from your crowd. No middleman. Set up in 5 minutes, get paid to your bank on a rolling schedule.
@@ -374,7 +374,7 @@ export default function LandingPage() {
             <Link
               href="/signup"
               className="flex-shrink-0 px-8 py-4 rounded-xl font-black text-sm tracking-widest uppercase text-white transition hover:opacity-90 glow-teal"
-              style={{ background: "#00897B" }}
+              style={{ background: "#0097A7" }}
             >
               Join as a DJ →
             </Link>

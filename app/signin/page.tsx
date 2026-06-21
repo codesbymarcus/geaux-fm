@@ -41,7 +41,7 @@ export default function SigninPage() {
         <div className="text-center mb-12">
           <a href="/" className="text-xs font-black tracking-[0.3em] uppercase text-white">T·M·D</a>
           <h1 className="text-4xl font-black uppercase tracking-tight mt-6 mb-2">
-            Welcome <span style={{ color: "#00897B" }}>Back.</span>
+            Welcome <span style={{ color: "#0097A7" }}>Back.</span>
           </h1>
           <p className="text-sm text-gray-600">Sign in to your account</p>
         </div>
@@ -68,7 +68,7 @@ export default function SigninPage() {
 
           <button onClick={handleSignin} disabled={loading}
             className="w-full py-4 rounded-xl font-black tracking-widest text-sm text-white transition disabled:opacity-50 mt-2"
-            style={{ background: "#00897B" }}>
+            style={{ background: "#0097A7" }}>
             {loading ? "SIGNING IN..." : "SIGN IN →"}
           </button>
         </div>
@@ -81,7 +81,7 @@ export default function SigninPage() {
         {/* For DJs shortcut */}
         <div className="mt-6 text-center">
           <p className="text-xs text-gray-700">Are you a DJ?{" "}
-            <a href="/signup" className="font-bold" style={{ color: "#00897B" }}>Join as a DJ →</a>
+            <a href="/signup" className="font-bold" style={{ color: "#0097A7" }}>Join as a DJ →</a>
           </p>
         </div>
       </div>

@@ -45,7 +45,7 @@ type StripeStatus = {
   requirementsPending?: string[];
 };
 
-const BRAND = "#00897B";
+const BRAND = "#0097A7";
 type Tab = "live" | "money" | "history" | "bookings" | "profile" | "settings";
 
 export default function DashboardPage() {
@@ -462,7 +462,7 @@ export default function DashboardPage() {
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className="relative px-4 py-4 text-xs font-black uppercase tracking-widest transition flex-shrink-0 whitespace-nowrap"
-                style={{ color: activeTab === tab.id ? "white" : "#4B5563", borderBottom: activeTab === tab.id ? "2px solid #00897B" : "2px solid transparent" }}
+                style={{ color: activeTab === tab.id ? "white" : "#4B5563", borderBottom: activeTab === tab.id ? "2px solid #0097A7" : "2px solid transparent" }}
               >
                 {tab.label}
                 {tab.dot && <span className="absolute top-3 right-2 w-1.5 h-1.5 rounded-full" style={{ background: BRAND }} />}
@@ -1029,7 +1029,7 @@ export default function DashboardPage() {
                           </div>
                           <input type="text" value={editingEventDesc} onChange={e => setEditingEventDesc(e.target.value)} placeholder="Description (optional)" className="w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white/25" />
                           <div className="flex gap-2">
-                            <button onClick={() => handleSaveEvent(ev.id)} className="flex-1 py-2 rounded-lg text-xs font-black tracking-widest uppercase transition" style={{ background: "rgba(0,137,123,0.2)", color: "#00897B", border: "1px solid rgba(0,137,123,0.3)" }}>Save</button>
+                            <button onClick={() => handleSaveEvent(ev.id)} className="flex-1 py-2 rounded-lg text-xs font-black tracking-widest uppercase transition" style={{ background: "rgba(0,137,123,0.2)", color: "#0097A7", border: "1px solid rgba(0,137,123,0.3)" }}>Save</button>
                             <button onClick={() => setEditingEventId(null)} className="flex-1 py-2 rounded-lg text-xs font-black tracking-widest uppercase transition" style={{ background: "rgba(255,255,255,0.04)", color: "#6B7280", border: "1px solid rgba(255,255,255,0.08)" }}>Cancel</button>
                           </div>
                         </div>
@@ -1060,7 +1060,7 @@ export default function DashboardPage() {
                     {newEventFlyer && <img src={newEventFlyer} alt="flyer" className="w-12 h-12 rounded-xl object-cover flex-shrink-0" />}
                     <label className="flex-1 cursor-pointer">
                       <span className="w-full block text-center py-2.5 rounded-xl text-xs font-black tracking-widest uppercase transition"
-                        style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: uploadingFlyer ? "#00897B" : "#9CA3AF" }}>
+                        style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: uploadingFlyer ? "#0097A7" : "#9CA3AF" }}>
                         {uploadingFlyer ? "UPLOADING..." : newEventFlyer ? "CHANGE FLYER" : "UPLOAD FLYER"}
                       </span>
                       <input type="file" accept="image/*" className="hidden" disabled={uploadingFlyer} onChange={async (e) => {
@@ -1155,7 +1155,7 @@ export default function DashboardPage() {
                               <p className="text-xs text-gray-600 mb-1">Vibe</p>
                               <div className="flex flex-wrap gap-1.5">
                                 {b.vibe.split(", ").map((v: string) => (
-                                  <span key={v} className="text-xs px-2.5 py-1 rounded-full font-black" style={{ background: "rgba(0,137,123,0.1)", border: "1px solid rgba(0,137,123,0.2)", color: "#00897B" }}>{v}</span>
+                                  <span key={v} className="text-xs px-2.5 py-1 rounded-full font-black" style={{ background: "rgba(0,137,123,0.1)", border: "1px solid rgba(0,137,123,0.2)", color: "#0097A7" }}>{v}</span>
                                 ))}
                               </div>
                             </div>
@@ -1183,7 +1183,7 @@ export default function DashboardPage() {
                                 }).select().single();
                                 if (newEvent) setEvents(prev => [...prev, newEvent].sort((a, c) => a.event_date.localeCompare(c.event_date)));
                               }
-                            }} className="flex-1 py-3 rounded-xl font-black text-sm text-white transition" style={{ background: "#00897B" }}>
+                            }} className="flex-1 py-3 rounded-xl font-black text-sm text-white transition" style={{ background: "#0097A7" }}>
                               ✓ Accept
                             </button>
                             <button onClick={async () => {
@@ -1211,7 +1211,7 @@ export default function DashboardPage() {
                               <p className="font-black text-white text-lg">{b.event_type}</p>
                               <p className="text-xs text-gray-500 mt-0.5">{new Date(b.event_date).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</p>
                             </div>
-                            <span className="text-xs font-black px-3 py-1.5 rounded-full flex-shrink-0" style={{ background: "rgba(0,137,123,0.2)", color: "#00897B" }}>CONFIRMED</span>
+                            <span className="text-xs font-black px-3 py-1.5 rounded-full flex-shrink-0" style={{ background: "rgba(0,137,123,0.2)", color: "#0097A7" }}>CONFIRMED</span>
                           </div>
                           <p className="text-sm text-gray-400 mb-3">{b.location}</p>
                           <div className="border-t border-white/5 pt-3">
@@ -1219,7 +1219,7 @@ export default function DashboardPage() {
                             <p className="font-black text-white text-sm">{b.contact_name}</p>
                             <p className="text-xs text-gray-500">{b.contact_email}</p>
                           </div>
-                          <p className="text-xs mt-3 mb-3" style={{ color: "#00897B" }}>{b.is_public ? "✓ Public — visible on your profile calendar" : "Private event — not shown publicly"}</p>
+                          <p className="text-xs mt-3 mb-3" style={{ color: "#0097A7" }}>{b.is_public ? "✓ Public — visible on your profile calendar" : "Private event — not shown publicly"}</p>
                           <button onClick={async () => {
                             if (b.is_public) {
                               await supabase.from("dj_events").delete().eq("dj_id", djId).eq("venue_name", b.location).eq("event_date", b.event_date);
@@ -1493,7 +1493,7 @@ export default function DashboardPage() {
                 <button key={s} onClick={() => setClearStatuses(prev => prev.includes(s) ? prev.filter(x => x !== s) : [...prev, s])}
                   className="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition"
                   style={{ background: clearStatuses.includes(s) ? "rgba(0,137,123,0.1)" : "rgba(255,255,255,0.03)", border: clearStatuses.includes(s) ? "1px solid rgba(0,137,123,0.3)" : "1px solid rgba(255,255,255,0.08)" }}>
-                  <div className="w-4 h-4 rounded flex items-center justify-center flex-shrink-0" style={{ background: clearStatuses.includes(s) ? "#00897B" : "transparent", border: clearStatuses.includes(s) ? "1px solid #00897B" : "1px solid rgba(255,255,255,0.2)" }}>
+                  <div className="w-4 h-4 rounded flex items-center justify-center flex-shrink-0" style={{ background: clearStatuses.includes(s) ? "#0097A7" : "transparent", border: clearStatuses.includes(s) ? "1px solid #0097A7" : "1px solid rgba(255,255,255,0.2)" }}>
                     {clearStatuses.includes(s) && <span className="text-white text-xs font-black">✓</span>}
                   </div>
                   <span className="text-sm font-black capitalize" style={{ color: clearStatuses.includes(s) ? "white" : "#6B7280" }}>{s}</span>

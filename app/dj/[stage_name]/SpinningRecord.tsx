@@ -112,11 +112,11 @@ export default function SpinningRecord({ artUrl, nowPlaying }: { artUrl: string 
         <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
           <div style={{
             width: "36px", height: "36px", borderRadius: "50%",
-            background: artUrl ? "rgba(0,0,0,0.85)" : "#00897B",
+            background: artUrl ? "rgba(0,0,0,0.85)" : "#0097A7",
             border: "2px solid rgba(255,255,255,0.2)",
             display: "flex", alignItems: "center", justifyContent: "center"
           }}>
-            <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#00897B" }} />
+            <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#0097A7" }} />
           </div>
         </div>
       </div>
@@ -126,13 +126,13 @@ export default function SpinningRecord({ artUrl, nowPlaying }: { artUrl: string 
           <div className="flex gap-0.5 items-end">
             {[1,2,3,4].map((i) => (
               <div key={i} className="w-0.5 rounded-full" style={{
-                background: "#00897B",
+                background: "#0097A7",
                 height: (6 + i * 2) + "px",
                 animation: isDragging ? "none" : `eq-bar ${0.7 + i * 0.15}s ease-in-out infinite`
               }} />
             ))}
           </div>
-          <span className="text-xs font-black uppercase tracking-widest" style={{ color: "#00897B" }}>
+          <span className="text-xs font-black uppercase tracking-widest" style={{ color: "#0097A7" }}>
             "Now Playing"
           </span>
         </div>
