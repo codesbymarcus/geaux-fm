@@ -51,20 +51,22 @@ export default function DJProfilePage() {
 
 
   useEffect(() => {
-    const checkOverlap = () => {
+    const checkNav = () => {
       if (!barRef.current) return;
       const barRect = barRef.current.getBoundingClientRect();
-      const navTop = window.innerHeight - 80;
-      const overlapping = barRect.bottom > navTop && barRect.top < window.innerHeight;
-      if (!overlapping) setShowNav(true);
-      else setShowNav(false);
+      // Bar is below the viewport (user hasn't scrolled to it yet) — show nav
+      // Bar is in or near the viewport — hide nav
+      const barInView = barRect.top < window.innerHeight + 20;
+      setShowNav(!barInView);
     };
-    checkOverlap();
-    window.addEventListener("scroll", checkOverlap, { passive: true });
-    window.addEventListener("resize", checkOverlap, { passive: true });
+    // Run after a short delay to let page render
+    const init = setTimeout(checkNav, 100);
+    window.addEventListener("scroll", checkNav, { passive: true });
+    window.addEventListener("resize", checkNav, { passive: true });
     return () => {
-      window.removeEventListener("scroll", checkOverlap);
-      window.removeEventListener("resize", checkOverlap);
+      clearTimeout(init);
+      window.removeEventListener("scroll", checkNav);
+      window.removeEventListener("resize", checkNav);
     };
   }, []);
 
@@ -314,10 +316,10 @@ export default function DJProfilePage() {
             <p className="flex-[1] text-xs font-black uppercase tracking-widest text-center" style={{ color: "rgba(255,255,255,0.35)" }}>Tip the DJ</p>
           </div>
           <div className="flex gap-2 items-stretch">
-            <div className="flex-[3]" onPointerDown={() => setShowNav(false)} onFocus={() => setShowNav(false)} onBlur={() => setShowNav(true)}>
+            <div className="flex-[3]" onFocus={() => setShowNav(false)}>
               <RequestSongButton djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
             </div>
-            <div className="flex-[1]" onPointerDown={() => setShowNav(false)}>
+            <div className="flex-[1]">
               <TipModal djId={dj.id} djName={dj.stage_name} djSlug={dj.url_slug} />
             </div>
           </div>
