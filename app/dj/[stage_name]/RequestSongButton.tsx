@@ -194,7 +194,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
       {step === "search" && (
         <div style={{ position: "relative" }}>
           <div className="relative flex items-center">
-            <span className="absolute left-4 text-base select-none pointer-events-none" style={{ color: "white" }}>♪</span>
+            <span className="absolute left-4 text-base select-none pointer-events-none" style={{ color: "black" }}>♪</span>
             <input
               type="text"
               value={query}
