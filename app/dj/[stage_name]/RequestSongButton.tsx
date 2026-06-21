@@ -187,7 +187,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
               type="text"
               value={query}
               onChange={e => { setQuery(e.target.value); justSelected.current = false; }}
-              placeholder={query ? "" : (typedPlaceholder || "♪ Song request...")}
+              placeholder={query ? "" : ("♪ Song request — " + typedPlaceholder)}
               className="w-full rounded-xl pl-10 pr-10 font-black tracking-wide text-sm text-white focus:outline-none transition"
               style={{ background: "rgba(0,137,123,0.06)", border: "1px solid rgba(0,137,123,0.25)", padding: "17px 40px 17px 40px", minHeight: "56px" }}
             />
