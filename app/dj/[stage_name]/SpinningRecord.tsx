@@ -85,9 +85,9 @@ export default function SpinningRecord({ artUrl, nowPlaying }: { artUrl: string 
           touchAction: "none",
           WebkitTouchCallout: "none",
           boxShadow: isDragging
-            ? "0 0 50px rgba(0,137,123,0.5)"
-            : "0 0 30px rgba(0,137,123,0.2)",
-          border: "3px solid rgba(0,137,123,0.5)",
+            ? "0 0 50px rgba(0,151,167,0.5)"
+            : "0 0 30px rgba(0,151,167,0.2)",
+          border: "3px solid rgba(0,151,167,0.5)",
           overflow: "hidden",
           background: artUrl ? "transparent" : "conic-gradient(from 0deg, #111 0%, #1a1a1a 25%, #111 50%, #1a1a1a 75%, #111 100%)",
           transition: isDragging ? "box-shadow 0.1s" : "box-shadow 0.4s",

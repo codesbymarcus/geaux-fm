@@ -137,8 +137,8 @@ export default function LandingPage() {
         @keyframes spin-vinyl { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         @keyframes pulse-glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
         @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
-        .glow-teal { box-shadow: 0 0 40px rgba(0, 137, 123, 0.3); }
-        .text-glow { text-shadow: 0 0 40px rgba(0, 137, 123, 0.5); }
+        .glow-teal { box-shadow: 0 0 40px rgba(0, 151, 167, 0.3); }
+        .text-glow { text-shadow: 0 0 40px rgba(0, 151, 167, 0.5); }
       `}</style>
 
       {/* Header */}
@@ -175,14 +175,14 @@ export default function LandingPage() {
           <div ref={containerRef} className="max-w-xl">
 
             {nearbyDJ && !showDropdown ? (
-              <div className="rounded-2xl overflow-hidden glow-teal" style={{ background: "linear-gradient(135deg, rgba(0,137,123,0.12) 0%, rgba(0,0,0,0.8) 100%)", border: "1px solid rgba(0,137,123,0.35)" }}>
+              <div className="rounded-2xl overflow-hidden glow-teal" style={{ background: "linear-gradient(135deg, rgba(0,151,167,0.12) 0%, rgba(0,0,0,0.8) 100%)", border: "1px solid rgba(0,151,167,0.35)" }}>
                 {/* DJ Info */}
                 <Link href={"/dj/" + nearbyDJ.url_slug} className="flex items-center gap-4 p-5 pb-4 hover:opacity-80 transition">
                   <div className="flex-shrink-0">
                     {nearbyDJ.avatar_url ? (
                       <img src={nearbyDJ.avatar_url} alt={nearbyDJ.stage_name} className="w-16 h-16 rounded-xl object-cover" />
                     ) : (
-                      <div className="w-16 h-16 rounded-xl flex items-center justify-center text-xl font-black" style={{ background: "rgba(0,137,123,0.3)", color: "#0097A7" }}>
+                      <div className="w-16 h-16 rounded-xl flex items-center justify-center text-xl font-black" style={{ background: "rgba(0,151,167,0.3)", color: "#0097A7" }}>
                         {nearbyDJ.stage_name.charAt(0).toUpperCase()}
                       </div>
                     )}
@@ -203,7 +203,7 @@ export default function LandingPage() {
 
                 {/* Now Playing */}
                 {nearbyDJ.now_playing && (
-                  <div className="mx-5 mb-4 px-4 py-2.5 rounded-xl flex items-center gap-3" style={{ background: "rgba(0,137,123,0.1)", border: "1px solid rgba(0,137,123,0.2)" }}>
+                  <div className="mx-5 mb-4 px-4 py-2.5 rounded-xl flex items-center gap-3" style={{ background: "rgba(0,151,167,0.1)", border: "1px solid rgba(0,151,167,0.2)" }}>
                     <div className="flex gap-0.5 items-end flex-shrink-0">
                       {[1,2,3,4].map(i => (
                         <div key={i} className="w-0.5 rounded-full" style={{ background: "#0097A7", height: (8 + i * 3) + "px", animation: `pulse-glow ${0.8 + i * 0.15}s ease-in-out infinite` }} />
@@ -228,7 +228,7 @@ export default function LandingPage() {
                   <button
                     onClick={() => setShowTipModal(true)}
                     className="py-4 rounded-xl font-black text-sm tracking-widest uppercase transition hover:opacity-90 flex items-center justify-center gap-2"
-                    style={{ background: "transparent", border: "1px solid rgba(0,137,123,0.5)", color: "#0097A7" }}
+                    style={{ background: "transparent", border: "1px solid rgba(0,151,167,0.5)", color: "#0097A7" }}
                   >
                     <span style={{ color: "#f87171" }}>♥</span><span style={{ color: "white" }}> TIP </span><span style={{ color: "#0097A7" }}>$</span>
                   </button>
@@ -237,7 +237,7 @@ export default function LandingPage() {
                 <button
                   onClick={() => setShowDropdown(true)}
                   className="w-full pb-4 text-center text-xs font-medium transition"
-                  style={{ color: "rgba(0,137,123,0.6)" }}
+                  style={{ color: "rgba(0,151,167,0.6)" }}
                 >
                   Different DJ? Search →
                 </button>
@@ -280,7 +280,7 @@ export default function LandingPage() {
                             {dj.avatar_url ? (
                               <img src={dj.avatar_url} alt={dj.stage_name} className="w-9 h-9 rounded-lg object-cover flex-shrink-0" />
                             ) : (
-                              <div className="w-9 h-9 rounded-lg flex items-center justify-center text-sm font-black flex-shrink-0" style={{ background: "rgba(0,137,123,0.3)", color: "#0097A7" }}>
+                              <div className="w-9 h-9 rounded-lg flex items-center justify-center text-sm font-black flex-shrink-0" style={{ background: "rgba(0,151,167,0.3)", color: "#0097A7" }}>
                                 {dj.stage_name.charAt(0).toUpperCase()}
                               </div>
                             )}
@@ -302,7 +302,7 @@ export default function LandingPage() {
                   <button
                     onClick={() => { setShowDropdown(false); setQuery(""); }}
                     className="mt-3 text-xs font-medium transition"
-                    style={{ color: "rgba(0,137,123,0.6)" }}
+                    style={{ color: "rgba(0,151,167,0.6)" }}
                   >
                     ← Back to nearby DJ
                   </button>
@@ -327,7 +327,7 @@ export default function LandingPage() {
                 { num: "03", title: "Keep the Party Going", desc: "Tip the DJ directly. Every dollar goes to keeping the vibe alive." },
               ].map((step) => (
                 <div key={step.num}>
-                  <p className="text-5xl font-black mb-4" style={{ color: "rgba(0,137,123,0.3)" }}>{step.num}</p>
+                  <p className="text-5xl font-black mb-4" style={{ color: "rgba(0,151,167,0.3)" }}>{step.num}</p>
                   <h3 className="text-lg font-black mb-2 uppercase tracking-wide">{step.title}</h3>
                   <p className="text-sm text-gray-500 leading-relaxed">{step.desc}</p>
                 </div>
