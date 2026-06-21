@@ -202,17 +202,11 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
               value={query}
               onChange={e => { setQuery(e.target.value); justSelected.current = false; }}
               onFocus={() => { animationStopped.current = true; setTypedPlaceholder(""); }}
-              placeholder=""
+              placeholder={typedPlaceholder || "type a song or artist..."}
               className="w-full rounded-xl font-black tracking-wide text-sm focus:outline-none transition"
               style={{ background: BRAND, border: "2px solid rgba(255,255,255,0.25)", padding: "11px 40px 11px 40px", height: "44px", color: "white", caretColor: "white" }}
             />
-            {!query && (
-              <div className="absolute pointer-events-none overflow-hidden" style={{ left: "40px", right: "16px", top: "50%", transform: "translateY(-50%)" }}>
-                <span style={{ fontSize: "14px", fontWeight: 900, letterSpacing: "0.025em", color: "white", whiteSpace: "nowrap", display: "block", transform: `translateX(calc(-1 * max(0px, ${typedPlaceholder.length} * 4.2px - 100%)))`, transition: "transform 0.08s linear" }}>
-                  {typedPlaceholder}
-                </span>
-              </div>
-            )}
+
             {searching
               ? <span className="absolute right-4 text-xs text-gray-600">...</span>
               : null
