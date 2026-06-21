@@ -228,7 +228,7 @@ export default function DJProfilePage() {
         </div>
       )}
 
-      <div className="max-w-2xl mx-auto px-6 pt-4 pb-28">
+      <div className="max-w-2xl mx-auto px-6 pt-4 pb-40">
         <div className="flex flex-col items-center mb-8">
           <div className="relative mb-6">
             {dj.avatar_url ? (
