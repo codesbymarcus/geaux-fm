@@ -72,7 +72,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
   const [typedPlaceholder, setTypedPlaceholder] = useState("");
 
   useEffect(() => {
-    const full = "type a song or artist...";
+    const full = "type a song or artist";
     let charIndex = 0;
     let typing = true;
     let cycles = 0;
@@ -194,7 +194,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
               type="text"
               value={query}
               onChange={e => { setQuery(e.target.value); justSelected.current = false; }}
-              placeholder={query ? "" : ("Song request — " + typedPlaceholder)}
+              placeholder={query ? "" : ("♪  " + (typedPlaceholder || "song request..."))}
               className="w-full rounded-xl pl-10 pr-10 font-black tracking-wide text-sm focus:outline-none transition"
               style={{ background: BRAND, border: "2px solid rgba(255,255,255,0.25)", padding: "17px 40px 17px 40px", minHeight: "56px", color: "white", WebkitTextFillColor: "white", caretColor: "white" }}
             />
