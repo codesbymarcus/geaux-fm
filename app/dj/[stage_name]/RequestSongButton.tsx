@@ -68,6 +68,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
   const [skippedTip, setSkippedTip] = useState(false);
   const [editingSong, setEditingSong] = useState(false);
   const justSelected = useRef(false);
+  const animationStopped = useRef(false);
 
   const [typedPlaceholder, setTypedPlaceholder] = useState("");
 
@@ -79,6 +80,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
     let cycles = 0;
     let timeout: ReturnType<typeof setTimeout>;
     const tick = () => {
+      if (animationStopped.current) return;
       const currentWord = words[wordIndex];
       charIndex++;
       const built = words.slice(0, wordIndex).join(" ") + (wordIndex > 0 ? " " : "") + currentWord.slice(0, charIndex);
@@ -199,6 +201,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
               type="text"
               value={query}
               onChange={e => { setQuery(e.target.value); justSelected.current = false; }}
+              onFocus={() => { animationStopped.current = true; setTypedPlaceholder(""); }}
               placeholder=""
               className="w-full rounded-xl font-black tracking-wide text-sm focus:outline-none transition"
               style={{ background: BRAND, border: "2px solid rgba(255,255,255,0.25)", padding: "11px 40px 11px 40px", height: "44px", color: "white", caretColor: "white" }}
