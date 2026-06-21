@@ -201,7 +201,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
               onChange={e => { setQuery(e.target.value); justSelected.current = false; }}
               placeholder=""
               className="w-full rounded-xl font-black tracking-wide text-sm focus:outline-none transition"
-              style={{ background: BRAND, border: "2px solid rgba(255,255,255,0.25)", padding: "16px 40px 16px 40px", height: "56px", color: "white", WebkitTextFillColor: "white", caretColor: "white" }}
+              style={{ background: BRAND, border: "2px solid rgba(255,255,255,0.25)", padding: "11px 40px 11px 40px", height: "44px", color: "white", WebkitTextFillColor: "white", caretColor: "white" }}
             />
             {!query && (
               <div className="absolute pointer-events-none overflow-hidden" style={{ left: "40px", right: "16px", top: "50%", transform: "translateY(-50%)" }}>
