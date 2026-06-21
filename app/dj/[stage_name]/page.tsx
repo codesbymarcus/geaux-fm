@@ -54,10 +54,12 @@ export default function DJProfilePage() {
     const checkNav = () => {
       if (!barRef.current) return;
       const barRect = barRef.current.getBoundingClientRect();
-      // Bar is below the viewport (user hasn't scrolled to it yet) — show nav
-      // Bar is in or near the viewport — hide nav
-      const barInView = barRect.top < window.innerHeight + 20;
-      setShowNav(!barInView);
+      const navZoneTop = window.innerHeight - 100;
+      // Hide nav only when bars are in the bottom 100px zone where nav sits
+      const barsNearNav = barRect.top < window.innerHeight && barRect.bottom > navZoneTop;
+      // Also hide when bars are below viewport (not yet scrolled to)
+      const barsBelow = barRect.top > window.innerHeight;
+      setShowNav(!barsNearNav && !barsBelow);
     };
     // Run after a short delay to let page render
     const init = setTimeout(checkNav, 100);
