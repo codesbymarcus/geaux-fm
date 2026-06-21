@@ -206,7 +206,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
             {!query && (
               <div className="absolute pointer-events-none overflow-hidden" style={{ left: "40px", right: "16px", top: "50%", transform: "translateY(-50%)" }}>
                 <span style={{ fontSize: "14px", fontWeight: 900, letterSpacing: "0.025em", color: "white", whiteSpace: "nowrap", display: "block", transform: `translateX(calc(-1 * max(0px, ${typedPlaceholder.length} * 4.2px - 100%)))`, transition: "transform 0.08s linear" }}>
-                  Song request — {typedPlaceholder}
+                  {typedPlaceholder}
                 </span>
               </div>
             )}
