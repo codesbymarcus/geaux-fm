@@ -44,22 +44,9 @@ export default function DJProfilePage() {
   const [isOwnProfile, setIsOwnProfile] = useState(false);
   const [inlineBookingOpen, setInlineBookingOpen] = useState(false);
   const [menuBookingOpen, setMenuBookingOpen] = useState(false);
-  const [showNav, setShowNav] = useState(false);
 
-  useEffect(() => {
-    const onScroll = () => {
-      const scrolled = window.scrollY;
-      const total = document.body.scrollHeight - window.innerHeight;
-      const nearBottom = total - scrolled < 200;
-      if (nearBottom) {
-        setShowNav(false);
-      } else if (scrolled > 80) {
-        setShowNav(true);
-      }
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+
+
 
   useEffect(() => {
     async function loadDJ() {
@@ -471,7 +458,7 @@ export default function DJProfilePage() {
       )}
 
       {/* Floating Bottom Nav */}
-      <div className="fixed bottom-4 left-0 right-0 z-50 flex justify-center px-6 transition-all duration-300" style={{ opacity: showNav ? 1 : 0, transform: showNav ? "translateY(0)" : "translateY(20px)", pointerEvents: showNav ? "auto" : "none" }}>
+      <div className="fixed bottom-4 left-0 right-0 z-50 flex justify-center px-6">
         <div className="flex items-center gap-0 px-2 py-1 rounded-xl" style={{ background: "transparent", border: "1px solid rgba(255,255,255,0.02)", backdropFilter: "blur(1px)", WebkitBackdropFilter: "blur(1px)" }}>
           <a href="/" className="flex flex-col items-center gap-0 px-3 py-0.5 rounded-lg transition hover:opacity-80">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
