@@ -347,8 +347,18 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
           </div>
           <p className="font-black text-white">Request sent!</p>
           <p className="text-xs text-gray-500">{tipAmount > 0 ? "$" + tipAmount + " tip sent to " + djName : "Sent to " + djName}</p>
-          <button onClick={reset} className="w-full py-3 rounded-xl font-black text-xs tracking-widest uppercase text-white transition"
-            style={{ background: BRAND }}>♪ Request Another</button>
+          <div className="space-y-2 w-full">
+            <button onClick={reset} className="w-full py-3 rounded-xl font-black text-xs tracking-widest uppercase text-white transition"
+              style={{ background: BRAND }}>♪ Request Another</button>
+            <button onClick={() => { reset(); }} className="w-full py-3 rounded-xl font-black text-xs tracking-widest uppercase transition"
+              style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", color: "white" }}>
+              Stay on {djName}&apos;s Profile
+            </button>
+            <button onClick={() => { window.location.href = "/patron-dashboard"; }} className="w-full py-2 font-black text-xs tracking-widest uppercase transition"
+              style={{ color: "#4B5563" }}>
+              Go to My Portal
+            </button>
+          </div>
         </div>
         </div>
       )}
