@@ -232,7 +232,8 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
           <div className="space-y-2">
             <input type="text" value={patronName} onChange={e => setPatronName(e.target.value)}
               placeholder="Your name (optional)"
-              className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition" />
+              className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition"
+              style={{ WebkitBoxShadow: "0 0 0px 1000px #000 inset", WebkitTextFillColor: "white" }} />
             <input type="text" value={message} onChange={e => setMessage(e.target.value)}
               placeholder="Shoutout or message (optional)"
               className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition"
