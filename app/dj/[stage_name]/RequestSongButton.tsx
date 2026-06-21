@@ -47,6 +47,12 @@ function CheckoutForm({ amount, djName, onSuccess, onCancel }: { amount: number;
 }
 
 export default function RequestSongButton({ djId, djName, djSlug }: { djId: string; djName: string; djSlug: string }) {
+  if (typeof document !== "undefined" && !document.getElementById("tmdpulse-keyframes")) {
+    const s = document.createElement("style");
+    s.id = "tmdpulse-keyframes";
+    s.innerHTML = "@keyframes tmdpulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }";
+    document.head.appendChild(s);
+  }
   const [step, setStep] = useState<"search" | "tip" | "payment" | "success">("search");
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SpotifyTrack[]>([]);
@@ -302,8 +308,8 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
                 else if (tipAmount > 0) { await handleTip(tipAmount); }
               }}
               disabled={submitting || (!skippedTip && tipAmount < 0 && !(customTip && parseFloat(customTip) >= 1))}
-              className={"flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase transition disabled:opacity-30" + ((skippedTip || tipAmount > 0 || (customTip && parseFloat(customTip) >= 1)) && !submitting ? " animate-pulse" : "")}
-              style={{ background: (skippedTip || tipAmount > 0 || (customTip && parseFloat(customTip) >= 1)) ? BRAND : "rgba(0,137,123,0.1)", border: "1px solid " + ((skippedTip || tipAmount > 0 || (customTip && parseFloat(customTip) >= 1)) ? BRAND : "rgba(0,137,123,0.2)"), color: "white", boxShadow: (skippedTip || tipAmount > 0 || (customTip && parseFloat(customTip) >= 1)) && !submitting ? "0 0 20px rgba(0,137,123,0.5)" : "none" }}>
+              className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase transition disabled:opacity-30"
+              style={{ background: (skippedTip || tipAmount > 0 || (customTip && parseFloat(customTip) >= 1)) ? BRAND : "rgba(0,137,123,0.1)", border: "1px solid " + ((skippedTip || tipAmount > 0 || (customTip && parseFloat(customTip) >= 1)) ? BRAND : "rgba(0,137,123,0.2)"), color: "white", boxShadow: (skippedTip || tipAmount > 0 || (customTip && parseFloat(customTip) >= 1)) && !submitting ? "0 0 20px rgba(0,137,123,0.5)" : "none", animation: (skippedTip || tipAmount > 0 || (customTip && parseFloat(customTip) >= 1)) && !submitting ? "tmdpulse 1s ease-in-out infinite" : "none" }}>
               {submitting ? "Sending..." : "♪ Submit"}
             </button>
           </div>
