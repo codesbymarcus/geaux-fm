@@ -47,11 +47,14 @@ export default function DJProfilePage() {
   const [showNav, setShowNav] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => { if (window.scrollY > 10) setShowNav(true); };
-    const onTouch = () => setShowNav(true);
+    const onScroll = () => {
+      const scrolled = window.scrollY;
+      const total = document.body.scrollHeight - window.innerHeight;
+      const nearBottom = total - scrolled < 160;
+      setShowNav(scrolled > 10 && !nearBottom);
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("touchstart", onTouch, { once: true });
-    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("touchstart", onTouch); };
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
