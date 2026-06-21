@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useParams } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import RequestSongButton from "./RequestSongButton";
@@ -44,9 +44,21 @@ export default function DJProfilePage() {
   const [isOwnProfile, setIsOwnProfile] = useState(false);
   const [inlineBookingOpen, setInlineBookingOpen] = useState(false);
   const [menuBookingOpen, setMenuBookingOpen] = useState(false);
+  const [showNav, setShowNav] = useState(true);
+  const barRef = useRef<HTMLDivElement>(null);
 
 
 
+
+  useEffect(() => {
+    if (!barRef.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowNav(!entry.isIntersecting),
+      { threshold: 0.1 }
+    );
+    observer.observe(barRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     async function loadDJ() {
@@ -288,7 +300,7 @@ export default function DJProfilePage() {
 
 
 
-        <div className="max-w-sm mx-auto space-y-1 mb-6">
+        <div ref={barRef} className="max-w-sm mx-auto space-y-1 mb-6">
           <div className="flex gap-2 items-center px-1">
             <p className="flex-[3] text-xs font-black uppercase tracking-widest text-center" style={{ color: "rgba(255,255,255,0.35)" }}>Song Request</p>
             <p className="flex-[1] text-xs font-black uppercase tracking-widest text-center" style={{ color: "rgba(255,255,255,0.35)" }}>Tip the DJ</p>
@@ -458,7 +470,7 @@ export default function DJProfilePage() {
       )}
 
       {/* Floating Bottom Nav */}
-      <div className="fixed bottom-4 left-0 right-0 z-50 flex justify-center px-6">
+      <div className="fixed bottom-4 left-0 right-0 z-50 flex justify-center px-6 transition-all duration-300" style={{ opacity: showNav ? 1 : 0, pointerEvents: showNav ? "auto" : "none" }}>
         <div className="flex items-center gap-0 px-2 py-1 rounded-xl" style={{ background: "transparent", border: "1px solid rgba(255,255,255,0.02)", backdropFilter: "blur(1px)", WebkitBackdropFilter: "blur(1px)" }}>
           <a href="/" className="flex flex-col items-center gap-0 px-3 py-0.5 rounded-lg transition hover:opacity-80">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
