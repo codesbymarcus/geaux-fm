@@ -132,8 +132,8 @@ export default function TipModal({ djId, djName, djSlug, onClose }: {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="w-full font-black tracking-widest text-sm rounded-xl hover:opacity-90 transition flex items-center justify-center gap-2" style={{ height: "44px" }}
-        style={{ background: "transparent", border: "1px solid rgba(0,137,123,0.5)", color: "white" }}
+        className="w-full font-black tracking-widest text-sm rounded-xl hover:opacity-90 transition flex items-center justify-center gap-2"
+        style={{ height: "44px", background: "transparent", border: "1px solid rgba(0,137,123,0.5)", color: "white" }}
       >
         <span style={{ color: "#f87171" }}>♥</span><span style={{ color: "white" }}> TIP </span><span style={{ color: "#00897B" }}>$</span>
       </button>
