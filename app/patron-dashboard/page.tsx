@@ -799,48 +799,10 @@ export default function PatronDashboard() {
         )}
 
         {activeTab === "explore" && (
-          <div>
-            <p className="text-xs uppercase tracking-widest text-gray-600 mb-4">Live DJs Right Now</p>
-            <div id="globe-container" className="rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
-              <div style={{ padding: "16px 16px 8px", textAlign: "center" }}>
-                <span style={{ color: "#0097A7", fontSize: "11px", fontWeight: 900, letterSpacing: ".2em", textTransform: "uppercase" }}>● Live DJs Worldwide</span>
-              </div>
-              {globeLoaded && <canvas id="tmd-globe" width="340" height="340" style={{ display: "block", margin: "0 auto", cursor: "grab", touchAction: "none" }}></canvas>}
-              {!globeLoaded && <div style={{ height: "340px", display: "flex", alignItems: "center", justifyContent: "center" }}><p style={{ color: "#4B5563", fontSize: "12px" }}>Loading globe...</p></div>}
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", padding: "8px 16px" }}>
-                <button id="zminus" style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", color: "white", width: "32px", height: "32px", borderRadius: "50%", fontSize: "18px", cursor: "pointer" }}>−</button>
-                <span id="zlabel" style={{ color: "#4B5563", fontSize: "11px", minWidth: "60px", textAlign: "center" }}>World</span>
-                <button id="zplus" style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", color: "white", width: "32px", height: "32px", borderRadius: "50%", fontSize: "18px", cursor: "pointer" }}>+</button>
-              </div>
-              <p id="globe-hint" style={{ color: "#4B5563", fontSize: "11px", textAlign: "center", padding: "0 16px 12px" }}>Loading live DJs...</p>
-            </div>
-            {/* DJ card pops up when pin tapped */}
-            <div id="globe-dj-card" style={{ display: "none", background: "rgba(0,151,167,0.08)", border: "1px solid rgba(0,151,167,0.3)", borderRadius: "16px", padding: "16px", marginTop: "12px" }}>
-            </div>
-            {liveDJs.length > 0 && (
-              <div className="mt-4 space-y-2">
-                {liveDJs.map(dj => (
-                  <a key={dj.id} href={"/dj/" + dj.url_slug}
-                    className="flex items-center gap-3 p-4 rounded-2xl transition hover:opacity-80"
-                    style={{ background: "rgba(0,151,167,0.06)", border: "1px solid rgba(0,151,167,0.15)" }}>
-                    <div className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm flex-shrink-0"
-                      style={{ background: "rgba(0,151,167,0.2)", color: "#0097A7" }}>
-                      {dj.avatar_url
-                        ? <img src={dj.avatar_url} alt={dj.stage_name} className="w-full h-full object-cover rounded-xl" />
-                        : dj.stage_name.charAt(0).toUpperCase()}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-black text-white text-sm truncate">{dj.stage_name}</p>
-                      <p className="text-xs truncate" style={{ color: "#0097A7" }}>
-                        {dj.current_venue ? "Live at " + dj.current_venue : "Live Now"}
-                        {dj.now_playing ? " · " + dj.now_playing : ""}
-                      </p>
-                    </div>
-                    <span className="text-xs font-black flex-shrink-0" style={{ color: "#0097A7" }}>→</span>
-                  </a>
-                ))}
-              </div>
-            )}
+          <div className="text-center py-20">
+            <p className="text-4xl mb-4">🔭</p>
+            <p className="font-black text-white mb-2">Coming Soon</p>
+            <p className="text-xs text-gray-600">Explore is being built out. Check back soon.</p>
           </div>
         )}
 
