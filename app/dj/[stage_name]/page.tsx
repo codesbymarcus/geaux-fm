@@ -202,7 +202,7 @@ export default function DJProfilePage() {
 
   const socials = [
     { name: "Instagram", url: dj.instagram ? "https://instagram.com/" + cleanHandle(dj.instagram) : null, icon: <InstagramIcon />, color: "#E1306C" },
-    { name: "TikTok", url: dj.tiktok ? "https://tiktok.com/@" + cleanHandle(dj.tiktok) : null, icon: <TikTokIcon />, color: "#ffffff" },
+    { name: "TikTok", url: dj.tiktok ? "https://tiktok.com/@" + cleanHandle(dj.tiktok) : null, icon: <TikTokIcon />, color: "#69C9D0" },
     { name: "SoundCloud", url: dj.soundcloud ? "https://soundcloud.com/" + cleanHandle(dj.soundcloud) : null, icon: <SoundCloudIcon />, color: "#FF5500" },
     { name: "Spotify", url: dj.spotify ? "https://open.spotify.com/artist/" + cleanHandle(dj.spotify) : null, icon: <SpotifyIcon />, color: "#1DB954" },
     { name: "Facebook", url: dj.facebook ? "https://facebook.com/" + cleanHandle(dj.facebook) : null, icon: <FacebookIcon />, color: "#1877F2" },
