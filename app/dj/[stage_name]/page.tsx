@@ -249,7 +249,7 @@ export default function DJProfilePage() {
       </header>
       {favMessage && (
         <div className="fixed top-16 left-0 right-0 z-50 flex justify-center px-6">
-          <div className="px-4 py-2 rounded-full text-xs font-black" style={{ background: "rgba(0,137,123,0.15)", border: "1px solid rgba(0,137,123,0.4)", color: "#0097A7" }}>
+          <div className="px-4 py-2 rounded-full text-xs font-black" style={{ background: "rgba(0,151,167,0.15)", border: "1px solid rgba(0,151,167,0.4)", color: "#0097A7" }}>
             {favMessage}
           </div>
         </div>
@@ -263,7 +263,7 @@ export default function DJProfilePage() {
                 <img src={dj.avatar_url} alt={dj.stage_name} className="w-28 h-28 rounded-2xl object-cover hover:opacity-90 transition" />
               </button>
             ) : (
-              <div className="w-28 h-28 rounded-2xl flex items-center justify-center text-4xl font-black" style={{ background: "rgba(0,137,123,0.2)", color: "#0097A7" }}>
+              <div className="w-28 h-28 rounded-2xl flex items-center justify-center text-4xl font-black" style={{ background: "rgba(0,151,167,0.2)", color: "#0097A7" }}>
                 {dj.stage_name.charAt(0).toUpperCase()}
               </div>
             )}
@@ -278,7 +278,7 @@ export default function DJProfilePage() {
           <p className="text-xs text-gray-600 mb-4">@{dj.url_slug}</p>
 
           {dj.is_live ? (
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4" style={{ background: "rgba(0,137,123,0.12)", border: "1px solid rgba(0,137,123,0.35)" }}>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4" style={{ background: "rgba(0,151,167,0.12)", border: "1px solid rgba(0,151,167,0.35)" }}>
               <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#0097A7", animation: "pulse-glow 1.5s ease-in-out infinite" }} />
               <span className="text-xs font-black uppercase tracking-widest" style={{ color: "#0097A7", animation: "pulse-glow 1.5s ease-in-out infinite" }}>{liveText}</span>
             </div>
@@ -303,7 +303,7 @@ export default function DJProfilePage() {
         {dj.genres && dj.genres.length > 0 && (
           <div className="flex flex-wrap justify-center gap-2 mb-10">
             {dj.genres.map((genre: string) => (
-              <span key={genre} className="text-xs font-black uppercase tracking-widest px-3 py-1.5 rounded-full" style={{ background: "rgba(0,137,123,0.12)", border: "1px solid rgba(0,137,123,0.25)", color: "#0097A7" }}>
+              <span key={genre} className="text-xs font-black uppercase tracking-widest px-3 py-1.5 rounded-full" style={{ background: "rgba(0,151,167,0.12)", border: "1px solid rgba(0,151,167,0.25)", color: "#0097A7" }}>
                 {genre}
               </span>
             ))}
