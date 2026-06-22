@@ -63,7 +63,7 @@ export default function BookingModal({ djId, djName, djSlug, onClose }: {
     return (
       <button onClick={() => setOpen(true)}
         className="inline-flex items-center gap-2 font-black text-xs tracking-widest uppercase px-5 py-2 rounded-full hover:opacity-80 transition"
-        style={{ background: "rgba(0,137,123,0.12)", border: "1px solid rgba(0,137,123,0.35)", color: "#0097A7" }}>
+        style={{ background: "rgba(0,151,167,0.12)", border: "1px solid rgba(0,151,167,0.35)", color: "#0097A7" }}>
         Book Me As Your DJ
       </button>
     );
@@ -88,7 +88,7 @@ export default function BookingModal({ djId, djName, djSlug, onClose }: {
                 {EVENT_TYPES.map(t => (
                   <button key={t} onClick={() => setEventType(t)}
                     className="py-2.5 px-3 rounded-xl text-xs font-black text-left transition"
-                    style={{ background: eventType === t ? "rgba(0,137,123,0.2)" : "rgba(255,255,255,0.03)", border: "1px solid " + (eventType === t ? BRAND : "rgba(255,255,255,0.08)"), color: eventType === t ? BRAND : "#9CA3AF" }}>
+                    style={{ background: eventType === t ? "rgba(0,151,167,0.2)" : "rgba(255,255,255,0.03)", border: "1px solid " + (eventType === t ? BRAND : "rgba(255,255,255,0.08)"), color: eventType === t ? BRAND : "#9CA3AF" }}>
                     {t}
                   </button>
                 ))}
@@ -131,7 +131,7 @@ export default function BookingModal({ djId, djName, djSlug, onClose }: {
                 {VIBES.map(v => (
                   <button key={v} onClick={() => toggleVibe(v)}
                     className="px-3 py-1.5 rounded-full text-xs font-black transition"
-                    style={{ background: vibe.includes(v) ? "rgba(0,137,123,0.2)" : "rgba(255,255,255,0.03)", border: "1px solid " + (vibe.includes(v) ? BRAND : "rgba(255,255,255,0.08)"), color: vibe.includes(v) ? BRAND : "#6B7280" }}>
+                    style={{ background: vibe.includes(v) ? "rgba(0,151,167,0.2)" : "rgba(255,255,255,0.03)", border: "1px solid " + (vibe.includes(v) ? BRAND : "rgba(255,255,255,0.08)"), color: vibe.includes(v) ? BRAND : "#6B7280" }}>
                     {v}
                   </button>
                 ))}
@@ -150,12 +150,12 @@ export default function BookingModal({ djId, djName, djSlug, onClose }: {
               <div className="grid grid-cols-2 gap-2">
                 <button type="button" onClick={() => setIsPublic(true)}
                   className="py-2.5 px-3 rounded-xl text-xs font-black transition"
-                  style={{ background: isPublic ? "rgba(0,137,123,0.2)" : "rgba(255,255,255,0.03)", border: "1px solid " + (isPublic ? BRAND : "rgba(255,255,255,0.08)"), color: isPublic ? BRAND : "#9CA3AF" }}>
+                  style={{ background: isPublic ? "rgba(0,151,167,0.2)" : "rgba(255,255,255,0.03)", border: "1px solid " + (isPublic ? BRAND : "rgba(255,255,255,0.08)"), color: isPublic ? BRAND : "#9CA3AF" }}>
                   Public — show on calendar
                 </button>
                 <button type="button" onClick={() => setIsPublic(false)}
                   className="py-2.5 px-3 rounded-xl text-xs font-black transition"
-                  style={{ background: !isPublic ? "rgba(0,137,123,0.2)" : "rgba(255,255,255,0.03)", border: "1px solid " + (!isPublic ? BRAND : "rgba(255,255,255,0.08)"), color: !isPublic ? BRAND : "#9CA3AF" }}>
+                  style={{ background: !isPublic ? "rgba(0,151,167,0.2)" : "rgba(255,255,255,0.03)", border: "1px solid " + (!isPublic ? BRAND : "rgba(255,255,255,0.08)"), color: !isPublic ? BRAND : "#9CA3AF" }}>
                   Private event
                 </button>
               </div>
@@ -175,7 +175,7 @@ export default function BookingModal({ djId, djName, djSlug, onClose }: {
                 className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition resize-none" />
             </div>
             {error && <p className="text-xs text-red-400 text-center">{error}</p>}
-            <div className="rounded-xl p-3" style={{ background: "rgba(0,137,123,0.06)", border: "1px solid rgba(0,137,123,0.15)" }}>
+            <div className="rounded-xl p-3" style={{ background: "rgba(0,151,167,0.06)", border: "1px solid rgba(0,151,167,0.15)" }}>
               <p className="text-xs text-gray-600 text-center">TMD charges a <span className="font-black" style={{ color: BRAND }}>3% booking fee</span> — one of the lowest in the industry.</p>
             </div>
             <button onClick={handleSubmit} disabled={submitting}

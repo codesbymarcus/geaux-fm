@@ -69,7 +69,7 @@ export default function SignupPage() {
         </div>
 
         {/* Context card */}
-        <div className="rounded-2xl p-4 mb-6" style={{ background: role === "dj" ? "rgba(0,137,123,0.08)" : "rgba(255,255,255,0.03)", border: "1px solid " + (role === "dj" ? "rgba(0,137,123,0.25)" : "rgba(255,255,255,0.06)") }}>
+        <div className="rounded-2xl p-4 mb-6" style={{ background: role === "dj" ? "rgba(0,151,167,0.08)" : "rgba(255,255,255,0.03)", border: "1px solid " + (role === "dj" ? "rgba(0,151,167,0.25)" : "rgba(255,255,255,0.06)") }}>
           {role === "dj" ? (
             <p className="text-xs text-gray-400">Accept tips and song requests from your crowd. Get paid directly to your bank.</p>
           ) : (

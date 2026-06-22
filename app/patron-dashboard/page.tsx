@@ -211,25 +211,25 @@ export default function PatronDashboard() {
       ctx.clearRect(0,0,W,H);
       ctx.save();ctx.beginPath();ctx.arc(CX,CY,R,0,Math.PI*2);ctx.clip();
       ctx.fillStyle="#0d1117";ctx.fillRect(0,0,W,H);
-      ctx.strokeStyle="rgba(0,137,123,0.05)";ctx.lineWidth=0.5;
+      ctx.strokeStyle="rgba(0,151,167,0.05)";ctx.lineWidth=0.5;
       [-60,-30,0,30,60].forEach((lat: number)=>{ctx.beginPath();let mv=true;for(let lo=-180;lo<=180;lo+=4){const p=rotP(ll3(lat,lo)),s=prj(p);if(s.v){if(mv){ctx.moveTo(s.x,s.y);mv=false;}else ctx.lineTo(s.x,s.y);}else mv=true;}ctx.stroke();});
       [-120,-60,0,60,120].forEach((lon: number)=>{ctx.beginPath();let mv=true;for(let la=-90;la<=90;la+=4){const p=rotP(ll3(la,lon)),s=prj(p);if(s.v){if(mv){ctx.moveTo(s.x,s.y);mv=false;}else ctx.lineTo(s.x,s.y);}else mv=true;}ctx.stroke();});
       geoFeatures.forEach((geo: any)=>{
         if(!geo.geometry)return;
         const polys=geo.geometry.type==="Polygon"?[geo.geometry.coordinates]:geo.geometry.type==="MultiPolygon"?geo.geometry.coordinates:[];
-        polys.forEach((poly: any)=>{poly.forEach((ring: any)=>{ctx.beginPath();let mv=true;ring.forEach(([lon,lat]: number[])=>{const p=rotP(ll3(lat,lon)),s=prj(p);if(s.v){if(mv){ctx.moveTo(s.x,s.y);mv=false;}else ctx.lineTo(s.x,s.y);}else mv=true;});ctx.fillStyle="rgba(0,137,123,0.07)";ctx.fill();ctx.strokeStyle="rgba(0,137,123,0.28)";ctx.lineWidth=0.5;ctx.stroke();});});
+        polys.forEach((poly: any)=>{poly.forEach((ring: any)=>{ctx.beginPath();let mv=true;ring.forEach(([lon,lat]: number[])=>{const p=rotP(ll3(lat,lon)),s=prj(p);if(s.v){if(mv){ctx.moveTo(s.x,s.y);mv=false;}else ctx.lineTo(s.x,s.y);}else mv=true;});ctx.fillStyle="rgba(0,151,167,0.07)";ctx.fill();ctx.strokeStyle="rgba(0,151,167,0.28)";ctx.lineWidth=0.5;ctx.stroke();});});
       });
       const zr=R/130;
       if(zr<2){CONTINENTS.forEach((c: any)=>{const p=rotP(ll3(c.lat,c.lon)),s=prj(p);if(!s.v)return;ctx.font="bold 9px -apple-system,sans-serif";ctx.fillStyle="rgba(255,255,255,0.15)";ctx.textAlign="center";ctx.fillText(c.name,s.x,s.y);});}
       ctx.restore();
-      ctx.beginPath();ctx.arc(CX,CY,R,0,Math.PI*2);ctx.strokeStyle="rgba(0,137,123,0.25)";ctx.lineWidth=1.5;ctx.stroke();
+      ctx.beginPath();ctx.arc(CX,CY,R,0,Math.PI*2);ctx.strokeStyle="rgba(0,151,167,0.25)";ctx.lineWidth=1.5;ctx.stroke();
       ctx.save();ctx.beginPath();ctx.arc(CX,CY,R,0,Math.PI*2);ctx.clip();
       const now=Date.now();
       djPins.forEach((dj: any, i: number)=>{
         const p=rotP(ll3(dj.latitude,dj.longitude)),s=prj(p);
         if(!s.v)return;
         const pulse=0.55+0.45*Math.sin(now/800+i*1.4);
-        ctx.beginPath();ctx.arc(s.x,s.y,10*pulse,0,Math.PI*2);ctx.strokeStyle=`rgba(0,137,123,${0.3*pulse})`;ctx.lineWidth=1;ctx.stroke();
+        ctx.beginPath();ctx.arc(s.x,s.y,10*pulse,0,Math.PI*2);ctx.strokeStyle=`rgba(0,151,167,${0.3*pulse})`;ctx.lineWidth=1;ctx.stroke();
         ctx.beginPath();ctx.arc(s.x,s.y,5,0,Math.PI*2);ctx.fillStyle="#0097A7";ctx.fill();
         ctx.font="bold 9px -apple-system,sans-serif";ctx.fillStyle="#0097A7";ctx.textAlign="left";ctx.fillText(dj.stage_name,s.x+8,s.y+3);
       });
@@ -352,10 +352,10 @@ export default function PatronDashboard() {
       <div className="max-w-2xl mx-auto px-6 py-8 pb-12">
 
         {/* Hero */}
-        <div className="rounded-2xl p-6 mb-6" style={{ background: "linear-gradient(135deg, rgba(0,137,123,0.15) 0%, rgba(0,0,0,0.8) 100%)", border: "1px solid rgba(0,137,123,0.25)" }}>
+        <div className="rounded-2xl p-6 mb-6" style={{ background: "linear-gradient(135deg, rgba(0,151,167,0.15) 0%, rgba(0,0,0,0.8) 100%)", border: "1px solid rgba(0,151,167,0.25)" }}>
           <div className="flex items-center gap-4 mb-5">
             <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-xl font-black flex-shrink-0"
-              style={{ background: patron?.avatar_color || "rgba(0,137,123,0.4)", color: "white" }}>
+              style={{ background: patron?.avatar_color || "rgba(0,151,167,0.4)", color: "white" }}>
               {initials}
             </div>
             <div className="flex-1 min-w-0">
@@ -437,7 +437,7 @@ export default function PatronDashboard() {
                     <div key={dj.id} className="px-4 py-4">
                       <a href={"/dj/" + dj.url_slug} className="flex items-center gap-3 mb-3 hover:opacity-80 transition">
                         <div className="w-11 h-11 rounded-xl flex items-center justify-center font-black text-sm flex-shrink-0 overflow-hidden"
-                          style={{ background: "rgba(0,137,123,0.2)", color: BRAND }}>
+                          style={{ background: "rgba(0,151,167,0.2)", color: BRAND }}>
                           {dj.avatar_url
                             ? <img src={dj.avatar_url} alt={dj.stage_name} className="w-full h-full object-cover" />
                             : dj.stage_name.charAt(0).toUpperCase()}
@@ -451,7 +451,7 @@ export default function PatronDashboard() {
                             </span>
                           </div>
                           <p className="text-xs text-gray-600 truncate">{dj.current_venue || "Live Now"}</p>
-                          {dj.now_playing && <p className="text-xs truncate mt-0.5" style={{ color: "rgba(0,137,123,0.7)" }}>♪ {dj.now_playing}</p>}
+                          {dj.now_playing && <p className="text-xs truncate mt-0.5" style={{ color: "rgba(0,151,167,0.7)" }}>♪ {dj.now_playing}</p>}
                         </div>
                       </a>
                       <div className="flex gap-2">
@@ -464,7 +464,7 @@ export default function PatronDashboard() {
                         <button
                           onClick={() => { setActiveDJ({ id: dj.id, name: dj.stage_name, slug: dj.url_slug }); setModalType("tip"); }}
                           className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase text-center transition"
-                          style={{ background: "transparent", border: "1px solid rgba(0,137,123,0.4)", color: "white" }}>
+                          style={{ background: "transparent", border: "1px solid rgba(0,151,167,0.4)", color: "white" }}>
                           <span style={{ color: "#f87171" }}>♥</span><span style={{ color: "white" }}> TIP </span><span style={{ color: "#0097A7" }}>$</span>
                         </button>
                       </div>
@@ -480,16 +480,16 @@ export default function PatronDashboard() {
             </div>
 
             {favorites.length > 0 && (
-              <div className="rounded-2xl overflow-hidden" style={{ background: "linear-gradient(135deg, rgba(0,137,123,0.15) 0%, rgba(0,0,0,0.6) 100%)", border: "1px solid rgba(0,137,123,0.3)" }}>
+              <div className="rounded-2xl overflow-hidden" style={{ background: "linear-gradient(135deg, rgba(0,151,167,0.15) 0%, rgba(0,0,0,0.6) 100%)", border: "1px solid rgba(0,151,167,0.3)" }}>
                 <div className="px-5 pt-5 pb-4">
-                  <p className="text-xs uppercase tracking-widest mb-4" style={{ color: "rgba(0,137,123,0.7)" }}>Your Top {favorites.length}</p>
+                  <p className="text-xs uppercase tracking-widest mb-4" style={{ color: "rgba(0,151,167,0.7)" }}>Your Top {favorites.length}</p>
                   <div className="grid grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1">
                     {favorites.map(dj => (
                       <a key={dj.slug} href={"/dj/" + dj.slug}
                         className="flex items-center gap-2.5 py-2.5 px-3 rounded-xl transition"
                         style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)" }}>
                         <div className="w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs flex-shrink-0 overflow-hidden"
-                          style={{ background: "rgba(0,137,123,0.2)", color: BRAND }}>
+                          style={{ background: "rgba(0,151,167,0.2)", color: BRAND }}>
                           {dj.avatar ? <img src={dj.avatar} alt={dj.name} className="w-full h-full object-cover" /> : dj.name.charAt(0).toUpperCase()}
                         </div>
                         <p className="font-black text-white text-xs truncate">{dj.name}</p>
@@ -523,7 +523,7 @@ export default function PatronDashboard() {
                   {(["all", "pending", "played", "declined"] as const).map(f => (
                     <button key={f} onClick={() => setRequestFilter(f)}
                       className="px-3 py-1.5 rounded-lg font-black text-xs tracking-widest uppercase flex-shrink-0 transition"
-                      style={{ background: requestFilter === f ? "rgba(0,137,123,0.15)" : "rgba(255,255,255,0.04)", color: requestFilter === f ? "#0097A7" : "#6B7280", border: requestFilter === f ? "1px solid rgba(0,137,123,0.3)" : "1px solid rgba(255,255,255,0.06)" }}>
+                      style={{ background: requestFilter === f ? "rgba(0,151,167,0.15)" : "rgba(255,255,255,0.04)", color: requestFilter === f ? "#0097A7" : "#6B7280", border: requestFilter === f ? "1px solid rgba(0,151,167,0.3)" : "1px solid rgba(255,255,255,0.06)" }}>
                       {f}
                     </button>
                   ))}
@@ -630,14 +630,14 @@ export default function PatronDashboard() {
                   (b.djs?.stage_name || "").toLowerCase().includes(q)
                 );
               }).map((b) => (
-                <div key={b.id} className="rounded-2xl p-5 space-y-3" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid " + (b.status === "accepted" ? "rgba(0,137,123,0.4)" : b.status === "declined" ? "rgba(248,113,113,0.2)" : "rgba(255,255,255,0.08)") }}>
+                <div key={b.id} className="rounded-2xl p-5 space-y-3" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid " + (b.status === "accepted" ? "rgba(0,151,167,0.4)" : b.status === "declined" ? "rgba(248,113,113,0.2)" : "rgba(255,255,255,0.08)") }}>
                   <div className="flex items-start justify-between">
                     <div>
                       <p className="font-black text-white">{b.event_type}</p>
                       <p className="text-xs text-gray-500 mt-0.5">{new Date(b.event_date).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</p>
                     </div>
                     <span className="text-xs font-black px-3 py-1.5 rounded-full flex-shrink-0" style={{
-                      background: b.status === "accepted" ? "rgba(0,137,123,0.2)" : (b.status === "declined" || b.status === "cancelled") ? "rgba(248,113,113,0.1)" : "rgba(250,199,117,0.15)",
+                      background: b.status === "accepted" ? "rgba(0,151,167,0.2)" : (b.status === "declined" || b.status === "cancelled") ? "rgba(248,113,113,0.1)" : "rgba(250,199,117,0.15)",
                       color: b.status === "accepted" ? "#0097A7" : (b.status === "declined" || b.status === "cancelled") ? "#f87171" : "#FAC775"
                     }}>
                       {b.status === "pending" ? "PENDING" : b.status === "cancelled" ? "CANCELLED" : b.status.toUpperCase()}
@@ -665,7 +665,7 @@ export default function PatronDashboard() {
                     </div>
                   )}
                   {b.status === "accepted" && (
-                    <div className="rounded-xl p-3" style={{ background: "rgba(0,137,123,0.08)", border: "1px solid rgba(0,137,123,0.2)" }}>
+                    <div className="rounded-xl p-3" style={{ background: "rgba(0,151,167,0.08)", border: "1px solid rgba(0,151,167,0.2)" }}>
                       <p className="text-xs font-black" style={{ color: "#0097A7" }}>✓ Confirmed — the DJ will reach out to finalize details</p>
                     </div>
                   )}
@@ -815,16 +815,16 @@ export default function PatronDashboard() {
               <p id="globe-hint" style={{ color: "#4B5563", fontSize: "11px", textAlign: "center", padding: "0 16px 12px" }}>Loading live DJs...</p>
             </div>
             {/* DJ card pops up when pin tapped */}
-            <div id="globe-dj-card" style={{ display: "none", background: "rgba(0,137,123,0.08)", border: "1px solid rgba(0,137,123,0.3)", borderRadius: "16px", padding: "16px", marginTop: "12px" }}>
+            <div id="globe-dj-card" style={{ display: "none", background: "rgba(0,151,167,0.08)", border: "1px solid rgba(0,151,167,0.3)", borderRadius: "16px", padding: "16px", marginTop: "12px" }}>
             </div>
             {liveDJs.length > 0 && (
               <div className="mt-4 space-y-2">
                 {liveDJs.map(dj => (
                   <a key={dj.id} href={"/dj/" + dj.url_slug}
                     className="flex items-center gap-3 p-4 rounded-2xl transition hover:opacity-80"
-                    style={{ background: "rgba(0,137,123,0.06)", border: "1px solid rgba(0,137,123,0.15)" }}>
+                    style={{ background: "rgba(0,151,167,0.06)", border: "1px solid rgba(0,151,167,0.15)" }}>
                     <div className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm flex-shrink-0"
-                      style={{ background: "rgba(0,137,123,0.2)", color: "#0097A7" }}>
+                      style={{ background: "rgba(0,151,167,0.2)", color: "#0097A7" }}>
                       {dj.avatar_url
                         ? <img src={dj.avatar_url} alt={dj.stage_name} className="w-full h-full object-cover rounded-xl" />
                         : dj.stage_name.charAt(0).toUpperCase()}

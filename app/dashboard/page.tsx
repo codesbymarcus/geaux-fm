@@ -427,7 +427,7 @@ export default function DashboardPage() {
             {avatarUrl ? (
               <img src={avatarUrl} alt={stageName} className="w-8 h-8 rounded-full object-cover" />
             ) : (
-              <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black" style={{ background: "rgba(0,137,123,0.3)", color: BRAND }}>
+              <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black" style={{ background: "rgba(0,151,167,0.3)", color: BRAND }}>
                 {stageName ? stageName.charAt(0).toUpperCase() : "?"}
               </div>
             )}
@@ -602,7 +602,7 @@ export default function DashboardPage() {
                 ) : (
                   <div className="divide-y divide-white/5">
                     {requests.map((req) => (
-                      <div key={req.id} className="p-4" style={{ background: req.status === "playing" ? "rgba(0,137,123,0.05)" : "transparent" }}>
+                      <div key={req.id} className="p-4" style={{ background: req.status === "playing" ? "rgba(0,151,167,0.05)" : "transparent" }}>
                         <div className="flex justify-between items-start mb-3">
                           <div className="flex-1">
                             <p className="font-black text-white">{req.song_title}</p>
@@ -618,7 +618,7 @@ export default function DashboardPage() {
                           <div className="flex gap-2">
                             {req.status === "pending" && (
                               <>
-                                <button onClick={() => updateRequestStatus(req.id, "playing", req)} className="flex-1 py-2 rounded-lg text-xs font-black tracking-wider uppercase transition" style={{ background: "rgba(0,137,123,0.2)", border: "1px solid rgba(0,137,123,0.4)", color: BRAND }}>
+                                <button onClick={() => updateRequestStatus(req.id, "playing", req)} className="flex-1 py-2 rounded-lg text-xs font-black tracking-wider uppercase transition" style={{ background: "rgba(0,151,167,0.2)", border: "1px solid rgba(0,151,167,0.4)", color: BRAND }}>
                                   ▶ Playing Now
                                 </button>
                                 <button onClick={() => updateRequestStatus(req.id, "declined", req)} className="flex-1 py-2 rounded-lg text-xs font-black tracking-wider uppercase transition" style={{ background: "rgba(248,113,113,0.06)", border: "1px solid rgba(248,113,113,0.15)", color: "#f87171" }}>
@@ -662,7 +662,7 @@ export default function DashboardPage() {
                     {loyalPatrons.map((p, i) => (
                       <div key={p.patron_id} className="flex items-center justify-between px-5 py-3">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-black flex-shrink-0" style={{ background: "rgba(0,137,123,0.2)", color: BRAND }}>
+                          <div className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-black flex-shrink-0" style={{ background: "rgba(0,151,167,0.2)", color: BRAND }}>
                             {p.display_name ? p.display_name.charAt(0).toUpperCase() : "?"}
                           </div>
                           <div>
@@ -735,7 +735,7 @@ export default function DashboardPage() {
               {(["7d","30d","ytd","1y","5y"] as const).map(r => (
                 <button key={r} onClick={() => setChartRange(r)}
                   className="text-xs font-black px-3 py-1.5 rounded-full transition"
-                  style={{ background: chartRange===r ? "rgba(0,137,123,0.2)" : "rgba(255,255,255,0.05)", border: chartRange===r ? "1px solid rgba(0,137,123,0.4)" : "1px solid rgba(255,255,255,0.06)", color: chartRange===r ? BRAND : "#6B7280" }}>
+                  style={{ background: chartRange===r ? "rgba(0,151,167,0.2)" : "rgba(255,255,255,0.05)", border: chartRange===r ? "1px solid rgba(0,151,167,0.4)" : "1px solid rgba(255,255,255,0.06)", color: chartRange===r ? BRAND : "#6B7280" }}>
                   {r==="7d"?"1W":r==="30d"?"1M":r.toUpperCase()}
                 </button>
               ))}
@@ -830,7 +830,7 @@ export default function DashboardPage() {
               <div className="flex flex-wrap gap-2">
                 {MILESTONES.map(m=>(
                   <div key={m} className="px-3 py-1.5 rounded-full text-xs font-black transition"
-                    style={{background:totalDollars>=m?"rgba(0,137,123,0.15)":"rgba(255,255,255,0.03)",border:"1px solid "+(totalDollars>=m?BRAND:"rgba(255,255,255,0.08)"),color:totalDollars>=m?BRAND:"#374151"}}>
+                    style={{background:totalDollars>=m?"rgba(0,151,167,0.15)":"rgba(255,255,255,0.03)",border:"1px solid "+(totalDollars>=m?BRAND:"rgba(255,255,255,0.08)"),color:totalDollars>=m?BRAND:"#374151"}}>
                     {totalDollars>=m?"✓ ":""}{m>=1000?"$"+(m/1000)+"k":"$"+m}
                   </div>
                 ))}
@@ -893,7 +893,7 @@ export default function DashboardPage() {
                           <p className="font-black text-white">${(tip.amount / 100).toFixed(2)}</p>
                           <p className="text-xs text-gray-600">{new Date(tip.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}</p>
                         </div>
-                        <span className="text-xs font-bold px-2.5 py-1 rounded-full" style={{ background: "rgba(0,137,123,0.15)", color: BRAND }}>Received</span>
+                        <span className="text-xs font-bold px-2.5 py-1 rounded-full" style={{ background: "rgba(0,151,167,0.15)", color: BRAND }}>Received</span>
                       </div>
                     ))}
                   </div>
@@ -982,7 +982,7 @@ export default function DashboardPage() {
                         </div>
                         <div className="flex items-center gap-2 ml-2 flex-shrink-0">
                           {(req.tip_amount ?? 0) > 0 && <span className="text-xs font-black" style={{ color: BRAND }}>${req.tip_amount}</span>}
-                          <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: req.status === "played" ? "rgba(0,137,123,0.15)" : req.status === "playing" ? "rgba(250,199,117,0.15)" : req.status === "declined" ? "rgba(248,113,113,0.15)" : "rgba(255,255,255,0.05)", color: req.status === "played" ? BRAND : req.status === "playing" ? "#FAC775" : req.status === "declined" ? "#f87171" : "#6B7280" }}>
+                          <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: req.status === "played" ? "rgba(0,151,167,0.15)" : req.status === "playing" ? "rgba(250,199,117,0.15)" : req.status === "declined" ? "rgba(248,113,113,0.15)" : "rgba(255,255,255,0.05)", color: req.status === "played" ? BRAND : req.status === "playing" ? "#FAC775" : req.status === "declined" ? "#f87171" : "#6B7280" }}>
                             {req.status}
                           </span>
                         </div>
@@ -1029,7 +1029,7 @@ export default function DashboardPage() {
                           </div>
                           <input type="text" value={editingEventDesc} onChange={e => setEditingEventDesc(e.target.value)} placeholder="Description (optional)" className="w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white/25" />
                           <div className="flex gap-2">
-                            <button onClick={() => handleSaveEvent(ev.id)} className="flex-1 py-2 rounded-lg text-xs font-black tracking-widest uppercase transition" style={{ background: "rgba(0,137,123,0.2)", color: "#0097A7", border: "1px solid rgba(0,137,123,0.3)" }}>Save</button>
+                            <button onClick={() => handleSaveEvent(ev.id)} className="flex-1 py-2 rounded-lg text-xs font-black tracking-widest uppercase transition" style={{ background: "rgba(0,151,167,0.2)", color: "#0097A7", border: "1px solid rgba(0,151,167,0.3)" }}>Save</button>
                             <button onClick={() => setEditingEventId(null)} className="flex-1 py-2 rounded-lg text-xs font-black tracking-widest uppercase transition" style={{ background: "rgba(255,255,255,0.04)", color: "#6B7280", border: "1px solid rgba(255,255,255,0.08)" }}>Cancel</button>
                           </div>
                         </div>
@@ -1155,7 +1155,7 @@ export default function DashboardPage() {
                               <p className="text-xs text-gray-600 mb-1">Vibe</p>
                               <div className="flex flex-wrap gap-1.5">
                                 {b.vibe.split(", ").map((v: string) => (
-                                  <span key={v} className="text-xs px-2.5 py-1 rounded-full font-black" style={{ background: "rgba(0,137,123,0.1)", border: "1px solid rgba(0,137,123,0.2)", color: "#0097A7" }}>{v}</span>
+                                  <span key={v} className="text-xs px-2.5 py-1 rounded-full font-black" style={{ background: "rgba(0,151,167,0.1)", border: "1px solid rgba(0,151,167,0.2)", color: "#0097A7" }}>{v}</span>
                                 ))}
                               </div>
                             </div>
@@ -1204,14 +1204,14 @@ export default function DashboardPage() {
                   <div className="space-y-4">
                     <p className="text-xs uppercase tracking-widest text-gray-600">Confirmed Shows</p>
                     {bookings.filter(b => b.status === "accepted").map((b) => (
-                      <div key={b.id} className="rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(0,137,123,0.4)" }}>
+                      <div key={b.id} className="rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(0,151,167,0.4)" }}>
                         <div className="p-5">
                           <div className="flex items-start justify-between mb-3">
                             <div>
                               <p className="font-black text-white text-lg">{b.event_type}</p>
                               <p className="text-xs text-gray-500 mt-0.5">{new Date(b.event_date).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</p>
                             </div>
-                            <span className="text-xs font-black px-3 py-1.5 rounded-full flex-shrink-0" style={{ background: "rgba(0,137,123,0.2)", color: "#0097A7" }}>CONFIRMED</span>
+                            <span className="text-xs font-black px-3 py-1.5 rounded-full flex-shrink-0" style={{ background: "rgba(0,151,167,0.2)", color: "#0097A7" }}>CONFIRMED</span>
                           </div>
                           <p className="text-sm text-gray-400 mb-3">{b.location}</p>
                           <div className="border-t border-white/5 pt-3">
@@ -1251,7 +1251,7 @@ export default function DashboardPage() {
                   {avatarUrl ? (
                     <img src={avatarUrl} alt="Profile" className="w-20 h-20 rounded-2xl object-cover" />
                   ) : (
-                    <div className="w-20 h-20 rounded-2xl flex items-center justify-center text-2xl font-black" style={{ background: "rgba(0,137,123,0.2)", color: BRAND }}>
+                    <div className="w-20 h-20 rounded-2xl flex items-center justify-center text-2xl font-black" style={{ background: "rgba(0,151,167,0.2)", color: BRAND }}>
                       {stageName ? stageName.charAt(0).toUpperCase() : "?"}
                     </div>
                   )}
@@ -1292,7 +1292,7 @@ export default function DashboardPage() {
                 <div className="flex flex-wrap gap-2">
                   {genres.length === 0 && <p className="text-xs text-gray-600">No genres yet</p>}
                   {genres.map((genre) => (
-                    <span key={genre} className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest px-3 py-1.5 rounded-full" style={{ background: "rgba(0,137,123,0.15)", border: "1px solid rgba(0,137,123,0.3)", color: BRAND }}>
+                    <span key={genre} className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest px-3 py-1.5 rounded-full" style={{ background: "rgba(0,151,167,0.15)", border: "1px solid rgba(0,151,167,0.3)", color: BRAND }}>
                       {genre}
                       <button onClick={() => handleRemoveGenre(genre)} className="opacity-60 hover:opacity-100">×</button>
                     </span>
@@ -1492,7 +1492,7 @@ export default function DashboardPage() {
               {["played", "declined", "pending"].filter(s => allRequests.some(r => r.status === s)).map(s => (
                 <button key={s} onClick={() => setClearStatuses(prev => prev.includes(s) ? prev.filter(x => x !== s) : [...prev, s])}
                   className="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition"
-                  style={{ background: clearStatuses.includes(s) ? "rgba(0,137,123,0.1)" : "rgba(255,255,255,0.03)", border: clearStatuses.includes(s) ? "1px solid rgba(0,137,123,0.3)" : "1px solid rgba(255,255,255,0.08)" }}>
+                  style={{ background: clearStatuses.includes(s) ? "rgba(0,151,167,0.1)" : "rgba(255,255,255,0.03)", border: clearStatuses.includes(s) ? "1px solid rgba(0,151,167,0.3)" : "1px solid rgba(255,255,255,0.08)" }}>
                   <div className="w-4 h-4 rounded flex items-center justify-center flex-shrink-0" style={{ background: clearStatuses.includes(s) ? "#0097A7" : "transparent", border: clearStatuses.includes(s) ? "1px solid #0097A7" : "1px solid rgba(255,255,255,0.2)" }}>
                     {clearStatuses.includes(s) && <span className="text-white text-xs font-black">✓</span>}
                   </div>

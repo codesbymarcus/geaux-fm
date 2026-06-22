@@ -159,7 +159,7 @@ export default function InlineRequestBar({ djId, djName, djSlug }: { djId: strin
   }
 
   return (
-    <div className="rounded-2xl overflow-hidden" style={{ background: "#0a0a0a", border: "1px solid rgba(0,137,123,0.3)" }}>
+    <div className="rounded-2xl overflow-hidden" style={{ background: "#0a0a0a", border: "1px solid rgba(0,151,167,0.3)" }}>
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-white/5">
         <p className="text-xs font-black uppercase tracking-widest" style={{ color: BRAND }}>
@@ -176,7 +176,7 @@ export default function InlineRequestBar({ djId, djName, djSlug }: { djId: strin
                 onChange={e => { setQuery(e.target.value); justSelected.current = false; }}
                 placeholder="♪ Song request — type a song or artist..."
                 className="w-full bg-black border border-white/10 rounded-xl px-4 py-3.5 text-sm text-white focus:outline-none transition"
-                style={{ borderColor: query ? "rgba(0,137,123,0.4)" : undefined }}
+                style={{ borderColor: query ? "rgba(0,151,167,0.4)" : undefined }}
               />
               {searching && <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-gray-600">searching...</span>}
             </div>
@@ -187,7 +187,7 @@ export default function InlineRequestBar({ djId, djName, djSlug }: { djId: strin
                     className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition border-b border-white/5 last:border-0 text-left">
                     {track.album?.images?.[2]?.url
                       ? <img src={track.album.images[2].url} alt="" className="w-10 h-10 rounded-lg flex-shrink-0" />
-                      : <div className="w-10 h-10 rounded-lg flex-shrink-0" style={{ background: "rgba(0,137,123,0.1)" }} />}
+                      : <div className="w-10 h-10 rounded-lg flex-shrink-0" style={{ background: "rgba(0,151,167,0.1)" }} />}
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-black text-white truncate">{track.name}</p>
                       <p className="text-xs text-gray-500 truncate">{track.artists?.[0]?.name} · {track.album?.name}</p>
@@ -202,10 +202,10 @@ export default function InlineRequestBar({ djId, djName, djSlug }: { djId: strin
         {step === "tip" && selectedTrack && (
           <>
             {/* Selected song pill */}
-            <div className="flex items-center gap-3 rounded-xl px-3 py-2.5" style={{ background: "rgba(0,137,123,0.08)", border: "1px solid rgba(0,137,123,0.2)" }}>
+            <div className="flex items-center gap-3 rounded-xl px-3 py-2.5" style={{ background: "rgba(0,151,167,0.08)", border: "1px solid rgba(0,151,167,0.2)" }}>
               {selectedTrack.album?.images?.[2]?.url
                 ? <img src={selectedTrack.album.images[2].url} alt="" className="w-9 h-9 rounded-lg flex-shrink-0" />
-                : <div className="w-9 h-9 rounded-lg flex-shrink-0" style={{ background: "rgba(0,137,123,0.2)" }} />}
+                : <div className="w-9 h-9 rounded-lg flex-shrink-0" style={{ background: "rgba(0,151,167,0.2)" }} />}
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-black text-white truncate">{selectedTrack.name}</p>
                 <p className="text-xs truncate" style={{ color: BRAND }}>{selectedTrack.artists?.[0]?.name}</p>
@@ -218,7 +218,7 @@ export default function InlineRequestBar({ djId, djName, djSlug }: { djId: strin
               {TIP_OPTIONS.map(amt => (
                 <button key={amt} onClick={() => handleTip(amt)} disabled={submitting}
                   className="py-3.5 rounded-xl font-black text-base transition disabled:opacity-50"
-                  style={{ background: tipAmount === amt ? "rgba(0,137,123,0.25)" : "rgba(0,137,123,0.08)", border: "1px solid " + (tipAmount === amt ? BRAND : "rgba(0,137,123,0.2)"), color: "white" }}>
+                  style={{ background: tipAmount === amt ? "rgba(0,151,167,0.25)" : "rgba(0,151,167,0.08)", border: "1px solid " + (tipAmount === amt ? BRAND : "rgba(0,151,167,0.2)"), color: "white" }}>
                   ${amt}
                 </button>
               ))}
@@ -254,7 +254,7 @@ export default function InlineRequestBar({ djId, djName, djSlug }: { djId: strin
 
         {step === "success" && (
           <div className="text-center py-6 space-y-3">
-            <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto" style={{ background: "rgba(0,137,123,0.15)" }}>
+            <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto" style={{ background: "rgba(0,151,167,0.15)" }}>
               <span className="text-3xl" style={{ color: BRAND }}>✓</span>
             </div>
             <p className="font-black text-white text-lg">Request sent!</p>

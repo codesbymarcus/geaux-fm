@@ -59,7 +59,7 @@ function CheckoutForm({ amount, djName, onSuccess, onCancel }: {
         onClick={handleSubmit}
         disabled={processing || !stripe}
         className="w-full mt-6 py-3 rounded font-bold tracking-wider text-white text-sm transition disabled:opacity-50"
-        style={{ background: "transparent", border: "1px solid rgba(0,137,123,0.5)", color: "#0097A7" }}
+        style={{ background: "transparent", border: "1px solid rgba(0,151,167,0.5)", color: "#0097A7" }}
       >
         {processing ? "PROCESSING..." : `TIP $${amount}`}
       </button>
@@ -133,7 +133,7 @@ export default function TipModal({ djId, djName, djSlug, onClose }: {
       <button
         onClick={() => setOpen(true)}
         className="w-full font-black tracking-widest text-sm rounded-xl hover:opacity-90 transition flex items-center justify-center gap-2"
-        style={{ height: "44px", background: "transparent", border: "1px solid rgba(0,137,123,0.5)", color: "white" }}
+        style={{ height: "44px", background: "transparent", border: "1px solid rgba(0,151,167,0.5)", color: "white" }}
       >
         <span style={{ color: "#f87171" }}>♥</span><span style={{ color: "white" }}> TIP </span><span style={{ color: "#0097A7" }}>$</span>
       </button>
@@ -160,8 +160,8 @@ export default function TipModal({ djId, djName, djSlug, onClose }: {
                   onClick={() => { setAmount(a); setCustomAmount(""); }}
                   className="py-5 rounded-xl font-black text-2xl transition"
                   style={{
-                    background: amount === a && !customAmount ? "rgba(0,137,123,0.25)" : "rgba(0,137,123,0.08)",
-                    border: "2px solid " + (amount === a && !customAmount ? BRAND : "rgba(0,137,123,0.2)"),
+                    background: amount === a && !customAmount ? "rgba(0,151,167,0.25)" : "rgba(0,151,167,0.08)",
+                    border: "2px solid " + (amount === a && !customAmount ? BRAND : "rgba(0,151,167,0.2)"),
                     color: "white",
                     transform: amount === a && !customAmount ? "scale(1.03)" : "scale(1)",
                   }}

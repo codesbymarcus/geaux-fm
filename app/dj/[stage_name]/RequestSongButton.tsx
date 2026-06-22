@@ -219,7 +219,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
                   className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition border-b border-white/5 last:border-0 text-left">
                   {track.album?.images?.[2]?.url
                     ? <img src={track.album.images[2].url} alt="" className="w-10 h-10 rounded-lg flex-shrink-0" />
-                    : <div className="w-10 h-10 rounded-lg flex-shrink-0" style={{ background: "rgba(0,137,123,0.1)" }} />}
+                    : <div className="w-10 h-10 rounded-lg flex-shrink-0" style={{ background: "rgba(0,151,167,0.1)" }} />}
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-black text-white truncate">{track.name}</p>
                     <p className="text-xs text-gray-500 truncate">{track.artists?.[0]?.name} · {track.album?.name}</p>
@@ -234,7 +234,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
       {/* Tip step — bottom-sheet modal */}
       {step === "tip" && selectedTrack && (
         <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/85 backdrop-blur-sm" onClick={reset}>
-          <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl overflow-hidden" style={{ background: "#0a0a0a", border: "1px solid rgba(0,137,123,0.3)", maxHeight: "92vh", overflowY: "auto" }}>
+          <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl overflow-hidden" style={{ background: "#0a0a0a", border: "1px solid rgba(0,151,167,0.3)", maxHeight: "92vh", overflowY: "auto" }}>
           <div className="flex items-center justify-between px-4 py-3 border-b border-white/5">
             <p className="text-xs font-black uppercase tracking-widest" style={{ color: BRAND }}>♪ Song Request</p>
             <button onClick={reset} className="w-7 h-7 rounded-full flex items-center justify-center transition hover:bg-white/10" style={{ color: "#6B7280" }}>✕</button>
@@ -257,7 +257,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
                       className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition border-b border-white/5 last:border-0 text-left">
                       {track.album?.images?.[2]?.url
                         ? <img src={track.album.images[2].url} alt="" className="w-10 h-10 rounded-lg flex-shrink-0" />
-                        : <div className="w-10 h-10 rounded-lg flex-shrink-0" style={{ background: "rgba(0,137,123,0.1)" }} />}
+                        : <div className="w-10 h-10 rounded-lg flex-shrink-0" style={{ background: "rgba(0,151,167,0.1)" }} />}
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-black text-white truncate">{track.name}</p>
                         <p className="text-xs text-gray-500 truncate">{track.artists?.[0]?.name} · {track.album?.name}</p>
@@ -268,10 +268,10 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
               )}
             </div>
           ) : (
-            <div className="flex items-center gap-2 rounded-xl px-3 py-2.5" style={{ background: "rgba(0,137,123,0.08)", border: "1px solid rgba(0,137,123,0.2)", minWidth: 0 }}>
+            <div className="flex items-center gap-2 rounded-xl px-3 py-2.5" style={{ background: "rgba(0,151,167,0.08)", border: "1px solid rgba(0,151,167,0.2)", minWidth: 0 }}>
               {selectedTrack.album?.images?.[2]?.url
                 ? <img src={selectedTrack.album.images[2].url} alt="" className="w-9 h-9 rounded-lg flex-shrink-0" />
-                : <div className="w-9 h-9 rounded-lg flex-shrink-0" style={{ background: "rgba(0,137,123,0.2)" }} />}
+                : <div className="w-9 h-9 rounded-lg flex-shrink-0" style={{ background: "rgba(0,151,167,0.2)" }} />}
               <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
                 <p style={{ fontSize: "13px", fontWeight: 900, color: "white", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{selectedTrack.name}</p>
                 <p style={{ fontSize: "11px", color: BRAND, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{selectedTrack.artists?.[0]?.name}</p>
@@ -294,7 +294,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
             {TIP_OPTIONS.map(amt => (
               <button key={amt} onClick={() => { setTipAmount(amt); setSkippedTip(false); }} disabled={submitting}
                 className="py-3.5 rounded-xl font-black text-base transition disabled:opacity-50"
-                style={{ background: tipAmount === amt ? BRAND : "rgba(0,137,123,0.08)", border: "1px solid " + (tipAmount === amt ? BRAND : "rgba(0,137,123,0.2)"), color: "white", transform: tipAmount === amt ? "scale(1.05)" : "scale(1)" }}>
+                style={{ background: tipAmount === amt ? BRAND : "rgba(0,151,167,0.08)", border: "1px solid " + (tipAmount === amt ? BRAND : "rgba(0,151,167,0.2)"), color: "white", transform: tipAmount === amt ? "scale(1.05)" : "scale(1)" }}>
                 ${amt}
               </button>
             ))}
@@ -308,7 +308,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
           <div className="flex gap-2">
             <button onClick={() => { setSkippedTip(true); setTipAmount(-1); }} disabled={submitting}
               className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase transition"
-              style={{ background: skippedTip ? "rgba(0,137,123,0.15)" : "rgba(255,255,255,0.04)", border: "1px solid " + (skippedTip ? BRAND : "rgba(255,255,255,0.06)"), color: skippedTip ? BRAND : "#4B5563" }}>
+              style={{ background: skippedTip ? "rgba(0,151,167,0.15)" : "rgba(255,255,255,0.04)", border: "1px solid " + (skippedTip ? BRAND : "rgba(255,255,255,0.06)"), color: skippedTip ? BRAND : "#4B5563" }}>
               Skip Tip
             </button>
             <button onClick={async () => {
@@ -318,7 +318,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
               }}
               disabled={submitting || (!skippedTip && tipAmount < 0 && !(customTip && parseFloat(customTip) >= 1))}
               className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase transition disabled:opacity-30"
-              style={{ background: (skippedTip || tipAmount > 0 || (customTip && parseFloat(customTip) >= 1)) ? BRAND : "rgba(0,137,123,0.1)", border: "1px solid " + ((skippedTip || tipAmount > 0 || (customTip && parseFloat(customTip) >= 1)) ? BRAND : "rgba(0,137,123,0.2)"), color: "white", boxShadow: (skippedTip || tipAmount > 0 || (customTip && parseFloat(customTip) >= 1)) && !submitting ? "0 0 20px rgba(0,137,123,0.5)" : "none", animation: (skippedTip || tipAmount > 0 || (customTip && parseFloat(customTip) >= 1)) && !submitting ? "tmdpulse 1s ease-in-out infinite" : "none" }}>
+              style={{ background: (skippedTip || tipAmount > 0 || (customTip && parseFloat(customTip) >= 1)) ? BRAND : "rgba(0,151,167,0.1)", border: "1px solid " + ((skippedTip || tipAmount > 0 || (customTip && parseFloat(customTip) >= 1)) ? BRAND : "rgba(0,151,167,0.2)"), color: "white", boxShadow: (skippedTip || tipAmount > 0 || (customTip && parseFloat(customTip) >= 1)) && !submitting ? "0 0 20px rgba(0,151,167,0.5)" : "none", animation: (skippedTip || tipAmount > 0 || (customTip && parseFloat(customTip) >= 1)) && !submitting ? "tmdpulse 1s ease-in-out infinite" : "none" }}>
               {submitting ? "Sending..." : "♪ Submit"}
             </button>
           </div>
@@ -330,7 +330,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
       {/* Payment step */}
       {step === "payment" && clientSecret && (
         <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/85 backdrop-blur-sm" onClick={() => setStep("tip")}>
-          <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl overflow-hidden p-4" style={{ background: "#0a0a0a", border: "1px solid rgba(0,137,123,0.3)", maxHeight: "92vh", overflowY: "auto" }}>
+          <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl overflow-hidden p-4" style={{ background: "#0a0a0a", border: "1px solid rgba(0,151,167,0.3)", maxHeight: "92vh", overflowY: "auto" }}>
           <Elements stripe={stripePromise} options={{ clientSecret, appearance: { theme: "night", variables: { colorPrimary: BRAND } } }}>
             <CheckoutForm amount={tipAmount} djName={djName} onSuccess={() => setStep("success")} onCancel={() => setStep("tip")} />
           </Elements>
@@ -341,8 +341,8 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
       {/* Success step */}
       {step === "success" && (
         <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/85 backdrop-blur-sm" onClick={reset}>
-          <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl text-center space-y-3 py-8 px-4" style={{ background: "#0a0a0a", border: "1px solid rgba(0,137,123,0.3)" }}>
-          <div className="w-14 h-14 rounded-full flex items-center justify-center mx-auto" style={{ background: "rgba(0,137,123,0.15)" }}>
+          <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl text-center space-y-3 py-8 px-4" style={{ background: "#0a0a0a", border: "1px solid rgba(0,151,167,0.3)" }}>
+          <div className="w-14 h-14 rounded-full flex items-center justify-center mx-auto" style={{ background: "rgba(0,151,167,0.15)" }}>
             <span className="text-2xl" style={{ color: BRAND }}>✓</span>
           </div>
           <p className="font-black text-white">Request sent!</p>
