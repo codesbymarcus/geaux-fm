@@ -94,9 +94,9 @@ export default function TipModal({ djId, djName, djSlug, onClose }: {
         body: JSON.stringify({ djId, djSlug, amount: finalAmount * 100 }),
       });
       const data = await res.json();
-      if (data.clientSecret) {
-        setClientSecret(data.clientSecret);
-        setStep("payment");
+      if (data.url) {
+        window.location.href = data.url;
+        return;
       } else {
         setError(data.error || "Could not start payment");
       }

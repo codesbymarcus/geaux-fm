@@ -36,10 +36,10 @@ export async function POST(request: NextRequest) {
     const hasStripe = !!(dj.stripe_account_id && dj.stripe_onboarding_complete);
 
     const origin = request.headers.get("origin") || "https://thats-my-dj.vercel.app";
-    const returnUrl = origin + "/dj/" + (djSlug || dj.url_slug) + "?payment=success&session_id={CHECKOUT_SESSION_ID}";
+    const successUrl = origin + "/dj/" + (djSlug || dj.url_slug) + "?payment=success";
+    const cancelUrl = origin + "/dj/" + (djSlug || dj.url_slug) + "?payment=cancel";
 
     const sessionParams: any = {
-      ui_mode: "embedded_page",
       mode: "payment",
       payment_method_types: ["card"],
       line_items: [{
@@ -53,7 +53,8 @@ export async function POST(request: NextRequest) {
         },
         quantity: 1,
       }],
-      return_url: returnUrl,
+      success_url: successUrl,
+      cancel_url: cancelUrl,
       metadata: {
         djId,
         djName: dj.stage_name || "DJ",
@@ -84,7 +85,7 @@ export async function POST(request: NextRequest) {
 
     const session = await stripe.checkout.sessions.create(sessionParams);
 
-    return NextResponse.json({ clientSecret: session.client_secret });
+    return NextResponse.json({ url: session.url });
   } catch (error) {
     console.error("Checkout session error:", error);
     return NextResponse.json(
