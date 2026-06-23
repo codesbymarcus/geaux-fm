@@ -307,7 +307,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
         <div className="fixed inset-0 z-[60] flex items-end justify-center" onClick={() => setStep("tip")}
           style={{ background: "rgba(0,0,0,0)", animation: "tmdfadeIn 0.35s ease forwards" }}>
           <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-md rounded-t-3xl overflow-hidden"
-            style={{ background: "#ffffff", maxHeight: "92vh", borderTop: "1px solid rgba(0,0,0,0.08)", transform: "translateY(100%)", animation: "tmdslideUp 0.45s cubic-bezier(0.32, 0.72, 0, 1) forwards" }}>
+            style={{ background: "#ffffff", maxHeight: "92vh", borderTop: "1px solid rgba(0,0,0,0.08)", transform: "translateY(100%)", animation: "tmdslideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards" }}>
             <div className="flex flex-col items-center pt-3 pb-2" style={{ background: "#ffffff" }}>
               <div className="w-10 h-1 rounded-full" style={{ background: "rgba(0,0,0,0.15)" }} />
             </div>
