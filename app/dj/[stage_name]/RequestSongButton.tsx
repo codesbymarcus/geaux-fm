@@ -207,7 +207,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
 
       {/* Tip step — bottom-sheet modal */}
       {step === "tip" && selectedTrack && (
-        <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/85 backdrop-blur-sm" onClick={reset}>
+        <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/85 backdrop-blur-sm" onClick={() => { if (step === "tip") reset(); }}>
           <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl overflow-hidden" style={{ background: "#0a0a0a", border: "1px solid rgba(0,151,167,0.3)", maxHeight: "92vh", overflowY: "auto" }}>
           <div className="flex items-center justify-between px-4 py-3 border-b border-white/5">
             <p className="text-xs font-black uppercase tracking-widest" style={{ color: BRAND }}>♪ Song Request</p>
