@@ -26,6 +26,29 @@ export async function POST(request: NextRequest) {
 
   try {
     switch (event.type) {
+      case "checkout.session.completed": {
+        const session = event.data.object as Stripe.Checkout.Session;
+        const djId = session.metadata?.djId;
+        const songTitle = session.metadata?.songTitle;
+        const artist = session.metadata?.artist || null;
+        const comment = session.metadata?.comment || null;
+        const patronId = session.metadata?.patronId || null;
+        const tipAmount = (session.amount_total || 0) / 100;
+
+        if (djId && songTitle) {
+          await supabase.from("song_requests").insert({
+            dj_id: djId,
+            status: "pending",
+            tip_amount: tipAmount,
+            song_title: songTitle,
+            artist: artist,
+            comment: comment,
+            patron_id: patronId || null,
+          });
+        }
+        break;
+      }
+
       case "payment_intent.succeeded": {
         const pi = event.data.object as Stripe.PaymentIntent;
         const djId = pi.metadata?.djId;
