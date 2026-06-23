@@ -9,7 +9,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { djId, amount, songTitle, artist, comment, patronId } = body;
+    const { djId, amount, songTitle, artist, comment, patronId, djSlug } = body;
 
     if (!djId || !amount || amount < 100) {
       return NextResponse.json({ error: "Missing djId or invalid amount" }, { status: 400 });
@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
 
     const { data: dj } = await supabase
       .from("djs")
-      .select("stripe_account_id, stage_name, stripe_onboarding_complete")
+      .select("stripe_account_id, stage_name, stripe_onboarding_complete, url_slug")
       .eq("id", djId)
       .single();
 
@@ -35,27 +35,57 @@ export async function POST(request: NextRequest) {
     const djAmount = amount - platformFee;
     const hasStripe = !!(dj.stripe_account_id && dj.stripe_onboarding_complete);
 
-    let paymentIntent;
+    const origin = request.headers.get("origin") || "https://thats-my-dj.vercel.app";
+    const returnUrl = origin + "/dj/" + (djSlug || dj.url_slug) + "?payment=success&session_id={CHECKOUT_SESSION_ID}";
+
+    const sessionParams: any = {
+      ui_mode: "embedded_page",
+      mode: "payment",
+      payment_method_types: ["card"],
+      line_items: [{
+        price_data: {
+          currency: "usd",
+          product_data: {
+            name: "Tip for " + (dj.stage_name || "DJ"),
+            description: songTitle ? "Song request: " + songTitle : "Tip",
+          },
+          unit_amount: amount,
+        },
+        quantity: 1,
+      }],
+      return_url: returnUrl,
+      metadata: {
+        djId,
+        djName: dj.stage_name || "DJ",
+        songTitle: songTitle || "",
+        artist: artist || "",
+        comment: comment || "",
+        patronId: patronId || "",
+        hasPendingTransfer: hasStripe ? "false" : "true",
+        djAmount: djAmount.toString(),
+      },
+      payment_intent_data: {
+        metadata: {
+          djId,
+          songTitle: songTitle || "",
+          artist: artist || "",
+          comment: comment || "",
+          patronId: patronId || "",
+          hasPendingTransfer: hasStripe ? "false" : "true",
+          djAmount: djAmount.toString(),
+        },
+      },
+    };
 
     if (hasStripe) {
-      paymentIntent = await stripe.paymentIntents.create({
-        amount,
-        currency: "usd",
-        application_fee_amount: platformFee,
-        transfer_data: { destination: dj.stripe_account_id },
-        metadata: { djId, djName: dj.stage_name || "DJ", hasPendingTransfer: "false", songTitle: songTitle || "", artist: artist || "", comment: comment || "", patronId: patronId || "" },
-      });
-    } else {
-      paymentIntent = await stripe.paymentIntents.create({
-        amount,
-        currency: "usd",
-        metadata: { djId, djName: dj.stage_name || "DJ", hasPendingTransfer: "true", djAmount: djAmount.toString(), songTitle: songTitle || "", artist: artist || "", comment: comment || "", patronId: patronId || "" },
-      });
+      sessionParams.payment_intent_data.application_fee_amount = platformFee;
+      sessionParams.payment_intent_data.transfer_data = { destination: dj.stripe_account_id };
     }
 
-    return NextResponse.json({ clientSecret: paymentIntent.client_secret });
+    const session = await stripe.checkout.sessions.create(sessionParams);
+    return NextResponse.json({ clientSecret: session.client_secret });
   } catch (error) {
-    console.error("Payment intent error:", error);
+    console.error("Checkout session error:", error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Unknown error" },
       { status: 500 }
