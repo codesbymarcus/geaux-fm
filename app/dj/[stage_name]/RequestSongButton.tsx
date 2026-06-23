@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "../../lib/supabase";
 import { loadStripe } from "@stripe/stripe-js";
-import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js";
+import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 const BRAND = "#0097A7";
@@ -14,37 +14,6 @@ type SpotifyTrack = {
   album: { name: string; images: { url: string }[] };
   popularity: number;
 };
-
-function CheckoutForm({ amount, djName, onSuccess, onCancel }: { amount: number; djName: string; onSuccess: () => void; onCancel: () => void }) {
-  const stripe = useStripe();
-  const elements = useElements();
-  const [processing, setProcessing] = useState(false);
-  const [error, setError] = useState("");
-  const handleSubmit = async () => {
-    if (!stripe || !elements) return;
-    setProcessing(true);
-    const { error: se } = await elements.submit();
-    if (se) { setError(se.message || "Payment failed"); setProcessing(false); return; }
-    const { error: ce } = await stripe.confirmPayment({ elements, redirect: "if_required" });
-    if (ce) { setError(ce.message || "Payment failed"); setProcessing(false); }
-    else { onSuccess(); }
-  };
-  return (
-    <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <p className="font-black text-white">${amount} → {djName}</p>
-        <button onClick={onCancel} className="text-gray-600 hover:text-white text-xl">×</button>
-      </div>
-      <PaymentElement />
-      {error && <p className="text-red-400 text-xs">{error}</p>}
-      <button onClick={handleSubmit} disabled={processing}
-        className="w-full py-4 rounded-xl font-black tracking-widest text-white text-sm transition disabled:opacity-50"
-        style={{ background: BRAND }}>
-        {processing ? "PROCESSING..." : "TIP $" + amount}
-      </button>
-    </div>
-  );
-}
 
 export default function RequestSongButton({ djId, djName, djSlug }: { djId: string; djName: string; djSlug: string }) {
   if (typeof document !== "undefined" && !document.getElementById("tmdpulse-keyframes")) {
@@ -157,7 +126,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
         body: JSON.stringify({ djId, amount: Math.round(amount * 100), songTitle: selectedTrack?.name || query, artist: selectedTrack?.artists?.[0]?.name || null }),
       });
       const data = await res.json();
-      if (data.url) { window.location.href = data.url; return; }
+      if (data.clientSecret) { setClientSecret(data.clientSecret); setStep("payment"); }
       else { setError(data.error || "Payment failed"); }
     } catch { setError("Could not connect to payment service"); }
     setSubmitting(false);
@@ -330,11 +299,11 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
       {/* Payment step */}
       {step === "payment" && clientSecret && (
         <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/85 backdrop-blur-sm" onClick={() => setStep("tip")}>
-          <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl overflow-hidden p-4" style={{ background: "#0a0a0a", border: "1px solid rgba(0,151,167,0.3)", maxHeight: "92vh", overflowY: "auto" }}>
-          <Elements stripe={stripePromise} options={{ clientSecret, appearance: { theme: "stripe", variables: { colorPrimary: BRAND } } }}>
-            <CheckoutForm amount={tipAmount} djName={djName} onSuccess={() => setStep("success")} onCancel={() => setStep("tip")} />
-          </Elements>
-        </div>
+          <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl overflow-hidden" style={{ background: "#0a0a0a", maxHeight: "92vh", overflowY: "auto" }}>
+            <EmbeddedCheckoutProvider stripe={stripePromise} options={{ clientSecret }}>
+              <EmbeddedCheckout />
+            </EmbeddedCheckoutProvider>
+          </div>
         </div>
       )}
 
