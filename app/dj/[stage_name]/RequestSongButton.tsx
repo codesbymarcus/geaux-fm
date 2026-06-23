@@ -125,7 +125,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
         body: JSON.stringify({ djId, amount: Math.round(amount * 100), songTitle: selectedTrack?.name || query, artist: selectedTrack?.artists?.[0]?.name || null }),
       });
       const data = await res.json();
-      if (data.clientSecret) { setClientSecret(data.clientSecret); setStep("payment"); }
+      if (data.clientSecret) { setSubmitting(false); setClientSecret(data.clientSecret); setStep("payment"); return; }
       else { setError(data.error || "Payment failed"); }
     } catch { setError("Could not connect to payment service"); }
     setSubmitting(false);
