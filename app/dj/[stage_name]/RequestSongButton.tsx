@@ -310,7 +310,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
               <div className="w-10 h-1 rounded-full" style={{ background: "rgba(255,255,255,0.2)" }} />
             </div>
             <div className="px-2 pb-2" style={{ overflowY: "auto", maxHeight: "calc(88vh - 24px)" }}>
-              <EmbeddedCheckoutProvider stripe={stripePromise} options={{ clientSecret, appearance: { theme: "night" } }}>
+              <EmbeddedCheckoutProvider stripe={stripePromise} options={{ clientSecret }}>
                 <EmbeddedCheckout />
               </EmbeddedCheckoutProvider>
             </div>
