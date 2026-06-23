@@ -91,12 +91,12 @@ export default function TipModal({ djId, djName, djSlug, onClose }: {
       const res = await fetch("/api/stripe/create-payment-intent", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ djId, amount: finalAmount * 100 }),
+        body: JSON.stringify({ djId, djSlug, amount: finalAmount * 100 }),
       });
       const data = await res.json();
-      if (data.clientSecret) {
-        setClientSecret(data.clientSecret);
-        setStep("payment");
+      if (data.url) {
+        window.location.href = data.url;
+        return;
       } else {
         setError(data.error || "Could not start payment");
       }
