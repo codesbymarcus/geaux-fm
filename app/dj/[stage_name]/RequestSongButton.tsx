@@ -331,7 +331,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
       {step === "payment" && clientSecret && (
         <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/85 backdrop-blur-sm" onClick={() => setStep("tip")}>
           <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl overflow-hidden p-4" style={{ background: "#0a0a0a", border: "1px solid rgba(0,151,167,0.3)", maxHeight: "92vh", overflowY: "auto" }}>
-          <Elements stripe={stripePromise} options={{ clientSecret, appearance: { theme: "night", variables: { colorPrimary: BRAND } } }}>
+          <Elements stripe={stripePromise} options={{ clientSecret, appearance: { theme: "stripe", variables: { colorPrimary: BRAND } } }}>
             <CheckoutForm amount={tipAmount} djName={djName} onSuccess={() => setStep("success")} onCancel={() => setStep("tip")} />
           </Elements>
         </div>
