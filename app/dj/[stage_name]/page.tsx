@@ -146,7 +146,9 @@ export default function DJProfilePage() {
       .channel("dj_profile_" + dj.id)
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "djs" }, (payload) => {
         if (payload.new && (payload.new as any).id === dj.id) {
-          setDj((prev) => prev ? { ...prev, ...(payload.new as DJ) } : prev);
+          if (!document.querySelector('[data-payment-modal="true"]')) {
+            setDj((prev) => prev ? { ...prev, ...(payload.new as DJ) } : prev);
+          }
         }
       })
       .subscribe();
