@@ -32,12 +32,14 @@ function SlideUpSheet({ children, onClose }: { children: React.ReactNode; onClos
         onClick={e => e.stopPropagation()}
         style={{
           width: "100%", maxWidth: "448px",
-          maxHeight: "92vh", overflowY: "auto",
-          background: "#ffffff",
+          background: "rgba(255,255,255,0.92)",
+          backdropFilter: "blur(20px)",
+          WebkitBackdropFilter: "blur(20px)",
           borderRadius: "24px 24px 0 0",
           borderTop: "1px solid rgba(0,0,0,0.08)",
           transform: visible ? "translateY(0)" : "translateY(100%)",
           transition: "transform 0.5s cubic-bezier(0.32, 0.72, 0, 1)",
+          maxHeight: "55vh",
         }}>
         <div style={{ display: "flex", justifyContent: "center", padding: "12px 0 8px" }}>
           <div style={{ width: "40px", height: "4px", borderRadius: "2px", background: "rgba(0,0,0,0.15)" }} />
