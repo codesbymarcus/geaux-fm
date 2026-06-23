@@ -2,9 +2,8 @@
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "../../lib/supabase";
 import { loadStripe } from "@stripe/stripe-js";
-import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
+import PaymentModal from "./PaymentModal";
 
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 const BRAND = "#0097A7";
 const TIP_OPTIONS = [2, 5, 10, 20];
 
@@ -304,18 +303,13 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
 
       {/* Payment step */}
       {step === "payment" && clientSecret && (
-        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/70 backdrop-blur-sm" onClick={() => setStep("tip")} style={{ animation: "fadeIn 0.2s ease-out" }}>
-          <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-md rounded-t-3xl overflow-hidden" style={{ background: "#0a0a0a", maxHeight: "88vh", borderTop: "1px solid rgba(255,255,255,0.08)", animation: "slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)" }}>
-            <div className="flex flex-col items-center pt-3 pb-2">
-              <div className="w-10 h-1 rounded-full" style={{ background: "rgba(255,255,255,0.2)" }} />
-            </div>
-            <div className="px-2 pb-2" style={{ overflowY: "auto", maxHeight: "calc(88vh - 24px)" }}>
-              <EmbeddedCheckoutProvider stripe={stripePromise} options={{ clientSecret }}>
-                <EmbeddedCheckout />
-              </EmbeddedCheckoutProvider>
-            </div>
-          </div>
-        </div>
+        <PaymentModal
+          clientSecret={clientSecret}
+          amount={tipAmount}
+          djName={djName}
+          onSuccess={() => setStep("success")}
+          onCancel={() => setStep("tip")}
+        />
       )}
 
       {/* Success step */}
