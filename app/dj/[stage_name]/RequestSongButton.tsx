@@ -43,7 +43,7 @@ function SlideUpSheet({ children, onClose }: { children: React.ReactNode; onClos
           height: "60vh",
           overflowY: "scroll",
         }}>
-        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", padding: "12px 16px 8px", position: "relative" }}>
+        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", padding: "12px 16px 8px", position: "sticky", top: 0, zIndex: 10, background: "rgba(255,255,255,0.95)", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}>
           <div style={{ width: "40px", height: "4px", borderRadius: "2px", background: "rgba(0,0,0,0.15)" }} />
           <button onClick={onClose} style={{ position: "absolute", right: "16px", top: "50%", transform: "translateY(-50%)", background: "rgba(0,0,0,0.08)", border: "none", borderRadius: "50%", width: "28px", height: "28px", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", fontSize: "16px", color: "rgba(0,0,0,0.5)" }}>×</button>
         </div>
