@@ -151,8 +151,13 @@ export default function DJProfilePage() {
       })
       .subscribe();
     const poll = setInterval(async () => {
+      if (document.querySelector('[data-payment-modal="true"]')) return;
       const { data } = await supabase.from("djs").select("now_playing,now_playing_art,is_live,current_venue").eq("id", dj.id).single();
-      if (data) setDj((prev) => prev ? { ...prev, ...data } : prev);
+      if (data) setDj((prev) => {
+        if (!prev) return prev;
+        if (prev.now_playing === data.now_playing && prev.now_playing_art === data.now_playing_art && prev.is_live === data.is_live && prev.current_venue === data.current_venue) return prev;
+        return { ...prev, ...data };
+      });
     }, 2000);
     return () => { supabase.removeChannel(channel); clearInterval(poll); };
   }, [dj?.id]);

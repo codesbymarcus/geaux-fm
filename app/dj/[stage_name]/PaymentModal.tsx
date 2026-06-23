@@ -56,6 +56,7 @@ const PaymentModal = memo(function PaymentModal({ clientSecret, amount, djName, 
 
   return createPortal(
     <div className="fixed inset-0 z-[9999] flex items-end justify-center bg-black/70 backdrop-blur-sm"
+      data-payment-modal="true"
       onClick={onCancel}
       style={{ animation: "fadeInPortal 0.2s ease-out" }}>
       <style>{`
