@@ -19,7 +19,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
   if (typeof document !== "undefined" && !document.getElementById("tmdpulse-keyframes")) {
     const s = document.createElement("style");
     s.id = "tmdpulse-keyframes";
-    s.innerHTML = "@keyframes tmdpulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } } @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } } @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }";
+    s.innerHTML = "@keyframes tmdpulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } } @keyframes tmdslideUp { from { transform: translateY(100%); } to { transform: translateY(0); } } @keyframes tmdfadeIn { from { background: rgba(0,0,0,0); } to { background: rgba(0,0,0,0.6); } }";
     document.head.appendChild(s);
   }
   const [step, setStep] = useState<"search" | "tip" | "payment" | "success">("search");
@@ -304,12 +304,14 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
 
       {/* Payment step */}
       {step === "payment" && clientSecret && (
-        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/70 backdrop-blur-sm" onClick={() => setStep("tip")} style={{ animation: "fadeIn 0.2s ease-out" }}>
-          <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-md rounded-t-3xl overflow-hidden" style={{ background: "#0a0a0a", maxHeight: "88vh", borderTop: "1px solid rgba(255,255,255,0.08)", animation: "slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)" }}>
-            <div className="flex flex-col items-center pt-3 pb-2">
-              <div className="w-10 h-1 rounded-full" style={{ background: "rgba(255,255,255,0.2)" }} />
+        <div className="fixed inset-0 z-[60] flex items-end justify-center" onClick={() => setStep("tip")}
+          style={{ background: "rgba(0,0,0,0)", animation: "tmdfadeIn 0.35s ease forwards" }}>
+          <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-md rounded-t-3xl overflow-hidden"
+            style={{ background: "#ffffff", maxHeight: "92vh", borderTop: "1px solid rgba(0,0,0,0.08)", transform: "translateY(100%)", animation: "tmdslideUp 0.45s cubic-bezier(0.32, 0.72, 0, 1) forwards" }}>
+            <div className="flex flex-col items-center pt-3 pb-2" style={{ background: "#ffffff" }}>
+              <div className="w-10 h-1 rounded-full" style={{ background: "rgba(0,0,0,0.15)" }} />
             </div>
-            <div className="px-2 pb-2" style={{ overflowY: "auto", maxHeight: "calc(88vh - 24px)" }}>
+            <div style={{ overflowY: "auto", maxHeight: "calc(92vh - 24px)" }}>
               <EmbeddedCheckoutProvider stripe={stripePromise} options={{ clientSecret }}>
                 <EmbeddedCheckout />
               </EmbeddedCheckoutProvider>
