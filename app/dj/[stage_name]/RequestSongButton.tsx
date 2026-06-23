@@ -46,7 +46,10 @@ function SlideUpSheet({ children, onClose }: { children: React.ReactNode; onClos
         <div style={{ display: "flex", justifyContent: "center", padding: "12px 0 8px" }}>
           <div style={{ width: "40px", height: "4px", borderRadius: "2px", background: "rgba(0,0,0,0.15)" }} />
         </div>
-        {children}
+        <div style={{ position: "relative" }}>
+          {children}
+          <div style={{ position: "sticky", bottom: 0, height: "40px", background: "linear-gradient(to top, rgba(255,255,255,0.95), transparent)", pointerEvents: "none" }} />
+        </div>
       </div>
     </div>
   );
