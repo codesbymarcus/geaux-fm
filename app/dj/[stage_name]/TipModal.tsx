@@ -7,60 +7,6 @@ const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!
 const BRAND = "#0097A7";
 const PRESET_AMOUNTS = [2, 5, 10, 20];
 
-function CheckoutForm({ amount, djName, onSuccess, onCancel }: {
-  amount: number;
-  djName: string;
-  onSuccess: () => void;
-  onCancel: () => void;
-}) {
-  const stripe = useStripe();
-  const elements = useElements();
-  const [processing, setProcessing] = useState(false);
-  const [error, setError] = useState("");
-
-  const handleSubmit = async () => {
-    if (!stripe || !elements) return;
-    setProcessing(true);
-    setError("");
-    const { error: submitError } = await elements.submit();
-    if (submitError) {
-      setError(submitError.message || "Payment failed");
-      setProcessing(false);
-      return;
-    }
-    const { error: confirmError } = await stripe.confirmPayment({
-      elements,
-      redirect: "if_required",
-    });
-    if (confirmError) {
-      setError(confirmError.message || "Payment failed");
-      setProcessing(false);
-    } else {
-      onSuccess();
-    }
-  };
-
-  return (
-    <div>
-      <div className="flex justify-between items-center mb-4">
-        <p className="text-gray-400 text-sm">
-          Sending <span className="text-white font-bold">${amount}</span> to {djName}
-        </p>
-        <button onClick={onCancel} className="text-gray-500 hover:text-white text-2xl leading-none">×</button>
-      </div>
-      <PaymentElement />
-      {error && <p className="text-red-400 text-xs mt-3">{error}</p>}
-      <button
-        onClick={handleSubmit}
-        disabled={processing || !stripe}
-        className="w-full mt-6 py-3 rounded font-bold tracking-wider text-white text-sm transition disabled:opacity-50"
-        style={{ background: "transparent", border: "1px solid rgba(0,151,167,0.5)", color: "#0097A7" }}
-      >
-        {processing ? "PROCESSING..." : `TIP $${amount}`}
-      </button>
-    </div>
-  );
-}
 
 export default function TipModal({ djId, djName, djSlug, onClose }: {
   djId: string;
