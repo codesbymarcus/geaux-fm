@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { supabase } from "../../lib/supabase";
 import { loadStripe } from "@stripe/stripe-js";
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
@@ -14,6 +14,39 @@ type SpotifyTrack = {
   album: { name: string; images: { url: string }[] };
   popularity: number;
 };
+
+
+function SlideUpSheet({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
+  const [visible, setVisible] = React.useState(false);
+  React.useEffect(() => { requestAnimationFrame(() => setVisible(true)); }, []);
+  return (
+    <div
+      onClick={onClose}
+      style={{
+        position: "fixed", inset: 0, zIndex: 60,
+        background: visible ? "rgba(0,0,0,0.6)" : "rgba(0,0,0,0)",
+        transition: "background 0.4s ease",
+        display: "flex", alignItems: "flex-end", justifyContent: "center"
+      }}>
+      <div
+        onClick={e => e.stopPropagation()}
+        style={{
+          width: "100%", maxWidth: "448px",
+          maxHeight: "92vh", overflowY: "auto",
+          background: "#ffffff",
+          borderRadius: "24px 24px 0 0",
+          borderTop: "1px solid rgba(0,0,0,0.08)",
+          transform: visible ? "translateY(0)" : "translateY(100%)",
+          transition: "transform 0.5s cubic-bezier(0.32, 0.72, 0, 1)",
+        }}>
+        <div style={{ display: "flex", justifyContent: "center", padding: "12px 0 8px" }}>
+          <div style={{ width: "40px", height: "4px", borderRadius: "2px", background: "rgba(0,0,0,0.15)" }} />
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
 
 export default function RequestSongButton({ djId, djName, djSlug }: { djId: string; djName: string; djSlug: string }) {
   if (typeof document !== "undefined" && !document.getElementById("tmdpulse-keyframes")) {
@@ -304,20 +337,11 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
 
       {/* Payment step */}
       {step === "payment" && clientSecret && (
-        <div className="fixed inset-0 z-[60] flex items-end justify-center" onClick={() => setStep("tip")}
-          style={{ background: "rgba(0,0,0,0)", animation: "tmdfadeIn 0.35s ease forwards" }}>
-          <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-md rounded-t-3xl overflow-hidden"
-            style={{ background: "#ffffff", maxHeight: "92vh", borderTop: "1px solid rgba(0,0,0,0.08)", transform: "translateY(100%)", animation: "tmdslideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards" }}>
-            <div className="flex flex-col items-center pt-3 pb-2" style={{ background: "#ffffff" }}>
-              <div className="w-10 h-1 rounded-full" style={{ background: "rgba(0,0,0,0.15)" }} />
-            </div>
-            <div style={{ overflowY: "auto", maxHeight: "calc(92vh - 24px)" }}>
-              <EmbeddedCheckoutProvider stripe={stripePromise} options={{ clientSecret }}>
-                <EmbeddedCheckout />
-              </EmbeddedCheckoutProvider>
-            </div>
-          </div>
-        </div>
+        <SlideUpSheet onClose={() => setStep("tip")}>
+          <EmbeddedCheckoutProvider stripe={stripePromise} options={{ clientSecret }}>
+            <EmbeddedCheckout />
+          </EmbeddedCheckoutProvider>
+        </SlideUpSheet>
       )}
 
       {/* Success step */}
