@@ -134,6 +134,9 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
 
   const handleTip = async (amount: number) => {
     setTipAmount(amount);
+    // Don't insert to DB yet — webhook will do it after payment confirms
+    await startStripePayment(amount);
+    return;
     const ok = await submitRequest(amount);
     if (!ok) return;
     await startStripePayment(amount);
@@ -143,6 +146,9 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
     const amt = parseFloat(customTip);
     if (isNaN(amt) || amt < 1) { setError("Enter a valid amount ($1+)"); return; }
     setTipAmount(amt);
+    // Don't insert to DB yet — webhook will do it after payment confirms
+    await startStripePayment(amt);
+    return;
     const ok = await submitRequest(amt);
     if (!ok) return;
     await startStripePayment(amt);
