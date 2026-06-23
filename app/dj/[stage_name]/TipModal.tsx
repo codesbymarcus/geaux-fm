@@ -14,9 +14,10 @@ function SlideUpSheet({ children, onClose }: { children: React.ReactNode; onClos
   React.useEffect(() => { requestAnimationFrame(() => setVisible(true)); }, []);
   return (
     <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 60, background: visible ? "rgba(0,0,0,0.6)" : "rgba(0,0,0,0)", transition: "background 0.4s ease", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-      <div onClick={e => e.stopPropagation()} className="tmd-payment-sheet" style={{ width: "100%", maxWidth: "448px", height: "60vh", overflowY: "scroll", background: "rgba(255,255,255,0.95)", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)", borderRadius: "24px 24px 0 0", borderTop: "1px solid rgba(0,0,0,0.08)", transform: visible ? "translateY(0)" : "translateY(100%)", transition: "transform 0.5s cubic-bezier(0.32, 0.72, 0, 1)" }}>
-        <div style={{ display: "flex", justifyContent: "center", padding: "12px 0 8px" }}>
+      <div onClick={e => e.stopPropagation()} className="tmd-payment-sheet" style={{ width: "100%", maxWidth: "448px", height: "60vh", overflowY: "scroll", background: "rgba(255,255,255,0.88)", backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)", borderRadius: "24px 24px 0 0", borderTop: "1px solid rgba(0,0,0,0.08)", transform: visible ? "translateY(0)" : "translateY(100%)", transition: "transform 0.5s cubic-bezier(0.32, 0.72, 0, 1)" }}>
+        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", padding: "12px 16px 8px", position: "relative" }}>
           <div style={{ width: "40px", height: "4px", borderRadius: "2px", background: "rgba(0,0,0,0.15)" }} />
+          <button onClick={onClose} style={{ position: "absolute", right: "16px", top: "50%", transform: "translateY(-50%)", background: "rgba(0,0,0,0.08)", border: "none", borderRadius: "50%", width: "28px", height: "28px", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", fontSize: "16px", color: "rgba(0,0,0,0.5)" }}>×</button>
         </div>
         <div style={{ position: "relative" }}>
           {children}
