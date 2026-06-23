@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import React, { useState } from "react";
 import { loadStripe } from "@stripe/stripe-js";
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
 
@@ -7,6 +7,25 @@ const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!
 const BRAND = "#0097A7";
 const PRESET_AMOUNTS = [2, 5, 10, 20];
 
+
+
+function SlideUpSheet({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
+  const [visible, setVisible] = React.useState(false);
+  React.useEffect(() => { requestAnimationFrame(() => setVisible(true)); }, []);
+  return (
+    <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 60, background: visible ? "rgba(0,0,0,0.6)" : "rgba(0,0,0,0)", transition: "background 0.4s ease", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+      <div onClick={e => e.stopPropagation()} className="tmd-payment-sheet" style={{ width: "100%", maxWidth: "448px", height: "60vh", overflowY: "scroll", background: "rgba(255,255,255,0.95)", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)", borderRadius: "24px 24px 0 0", borderTop: "1px solid rgba(0,0,0,0.08)", transform: visible ? "translateY(0)" : "translateY(100%)", transition: "transform 0.5s cubic-bezier(0.32, 0.72, 0, 1)" }}>
+        <div style={{ display: "flex", justifyContent: "center", padding: "12px 0 8px" }}>
+          <div style={{ width: "40px", height: "4px", borderRadius: "2px", background: "rgba(0,0,0,0.15)" }} />
+        </div>
+        <div style={{ position: "relative" }}>
+          {children}
+          <div style={{ position: "sticky", bottom: 0, height: "40px", background: "linear-gradient(to top, rgba(255,255,255,0.95), transparent)", pointerEvents: "none" }} />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function TipModal({ djId, djName, djSlug, onClose }: {
   djId: string;
@@ -147,18 +166,11 @@ export default function TipModal({ djId, djName, djSlug, onClose }: {
         )}
 
         {step === "payment" && clientSecret && (
-          <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/70 backdrop-blur-sm" onClick={handleClose} style={{ animation: "fadeIn 0.2s ease-out" }}>
-            <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-md rounded-t-3xl overflow-hidden" style={{ background: "#0a0a0a", maxHeight: "88vh", borderTop: "1px solid rgba(255,255,255,0.08)", animation: "slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)" }}>
-              <div className="flex flex-col items-center pt-3 pb-2">
-                <div className="w-10 h-1 rounded-full" style={{ background: "rgba(255,255,255,0.2)" }} />
-              </div>
-              <div className="px-2 pb-2" style={{ overflowY: "auto", maxHeight: "calc(88vh - 24px)" }}>
-                <EmbeddedCheckoutProvider stripe={stripePromise} options={{ clientSecret }}>
-                  <EmbeddedCheckout />
-                </EmbeddedCheckoutProvider>
-              </div>
-            </div>
-          </div>
+          <SlideUpSheet onClose={handleClose}>
+            <EmbeddedCheckoutProvider stripe={stripePromise} options={{ clientSecret }}>
+              <EmbeddedCheckout />
+            </EmbeddedCheckoutProvider>
+          </SlideUpSheet>
         )}
 
         {step === "success" && (
