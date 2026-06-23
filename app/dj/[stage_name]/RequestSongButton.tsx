@@ -30,6 +30,7 @@ function SlideUpSheet({ children, onClose }: { children: React.ReactNode; onClos
       }}>
       <div
         onClick={e => e.stopPropagation()}
+        className="tmd-payment-sheet"
         style={{
           width: "100%", maxWidth: "448px",
           background: "rgba(255,255,255,0.95)",
@@ -40,7 +41,7 @@ function SlideUpSheet({ children, onClose }: { children: React.ReactNode; onClos
           transform: visible ? "translateY(0)" : "translateY(100%)",
           transition: "transform 0.5s cubic-bezier(0.32, 0.72, 0, 1)",
           height: "60vh",
-          overflowY: "auto",
+          overflowY: "scroll",
         }}>
         <div style={{ display: "flex", justifyContent: "center", padding: "12px 0 8px" }}>
           <div style={{ width: "40px", height: "4px", borderRadius: "2px", background: "rgba(0,0,0,0.15)" }} />
@@ -55,7 +56,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
   if (typeof document !== "undefined" && !document.getElementById("tmdpulse-keyframes")) {
     const s = document.createElement("style");
     s.id = "tmdpulse-keyframes";
-    s.innerHTML = "@keyframes tmdpulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } } @keyframes tmdslideUp { from { transform: translateY(100%); } to { transform: translateY(0); } } @keyframes tmdfadeIn { from { background: rgba(0,0,0,0); } to { background: rgba(0,0,0,0.6); } }";
+    s.innerHTML = "@keyframes tmdpulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } } @keyframes tmdslideUp { from { transform: translateY(100%); } to { transform: translateY(0); } } @keyframes tmdfadeIn { from { background: rgba(0,0,0,0); } to { background: rgba(0,0,0,0.6); } } .tmd-payment-sheet::-webkit-scrollbar { width: 4px; } .tmd-payment-sheet::-webkit-scrollbar-track { background: transparent; } .tmd-payment-sheet::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 2px; }";
     document.head.appendChild(s);
   }
   const [step, setStep] = useState<"search" | "tip" | "payment" | "success">("search");
