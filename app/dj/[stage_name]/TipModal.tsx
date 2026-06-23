@@ -206,20 +206,18 @@ export default function TipModal({ djId, djName, djSlug, onClose }: {
         )}
 
         {step === "payment" && clientSecret && (
-          <Elements
-            stripe={stripePromise}
-            options={{
-              clientSecret,
-              appearance: { theme: "night", variables: { colorPrimary: BRAND } },
-            }}
-          >
-            <CheckoutForm
-              amount={finalAmount}
-              djName={djName}
-              onSuccess={handleSuccess}
-              onCancel={handleClose}
-            />
-          </Elements>
+          <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/70 backdrop-blur-sm" onClick={handleClose} style={{ animation: "fadeIn 0.2s ease-out" }}>
+            <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-md rounded-t-3xl overflow-hidden" style={{ background: "#0a0a0a", maxHeight: "88vh", borderTop: "1px solid rgba(255,255,255,0.08)", animation: "slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)" }}>
+              <div className="flex flex-col items-center pt-3 pb-2">
+                <div className="w-10 h-1 rounded-full" style={{ background: "rgba(255,255,255,0.2)" }} />
+              </div>
+              <div className="px-2 pb-2" style={{ overflowY: "auto", maxHeight: "calc(88vh - 24px)" }}>
+                <EmbeddedCheckoutProvider stripe={stripePromise} options={{ clientSecret }}>
+                  <EmbeddedCheckout />
+                </EmbeddedCheckoutProvider>
+              </div>
+            </div>
+          </div>
         )}
 
         {step === "success" && (
