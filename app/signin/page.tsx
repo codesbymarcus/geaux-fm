@@ -22,7 +22,7 @@ export default function SigninPage() {
       const { data: djData } = await supabase.from("djs").select("id").eq("id", data.user.id).single();
       const { data: patronData } = await supabase.from("patrons").select("id").eq("id", data.user.id).single();
       if (djData) { window.location.href = "/dashboard"; }
-      else if (patronData) { window.location.href = "/patron-dashboard"; }
+      else if (patronData) { window.location.href = "/patron-home"; }
       else { setError("Account not found. Please sign up."); setLoading(false); }
     } else {
       setError("Sign in failed. Please try again.");
