@@ -189,8 +189,8 @@ export default function LandingPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: "#0097A7", animation: "pulse-glow 1.5s ease-in-out infinite" }} />
-                      <span className="text-xs font-bold uppercase tracking-widest truncate" style={{ color: "#0097A7" }}>
+                      <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: "#ef4444", animation: "pulse-glow 1.5s ease-in-out infinite" }} />
+                      <span className="text-xs font-bold uppercase tracking-widest truncate text-gray-400">
                         {nearbyDJ.current_venue ? "Live at " + nearbyDJ.current_venue : "Live Now"}
                         {nearbyDJ.distance_mi !== undefined && nearbyDJ.distance_mi < 50 ? " · " + formatDistance(nearbyDJ.distance_mi) : ""}
                       </span>
