@@ -216,22 +216,28 @@ export default function LandingPage() {
                   </div>
                 )}
 
-                {/* Action Buttons */}
-                <div className="grid grid-cols-2 gap-3 p-5 pt-2">
-                  <button
-                    onClick={() => setShowRequestModal(true)}
-                    className="py-4 rounded-xl font-black text-sm tracking-widest uppercase text-white transition hover:opacity-90 flex items-center justify-center gap-2"
-                    style={{ background: "#0097A7" }}
-                  >
-                    <span style={{ color: "black" }}>♪</span> Song Request
-                  </button>
-                  <button
-                    onClick={() => setShowTipModal(true)}
-                    className="py-4 rounded-xl font-black text-sm tracking-widest uppercase transition hover:opacity-90 flex items-center justify-center gap-2"
-                    style={{ background: "transparent", border: "1px solid rgba(0,151,167,0.5)", color: "#0097A7" }}
-                  >
-                    <span style={{ color: "#f87171" }}>♥</span><span style={{ color: "white" }}> TIP </span><span style={{ color: "#0097A7" }}>$</span>
-                  </button>
+                {/* Action Bars */}
+                <div className="px-4 pb-4 pt-2">
+                  <div className="flex gap-2 items-center px-1 mb-1">
+                    <p className="flex-[3] text-xs font-black uppercase tracking-widest text-center" style={{ color: "rgba(255,255,255,0.35)" }}>Song Request</p>
+                    <p className="flex-[1] text-xs font-black uppercase tracking-widest text-center" style={{ color: "rgba(255,255,255,0.35)" }}>Tip the DJ</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <div className="flex-[3]" onPointerDown={() => {}}>
+                      {nearbyDJ && <RequestSongButton djId={nearbyDJ.id} djName={nearbyDJ.stage_name} djSlug={nearbyDJ.url_slug} />}
+                    </div>
+                    <div className="flex-[1]">
+                      {nearbyDJ && (
+                        <button
+                          onClick={() => setShowTipModal(true)}
+                          className="w-full h-11 rounded-xl font-black text-xs tracking-widest uppercase transition"
+                          style={{ background: "transparent", border: "1px solid rgba(0,151,167,0.5)", color: "#0097A7" }}
+                        >
+                          <span style={{ color: "#f87171" }}>♥</span><span style={{ color: "white" }}> TIP</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
 
                 <button
