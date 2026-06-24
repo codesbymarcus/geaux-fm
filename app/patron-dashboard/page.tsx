@@ -446,8 +446,8 @@ export default function PatronDashboard() {
                           <div className="flex items-center gap-2">
                             <p className="font-black text-white truncate">{dj.stage_name}</p>
                             <span className="flex items-center gap-1 flex-shrink-0">
-                              <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: BRAND, animation: "pulse-glow 1.5s ease-in-out infinite" }} />
-                              <span className="text-xs font-black" style={{ color: BRAND }}>LIVE</span>
+                              <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: "#ef4444", animation: "pulse-glow 1.5s ease-in-out infinite" }} />
+                              <span className="text-xs font-black" style={{ color: "#ef4444" }}>LIVE</span>
                             </span>
                           </div>
                           <p className="text-xs text-gray-600 truncate">{dj.current_venue || "Live Now"}</p>
