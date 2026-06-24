@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
-import RequestModal from "../components/RequestModal";
+import RequestSongButton from "../dj/[stage_name]/RequestSongButton";
 import TipModal from "../dj/[stage_name]/TipModal";
 
 const BRAND = "#0097A7";
@@ -456,7 +456,7 @@ export default function PatronDashboard() {
                       </a>
                       <div className="flex gap-2">
                         <button
-                          onClick={() => { setActiveDJ({ id: dj.id, name: dj.stage_name, slug: dj.url_slug }); setModalType("request"); }}
+                          onClick={() => { window.location.href = "/dj/" + dj.url_slug; }}
                           className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase text-center transition"
                           style={{ background: BRAND, color: "white" }}>
                           <span style={{ color: "black" }}>♪</span> Song Request
@@ -852,12 +852,17 @@ export default function PatronDashboard() {
 
     {/* Modals */}
     {activeDJ && modalType === "request" && (
-      <RequestModal
-        djId={activeDJ.id}
-        djName={activeDJ.name}
-        djSlug={activeDJ.slug}
-        onClose={() => { setActiveDJ(null); setModalType(null); }}
-      />
+      <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/85 backdrop-blur-sm" onClick={() => { setActiveDJ(null); setModalType(null); }}>
+        <div onClick={e => e.stopPropagation()} className="w-full max-w-md rounded-t-2xl overflow-hidden pb-8" style={{ background: "#0a0a0a", border: "1px solid rgba(0,151,167,0.3)" }}>
+          <div className="flex items-center justify-between px-4 py-3 border-b border-white/5">
+            <p className="text-xs font-black uppercase tracking-widest" style={{ color: "#0097A7" }}>♪ Request a Song</p>
+            <button onClick={() => { setActiveDJ(null); setModalType(null); }} className="text-gray-600 hover:text-white text-xl">×</button>
+          </div>
+          <div className="px-4 pt-4">
+            <RequestSongButton djId={activeDJ.id} djName={activeDJ.name} djSlug={activeDJ.slug} />
+          </div>
+        </div>
+      </div>
     )}
     {playingToast && (
       <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[200] px-4 w-full max-w-sm">
