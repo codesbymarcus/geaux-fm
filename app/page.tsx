@@ -397,13 +397,10 @@ export default function LandingPage() {
               <button onClick={() => setShowRequestModal(false)} className="text-gray-600 hover:text-white text-xl">×</button>
             </div>
             <div className="px-4 pt-4">
-              <RequestSongButton
-          djId={nearbyDJ.id}
-          djName={nearbyDJ.stage_name}
-          djSlug={nearbyDJ.url_slug}
-          startAtTip={false}
-          onClose={() => setShowRequestModal(false)}
-        />
+              <RequestSongButton djId={nearbyDJ.id} djName={nearbyDJ.stage_name} djSlug={nearbyDJ.url_slug} />
+            </div>
+          </div>
+        </div>
       )}
 
       {showTipModal && nearbyDJ && (
