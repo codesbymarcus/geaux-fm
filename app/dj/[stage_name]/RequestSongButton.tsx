@@ -117,7 +117,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
   }, []);
 
   useEffect(() => {
-    if (justSelected.current || query.trim().length < 2) { setResults([]); return; }
+    if (justSelected.current || query.trim().length < 1) { setResults([]); return; }
     const t = setTimeout(async () => {
       setSearching(true);
       const res = await fetch("/api/spotify/search?q=" + encodeURIComponent(query) + "&type=track");
@@ -125,7 +125,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
       const tracks = (data?.tracks?.items || []).sort((a: SpotifyTrack, b: SpotifyTrack) => b.popularity - a.popularity);
       setResults(tracks);
       setSearching(false);
-    }, 350);
+    }, 100);
     return () => clearTimeout(t);
   }, [query]);
 
