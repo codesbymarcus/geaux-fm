@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { supabase } from "./lib/supabase";
-import RequestModal from "./components/RequestModal";
+import RequestSongButton from "./dj/[stage_name]/RequestSongButton";
 import TipModal from "./dj/[stage_name]/TipModal";
 
 type SearchResult = {
@@ -390,7 +390,14 @@ export default function LandingPage() {
       </footer>
 
       {showRequestModal && nearbyDJ && (
-        <RequestModal
+        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/85 backdrop-blur-sm" onClick={() => setShowRequestModal(false)}>
+          <div onClick={e => e.stopPropagation()} className="w-full max-w-md rounded-t-2xl overflow-hidden pb-8" style={{ background: "#0a0a0a", border: "1px solid rgba(0,151,167,0.3)" }}>
+            <div className="flex items-center justify-between px-4 py-3 border-b border-white/5">
+              <p className="text-xs font-black uppercase tracking-widest" style={{ color: "#0097A7" }}>♪ Request a Song</p>
+              <button onClick={() => setShowRequestModal(false)} className="text-gray-600 hover:text-white text-xl">×</button>
+            </div>
+            <div className="px-4 pt-4">
+              <RequestSongButton
           djId={nearbyDJ.id}
           djName={nearbyDJ.stage_name}
           djSlug={nearbyDJ.url_slug}
