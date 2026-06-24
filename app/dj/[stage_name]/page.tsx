@@ -233,8 +233,8 @@ export default function DJProfilePage() {
           </button>
           {menuOpen && (
             <>
-              <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
-              <div className="fixed right-4 w-52 rounded-xl overflow-hidden" style={{ top: "60px", background: "#111", border: "1px solid rgba(255,255,255,0.1)", zIndex: 9999 }}>
+              <div className="fixed inset-0" style={{ zIndex: 9998 }} onClick={() => setMenuOpen(false)} />
+              <div className="fixed right-4 w-52 rounded-xl overflow-hidden" style={{ top: "60px", background: "#111", border: "1px solid rgba(255,255,255,0.1)", zIndex: 99999 }}>
                 <button onClick={toggleFavorite} disabled={favLoading}
                   className="w-full text-left px-4 py-3 text-sm font-bold hover:bg-white/5 transition disabled:opacity-50"
                   style={{ color: isFavorite ? "#f87171" : "white" }}>
