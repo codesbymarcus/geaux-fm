@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import { createPortal } from "react-dom";
 import { useParams } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import RequestSongButton from "./RequestSongButton";
@@ -231,7 +232,7 @@ export default function DJProfilePage() {
           <button onClick={() => setMenuOpen(o => !o)} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/5 transition text-gray-500">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
           </button>
-          {menuOpen && (
+          {menuOpen && typeof document !== "undefined" && createPortal(
             <>
               <div className="fixed inset-0" style={{ zIndex: 9998 }} onClick={() => setMenuOpen(false)} />
               <div className="fixed right-4 w-52 rounded-xl overflow-hidden" style={{ top: "60px", background: "#111", border: "1px solid rgba(255,255,255,0.1)", zIndex: 99999 }}>
@@ -250,7 +251,8 @@ export default function DJProfilePage() {
                   Share Profile
                 </button>
               </div>
-            </>
+            </>,
+            document.body
           )}
         </div>
       </header>
