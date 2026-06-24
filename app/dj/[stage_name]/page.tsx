@@ -287,7 +287,7 @@ export default function DJProfilePage() {
           <p className="text-xs text-gray-600 mb-4">@{dj.url_slug}</p>
 
           {dj.is_live ? (
-            <div className="inline-flex items-center gap-2 mb-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-4" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
               <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: "#ef4444", animation: "pulse-glow 1.5s ease-in-out infinite" }} />
               <span className="text-xs font-black uppercase tracking-widest text-gray-400">{liveText}</span>
             </div>
