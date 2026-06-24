@@ -66,7 +66,7 @@ export default function InlineRequestBar({ djId, djName, djSlug }: { djId: strin
   }, [expanded]);
 
   useEffect(() => {
-    if (justSelected.current || query.trim().length < 2) { setResults([]); return; }
+    if (justSelected.current || query.trim().length < 1) { setResults([]); return; }
     const t = setTimeout(async () => {
       setSearching(true);
       const res = await fetch("/api/spotify/search?q=" + encodeURIComponent(query) + "&type=track");
@@ -74,7 +74,7 @@ export default function InlineRequestBar({ djId, djName, djSlug }: { djId: strin
       const tracks = (data?.tracks?.items || []).sort((a: SpotifyTrack, b: SpotifyTrack) => b.popularity - a.popularity);
       setResults(tracks.slice(0, 6));
       setSearching(false);
-    }, 350);
+    }, 100);
     return () => clearTimeout(t);
   }, [query]);
 
