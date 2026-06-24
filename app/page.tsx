@@ -175,7 +175,7 @@ export default function LandingPage() {
           <div ref={containerRef} className="max-w-xl">
 
             {nearbyDJ && !showDropdown ? (
-              <div className="rounded-2xl overflow-hidden glow-teal" style={{ background: "linear-gradient(135deg, rgba(0,151,167,0.12) 0%, rgba(0,0,0,0.8) 100%)", border: "1px solid rgba(0,151,167,0.35)" }}>
+              <div className="rounded-2xl glow-teal" style={{ background: "linear-gradient(135deg, rgba(0,151,167,0.12) 0%, rgba(0,0,0,0.8) 100%)", border: "1px solid rgba(0,151,167,0.35)", overflow: "visible" }}>
                 {/* DJ Info */}
                 <Link href={"/dj/" + nearbyDJ.url_slug} className="flex items-center gap-4 p-5 pb-4 hover:opacity-80 transition">
                   <div className="flex-shrink-0">
