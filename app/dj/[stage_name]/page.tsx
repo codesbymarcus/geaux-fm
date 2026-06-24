@@ -277,7 +277,7 @@ export default function DJProfilePage() {
               </div>
             )}
             {dj.is_live && (
-              <div className="absolute -bottom-2 -right-2 w-6 h-6 rounded-full border-2 border-black flex items-center justify-center" style={{ background: "#0097A7" }}>
+              <div className="absolute -bottom-2 -right-2 w-6 h-6 rounded-full border-2 border-black flex items-center justify-center" style={{ background: "#ef4444" }}>
                 <span className="w-2 h-2 rounded-full bg-white" style={{ animation: "pulse-glow 1.5s ease-in-out infinite" }} />
               </div>
             )}
