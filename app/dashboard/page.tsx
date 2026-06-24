@@ -433,7 +433,7 @@ export default function DashboardPage() {
             )}
             <div>
               <p className="text-sm font-black">{stageName || "Dashboard"}</p>
-              {isLive && <p className="text-xs font-bold" style={{ color: "#ef4444" }}>● LIVE</p>}
+              {isLive && <p className="text-xs font-bold" style={{ color: "#0097A7" }}>● LIVE</p>}
             </div>
           </div>
           <div className="flex gap-4 items-center">
