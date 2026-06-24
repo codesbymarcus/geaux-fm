@@ -16,8 +16,8 @@ function getCached(key: string) {
 
 function setCache(key: string, data: any) {
   if (searchCache.size >= 50) {
-    const firstKey = searchCache.keys().next().value;
-    searchCache.delete(firstKey);
+    const firstKey = searchCache.keys().next().value as string | undefined;
+    if (firstKey) searchCache.delete(firstKey);
   }
   searchCache.set(key, { data, expires: Date.now() + CACHE_TTL });
 }
