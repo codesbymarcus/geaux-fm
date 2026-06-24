@@ -3,6 +3,25 @@ import { NextRequest, NextResponse } from "next/server";
 let cachedToken: string | null = null;
 let tokenExpiry: number = 0;
 
+// Search result cache — stores last 50 queries for 5 minutes
+const searchCache = new Map<string, { data: any; expires: number }>();
+const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
+function getCached(key: string) {
+  const entry = searchCache.get(key);
+  if (entry && Date.now() < entry.expires) return entry.data;
+  searchCache.delete(key);
+  return null;
+}
+
+function setCache(key: string, data: any) {
+  if (searchCache.size >= 50) {
+    const firstKey = searchCache.keys().next().value;
+    searchCache.delete(firstKey);
+  }
+  searchCache.set(key, { data, expires: Date.now() + CACHE_TTL });
+}
+
 async function getSpotifyToken(): Promise<string> {
   if (cachedToken && Date.now() < tokenExpiry) return cachedToken;
   const creds = Buffer.from(
@@ -27,6 +46,10 @@ export async function GET(request: NextRequest) {
   const type = request.nextUrl.searchParams.get("type") || "track";
   if (!q) return NextResponse.json({ error: "Missing query" }, { status: 400 });
 
+  const cacheKey = q + "_" + type;
+  const cached = getCached(cacheKey);
+  if (cached) return NextResponse.json(cached);
+
   try {
     if (type === "album") {
       // Albums: Spotify only
@@ -34,6 +57,7 @@ export async function GET(request: NextRequest) {
       const url = "https://api.spotify.com/v1/search?q=" + encodeURIComponent(q) + "&type=album&limit=10";
       const res = await fetch(url, { headers: { Authorization: "Bearer " + token } });
       const data = await res.json();
+      setCache(cacheKey, data);
       return NextResponse.json(data);
     }
 
@@ -43,6 +67,7 @@ export async function GET(request: NextRequest) {
       const url = "https://api.spotify.com/v1/search?q=" + encodeURIComponent(q) + "&type=artist&limit=10";
       const res = await fetch(url, { headers: { Authorization: "Bearer " + token } });
       const data = await res.json();
+      setCache(cacheKey, data);
       return NextResponse.json(data);
     }
 
@@ -100,7 +125,9 @@ export async function GET(request: NextRequest) {
       .sort((a: any, b: any) => b.popularity - a.popularity)
       .slice(0, 40);
 
-    return NextResponse.json({ tracks: { items: combined } });
+    const result = { tracks: { items: combined } };
+    setCache(cacheKey, result);
+    return NextResponse.json(result);
   } catch (error) {
     console.error("Search error:", error);
     return NextResponse.json({ error: "Search failed" }, { status: 500 });
