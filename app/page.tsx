@@ -233,7 +233,7 @@ export default function LandingPage() {
                           className="w-full h-11 rounded-xl font-black text-xs tracking-widest uppercase transition"
                           style={{ background: "transparent", border: "1px solid rgba(0,151,167,0.5)", color: "#0097A7" }}
                         >
-                          <span style={{ color: "#f87171" }}>♥</span><span style={{ color: "white" }}> TIP</span>
+                          <span style={{ color: "#f87171" }}>♥</span><span style={{ color: "white" }}> TIP </span><span style={{ color: "#0097A7" }}>$</span>
                         </button>
                       )}
                     </div>
