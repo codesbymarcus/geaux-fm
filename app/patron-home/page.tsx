@@ -149,21 +149,22 @@ export default function PatronHome() {
             <p className="font-black text-white">♪ Recent Requests</p>
             <a href="/patron-dashboard" className="text-xs" style={{ color: BRAND }}>See all</a>
           </div>
-          <div className="space-y-2">
-            {recentRequests.map(req => (
-              <div key={req.id} className="flex items-center gap-3 p-3 rounded-2xl" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)" }}>
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-lg" style={{ background: "rgba(0,151,167,0.15)" }}>♪</div>
+          <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
+            {recentRequests.map((req, i) => (
+              <div key={req.id} className="flex items-center justify-between px-5 py-3.5" style={{ borderTop: i > 0 ? "1px solid rgba(255,255,255,0.04)" : "none", opacity: req.status === "declined" ? 0.35 : 1 }}>
                 <div className="flex-1 min-w-0">
-                  <p className="font-black text-sm truncate" style={{ color: req.status === "declined" ? "#6B7280" : "white", textDecoration: req.status === "declined" ? "line-through" : "none" }}>{req.song_title}</p>
-                  <p className="text-xs text-gray-500 truncate">{req.djs?.stage_name}</p>
+                  <p className="text-sm font-black truncate" style={{ color: req.status === "declined" ? "#6B7280" : "white", textDecoration: req.status === "declined" ? "line-through" : "none" }}>{req.song_title}</p>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    {req.artist && <p className="text-xs text-gray-600 truncate">{req.artist}</p>}
+                    {req.djs && <p className="text-xs text-gray-700">@ {req.djs.stage_name}</p>}
+                  </div>
                 </div>
-                <span className="text-xs font-black px-2 py-1 rounded-full flex-shrink-0"
-                  style={{
-                    background: req.status === "played" ? "rgba(0,151,167,0.15)" : req.status === "playing" ? "rgba(250,199,117,0.15)" : req.status === "declined" ? "rgba(248,113,113,0.15)" : "rgba(255,255,255,0.06)",
-                    color: req.status === "played" ? BRAND : req.status === "playing" ? "#FAC775" : req.status === "declined" ? "#f87171" : "#6B7280"
-                  }}>
-                  {req.status === "playing" ? "▶ Playing" : req.status}
-                </span>
+                <div className="flex items-center gap-2 ml-3 flex-shrink-0">
+                  {req.status === "played" && <span className="text-base font-black" style={{ color: BRAND }}>✓</span>}
+                  {req.status === "playing" && <span className="text-xs px-2 py-0.5 rounded-full font-black" style={{ background: "rgba(250,199,117,0.15)", color: "#FAC775" }}>● now playing</span>}
+                  {req.status === "pending" && <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: "rgba(255,255,255,0.05)", color: "#6B7280" }}>in queue</span>}
+                  {req.status === "declined" && <span className="text-xs" style={{ color: "rgba(255,255,255,0.2)" }}>—</span>}
+                </div>
               </div>
             ))}
           </div>
