@@ -162,8 +162,9 @@ export default function LandingPage() {
         </div>
         <div className="flex items-center gap-2">
           {authedUser ? (
-            <Link href={userRole === "dj" ? "/dashboard" : "/patron-home"} className="text-xs font-black tracking-widest uppercase px-3 py-1.5 rounded-full transition" style={{ background: "rgba(0,151,167,0.15)", color: "#0097A7" }}>
-              {userRole === "dj" ? "Dashboard" : "🏠 Home"}
+            <Link href={userRole === "dj" ? "/dashboard" : "/patron-home"} className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition" style={{ background: "rgba(0,0,0,0.4)", border: "1px solid rgba(255,255,255,0.08)" }}>
+              <span className="text-base">{userRole === "dj" ? "🎧" : "🏠"}</span>
+              <span className="text-xs font-black" style={{ color: "#0097A7" }}>{userRole === "dj" ? "Dashboard" : "Home"}</span>
             </Link>
           ) : (
             <>
