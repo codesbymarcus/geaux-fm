@@ -31,6 +31,8 @@ function calcDistanceMi(lat1: number, lon1: number, lat2: number, lon2: number):
 
 export default function LandingPage() {
   const [query, setQuery] = useState("");
+  const [authedUser, setAuthedUser] = useState<any>(null);
+  const [userRole, setUserRole] = useState<"dj" | "patron" | null>(null);
   const [results, setResults] = useState<SearchResult[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
   const [searching, setSearching] = useState(false);
@@ -39,6 +41,17 @@ export default function LandingPage() {
   const [showRequestModal, setShowRequestModal] = useState(false);
   const [showTipModal, setShowTipModal] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
+      if (!user) return;
+      setAuthedUser(user);
+      const { data: dj } = await supabase.from("djs").select("id").eq("id", user.id).single();
+      if (dj) { setUserRole("dj"); return; }
+      const { data: patron } = await supabase.from("patrons").select("id").eq("id", user.id).single();
+      if (patron) setUserRole("patron");
+    });
+  }, []);
 
   useEffect(() => {
     async function findNearest() {
@@ -148,8 +161,16 @@ export default function LandingPage() {
           <span className="text-sm font-black tracking-[0.3em] uppercase text-white">GO DJ</span>
         </div>
         <div className="flex items-center gap-2">
-          <Link href="/signup" className="text-xs font-black tracking-widest uppercase transition" style={{ color: "#0097A7", animation: "pulse-glow 1.5s ease-in-out infinite" }}>Join Now</Link>
-            <Link href="/signin" className="text-xs font-bold tracking-widest uppercase px-3 py-1.5 rounded-full border border-white/20 hover:border-white/60 transition">Sign In</Link>
+          {authedUser ? (
+            <Link href={userRole === "dj" ? "/dashboard" : "/patron-home"} className="text-xs font-black tracking-widest uppercase px-3 py-1.5 rounded-full transition" style={{ background: "rgba(0,151,167,0.15)", color: "#0097A7" }}>
+              {userRole === "dj" ? "Dashboard" : "🏠 Home"}
+            </Link>
+          ) : (
+            <>
+              <Link href="/signup" className="text-xs font-black tracking-widest uppercase transition" style={{ color: "#0097A7", animation: "pulse-glow 1.5s ease-in-out infinite" }}>Join Now</Link>
+              <Link href="/signin" className="text-xs font-bold tracking-widest uppercase px-3 py-1.5 rounded-full border border-white/20 hover:border-white/60 transition">Sign In</Link>
+            </>
+          )}
         </div>
       </header>
 
