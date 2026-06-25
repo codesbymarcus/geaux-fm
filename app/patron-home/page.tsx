@@ -24,7 +24,7 @@ export default function PatronHome() {
         supabase.from("patrons").select("*").eq("id", user.id).single(),
         supabase.from("djs").select("id,stage_name,url_slug,avatar_url,current_venue,now_playing,now_playing_art,is_live").eq("is_live", true).limit(10),
         supabase.from("patron_favorites").select("djs(id,stage_name,url_slug,avatar_url,is_live,now_playing)").eq("patron_id", user.id),
-        supabase.from("song_requests").select("*, djs(stage_name,url_slug)").eq("patron_id", user.id).neq("status", "declined").order("created_at", { ascending: false }).limit(3),
+        supabase.from("song_requests").select("*, djs(stage_name,url_slug)").eq("patron_id", user.id).order("created_at", { ascending: false }).limit(3),
         supabase.from("dj_events").select("*, djs(stage_name,url_slug,avatar_url)").gte("event_date", new Date().toISOString().split("T")[0]).eq("is_public", true).order("event_date", { ascending: true }).limit(10),
       ]);
 
@@ -106,7 +106,7 @@ export default function PatronHome() {
                   {dj.avatar_url
                     ? <img src={dj.avatar_url} alt={dj.stage_name} className="w-16 h-16 rounded-2xl object-cover" />
                     : <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-xl font-black" style={{ background: "rgba(0,151,167,0.2)", color: BRAND }}>{dj.stage_name.charAt(0)}</div>}
-                  {dj.is_live && <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-black flex items-center justify-center" style={{ background: "#0097A7" }}><span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" /></div>}
+                  {dj.is_live && <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-black flex items-center justify-center" style={{ background: "#ef4444" }}><span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" /></div>}
                 </div>
                 <p className="text-xs font-black text-center text-white truncate w-full">{dj.stage_name}</p>
               </a>
