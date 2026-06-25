@@ -12,6 +12,7 @@ export default function SignupPage() {
   const [role, setRole] = useState<"dj" | "patron">("patron");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [verified, setVerified] = useState(false);
 
   async function handleSignup(e: React.FormEvent) {
     e.preventDefault();
@@ -27,16 +28,36 @@ export default function SignupPage() {
     if (signupError) { setError(signupError.message); setLoading(false); return; }
 
     if (data.user) {
+      // Pre-create the profile row so it exists after email confirmation
       if (role === "dj") {
         await supabase.from("djs").insert({ id: data.user.id, stage_name: displayName });
-        router.push("/dashboard");
       } else {
         await supabase.from("patrons").insert({ id: data.user.id, display_name: displayName });
-        router.push("/patron-dashboard");
       }
+      // If email confirmation required, show verify screen
+      if (!data.session) {
+        setVerified(true);
+        setLoading(false);
+        return;
+      }
+      // If no confirmation required (e.g. already confirmed), redirect
+      router.push(role === "dj" ? "/dashboard" : "/patron-home");
     }
     setLoading(false);
   }
+
+  if (verified) return (
+    <div className="min-h-screen bg-black text-white flex items-center justify-center px-6">
+      <div className="w-full max-w-sm text-center">
+        <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6" style={{ background: "rgba(0,151,167,0.15)" }}>
+          <span className="text-3xl">✉️</span>
+        </div>
+        <h1 className="text-2xl font-black mb-3">Check your email</h1>
+        <p className="text-sm text-gray-500 mb-6">We sent a confirmation link to <span className="text-white font-bold">{email}</span>. Click it to activate your account.</p>
+        <p className="text-xs text-gray-600">Once confirmed, <a href="/signin" className="text-white underline">sign in here</a></p>
+      </div>
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-black text-white flex items-center justify-center px-6">
