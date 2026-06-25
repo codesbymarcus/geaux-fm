@@ -24,7 +24,14 @@ export default function RootLayout({
       lang="en"
       className={`${spaceGrotesk.variable} h-full antialiased`} style={{ fontFamily: "var(--font-space-grotesk), sans-serif" }}
     >
-      <body className="min-h-full flex flex-col"><PlayingToastProvider />{children}</body>
+      <body className="min-h-full flex flex-col"><PlayingToastProvider />{children}<script dangerouslySetInnerHTML={{ __html: `
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('/sw.js');
+        });
+      }
+    ` }} />
+    </body>
     </html>
   );
 }
