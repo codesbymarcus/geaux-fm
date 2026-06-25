@@ -24,7 +24,7 @@ export default function PatronHome() {
         supabase.from("patrons").select("*").eq("id", user.id).single(),
         supabase.from("djs").select("id,stage_name,url_slug,avatar_url,current_venue,now_playing,now_playing_art,is_live").eq("is_live", true).limit(10),
         supabase.from("patron_favorites").select("djs(id,stage_name,url_slug,avatar_url,is_live,now_playing)").eq("patron_id", user.id),
-        supabase.from("song_requests").select("*, djs(stage_name,url_slug)").eq("patron_id", user.id).order("created_at", { ascending: false }).limit(5),
+        supabase.from("song_requests").select("*, djs(stage_name,url_slug)").eq("patron_id", user.id).order("created_at", { ascending: false }).limit(3),
         supabase.from("dj_events").select("*, djs(stage_name,url_slug,avatar_url)").gte("event_date", new Date().toISOString().split("T")[0]).eq("is_public", true).order("event_date", { ascending: true }).limit(10),
       ]);
 
@@ -154,7 +154,7 @@ export default function PatronHome() {
               <div key={req.id} className="flex items-center gap-3 p-3 rounded-2xl" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)" }}>
                 <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-lg" style={{ background: "rgba(0,151,167,0.15)" }}>♪</div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-black text-sm text-white truncate">{req.song_title}</p>
+                  <p className="font-black text-sm truncate" style={{ color: req.status === "declined" ? "#6B7280" : "white", textDecoration: req.status === "declined" ? "line-through" : "none" }}>{req.song_title}</p>
                   <p className="text-xs text-gray-500 truncate">{req.djs?.stage_name}</p>
                 </div>
                 <span className="text-xs font-black px-2 py-1 rounded-full flex-shrink-0"
