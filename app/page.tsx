@@ -157,8 +157,7 @@ export default function LandingPage() {
       {/* Header */}
       <header className="px-6 py-5 flex justify-between items-center max-w-6xl mx-auto w-full">
         <div className="flex items-center gap-2">
-          <div className="w-2 h-2 rounded-full" style={{ background: "#0097A7", animation: "pulse-glow 2s ease-in-out infinite" }} />
-          <span className="text-sm font-black tracking-[0.3em] uppercase text-white">GEAUX</span>
+          <span className="text-sm font-black tracking-[0.3em] uppercase text-white">GEAUX<span style={{ color: "#0097A7" }}>.FM</span></span>
         </div>
         <div className="flex items-center gap-2">
           {authedUser ? (
