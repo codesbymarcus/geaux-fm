@@ -176,7 +176,7 @@ export default function BookingModal({ djId, djName, djSlug, onClose }: {
             </div>
             {error && <p className="text-xs text-red-400 text-center">{error}</p>}
             <div className="rounded-xl p-3" style={{ background: "rgba(0,151,167,0.06)", border: "1px solid rgba(0,151,167,0.15)" }}>
-              <p className="text-xs text-gray-600 text-center">TMD charges a <span className="font-black" style={{ color: BRAND }}>3% booking fee</span> — one of the lowest in the industry.</p>
+              <p className="text-xs text-gray-600 text-center">Geaux charges a <span className="font-black" style={{ color: BRAND }}>3% booking fee</span> — one of the lowest in the industry.</p>
             </div>
             <button onClick={handleSubmit} disabled={submitting}
               className="w-full py-4 rounded-xl font-black tracking-widest text-white text-sm transition disabled:opacity-50"

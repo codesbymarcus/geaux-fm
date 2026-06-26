@@ -68,9 +68,9 @@ export default function SignupPage() {
 
         {/* Logo */}
         <div className="text-center mb-12">
-          <a href="/" className="text-xs font-black tracking-[0.3em] uppercase text-white">T·M·D</a>
+          <a href="/" className="text-xs font-black tracking-[0.3em] uppercase text-white">GEAUX</a>
           <h1 className="text-4xl font-black uppercase tracking-tight mt-6 mb-2">
-            Join <span style={{ color: "#0097A7" }}>TMD.</span>
+            Join <span style={{ color: "#0097A7" }}>GEAUX.</span>
           </h1>
           <p className="text-sm text-gray-600">Create your account</p>
         </div>

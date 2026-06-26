@@ -39,7 +39,7 @@ export default function SigninPage() {
 
         {/* Logo */}
         <div className="text-center mb-12">
-          <a href="/" className="text-xs font-black tracking-[0.3em] uppercase text-white">T·M·D</a>
+          <a href="/" className="text-xs font-black tracking-[0.3em] uppercase text-white">GEAUX</a>
           <h1 className="text-4xl font-black uppercase tracking-tight mt-6 mb-2">
             Welcome <span style={{ color: "#0097A7" }}>Back.</span>
           </h1>

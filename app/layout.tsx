@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "TMD",
+    title: "GEAUX",
   },
   icons: {
     icon: "/icon-192.png",

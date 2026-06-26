@@ -292,8 +292,8 @@ export default function PatronDashboard() {
     }
     const monthName = new Date(parseInt(year), parseInt(month)-1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
     const lines = tippedRequests.map((r: any) => r.song_title + " @ " + (r.djs?.stage_name || "DJ") + " — $" + r.tip_amount).join("%0A");
-    const subject = "TMD Receipt — " + monthName;
-    const body = "Your TMD tip receipt for " + monthName + "%0A%0A" + lines + "%0A%0ATotal: $" + total.toFixed(2) + "%0A%0AThank you for supporting live DJs!";
+    const subject = "Geaux Receipt — " + monthName;
+    const body = "Your Geaux tip receipt for " + monthName + "%0A%0A" + lines + "%0A%0ATotal: $" + total.toFixed(2) + "%0A%0AThank you for supporting live DJs!";
     window.location.href = "mailto:" + user.email + "?subject=" + subject + "&body=" + body;
     setReceiptMessage("Opening your email app...");
     setSendingReceipt(false);
@@ -343,7 +343,7 @@ export default function PatronDashboard() {
       {/* Header */}
       <header className="border-b border-white/5 px-6 py-4 sticky top-0 bg-black z-20">
         <div className="flex justify-between items-center max-w-2xl mx-auto">
-          <a href="/" className="text-xs font-black tracking-[0.3em] uppercase">T·M·D</a>
+          <a href="/" className="text-xs font-black tracking-[0.3em] uppercase">GEAUX</a>
           <a href="/" className="text-xs font-bold text-gray-600 hover:text-white transition">← Home</a>
           <button onClick={handleSignOut} className="text-xs text-gray-600 hover:text-white transition">Sign out</button>
         </div>
@@ -423,7 +423,7 @@ export default function PatronDashboard() {
                 <div className="text-center py-8 px-4">
                   <p className="text-3xl mb-3">🎧</p>
                   <p className="font-black text-white text-sm mb-1">No DJs live right now</p>
-                  <p className="text-xs text-gray-600">Check back later or share TMD with your favorite DJ</p>
+                  <p className="text-xs text-gray-600">Check back later or share Geaux with your favorite DJ</p>
                 </div>
               ) : (
                 <div className="divide-y divide-white/5">
@@ -713,7 +713,7 @@ export default function PatronDashboard() {
             <div className="rounded-2xl p-6 text-center" style={{ background: "linear-gradient(135deg, rgba(250,199,117,0.12) 0%, rgba(0,0,0,0.8) 100%)", border: "1px solid rgba(250,199,117,0.25)" }}>
               <div className="text-4xl mb-3">🎁</div>
               <h2 className="text-xl font-black text-white mb-2">Partying Gifts</h2>
-              <p className="text-xs text-gray-500 leading-relaxed max-w-xs mx-auto">Keep showing love and earn gifts from DJs and TMD. The more you tip and request the more you get back.</p>
+              <p className="text-xs text-gray-500 leading-relaxed max-w-xs mx-auto">Keep showing love and earn gifts from DJs and Geaux. The more you tip and request the more you get back.</p>
             </div>
 
             {/* How it works */}
@@ -723,7 +723,7 @@ export default function PatronDashboard() {
                 {[
                   { icon: "🎵", title: "Request & Tip", desc: "Every request and tip earns you points toward gifts" },
                   { icon: "⭐", title: "Level Up", desc: "Hit REGULAR, VIP, or LEGEND status to unlock bigger gifts" },
-                  { icon: "🎁", title: "Receive Gifts", desc: "DJs and TMD send you real gifts — drinks, gift cards, venue entry and more" },
+                  { icon: "🎁", title: "Receive Gifts", desc: "DJs and Geaux send you real gifts — drinks, gift cards, venue entry and more" },
                   { icon: "📱", title: "Redeem", desc: "Show your QR code at the venue or redeem digitally right here" },
                 ].map((s, i) => (
                   <div key={i} className="flex items-start gap-4 px-5 py-4">
@@ -763,10 +763,10 @@ export default function PatronDashboard() {
               <p className="text-xs uppercase tracking-widest text-gray-600 px-5 pt-5 pb-3">Gift Tiers</p>
               <div className="divide-y divide-white/5">
                 {[
-                  { tier: "NEWCOMER", emoji: "🌱", color: "#6B7280", gifts: ["Welcome message from DJ", "TMD profile badge"], req: "0+ requests" },
+                  { tier: "NEWCOMER", emoji: "🌱", color: "#6B7280", gifts: ["Welcome message from DJ", "Geaux profile badge"], req: "0+ requests" },
                   { tier: "REGULAR", emoji: "⭐", color: "#0097A7", gifts: ["Free drink voucher", "Priority request queue"], req: "5+ requests" },
                   { tier: "VIP", emoji: "💜", color: "#C084FC", gifts: ["Venue entry voucher", "Gas gift card", "DoorDash credit", "DJ shoutout"], req: "20+ requests" },
-                  { tier: "LEGEND", emoji: "👑", color: "#FFD700", gifts: ["Visa gift card", "Meet the DJ", "TMD merch", "Free venue table", "Unlimited priority requests"], req: "50+ requests" },
+                  { tier: "LEGEND", emoji: "👑", color: "#FFD700", gifts: ["Visa gift card", "Meet the DJ", "Geaux merch", "Free venue table", "Unlimited priority requests"], req: "50+ requests" },
                 ].map((t, i) => (
                   <div key={i} className="px-5 py-4" style={{ opacity: totalCount >= parseInt(t.req) ? 1 : 0.5 }}>
                     <div className="flex items-center justify-between mb-2">

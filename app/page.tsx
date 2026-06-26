@@ -158,7 +158,7 @@ export default function LandingPage() {
       <header className="px-6 py-5 flex justify-between items-center max-w-6xl mx-auto w-full">
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full" style={{ background: "#0097A7", animation: "pulse-glow 2s ease-in-out infinite" }} />
-          <span className="text-sm font-black tracking-[0.3em] uppercase text-white">GO DJ</span>
+          <span className="text-sm font-black tracking-[0.3em] uppercase text-white">GEAUX</span>
         </div>
         <div className="flex items-center gap-2">
           {authedUser ? (
@@ -416,7 +416,7 @@ export default function LandingPage() {
       <footer className="border-t border-white/5 px-6 py-6">
         <div className="max-w-6xl mx-auto flex justify-between items-center">
           <span className="text-xs font-black tracking-[0.3em] uppercase text-gray-600">That&apos;s My DJ</span>
-          <span className="text-xs text-gray-700">© 2026 TMD · Beta</span>
+          <span className="text-xs text-gray-700">© 2026 Geaux · Beta</span>
         </div>
       </footer>
 
