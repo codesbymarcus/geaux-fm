@@ -386,7 +386,7 @@ export default function DJProfilePage() {
           </div>
         )}
         <div className="mt-6 text-center">
-          <a href="/" className="text-xs font-black tracking-widest uppercase text-gray-800 hover:text-gray-600 transition">Geaux</a>
+          <a href="/" className="text-xs font-black tracking-widest uppercase hover:opacity-70 transition">Geaux<span style={{ color: "#0097A7" }}>.fm</span></a>
         </div>
       </div>
 
