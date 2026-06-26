@@ -185,8 +185,7 @@ export default function LandingPage() {
 
 
             <h1 className="text-6xl sm:text-8xl font-black tracking-tight leading-none mb-6 uppercase">
-              That&apos;s<br />
-              <span style={{ color: "#0097A7" }} className="text-glow">My DJ.</span>
+              <span style={{ color: "#0097A7" }} className="text-glow">GEAUX.</span>
             </h1>
 
             <p className="text-lg sm:text-xl text-gray-400 font-medium max-w-lg leading-relaxed">
@@ -415,7 +414,7 @@ export default function LandingPage() {
 
       <footer className="border-t border-white/5 px-6 py-6">
         <div className="max-w-6xl mx-auto flex justify-between items-center">
-          <span className="text-xs font-black tracking-[0.3em] uppercase text-gray-600">That&apos;s My DJ</span>
+          <span className="text-xs font-black tracking-[0.3em] uppercase text-gray-600">Geaux</span>
           <span className="text-xs text-gray-700">© 2026 Geaux · Beta</span>
         </div>
       </footer>

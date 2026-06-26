@@ -386,7 +386,7 @@ export default function DJProfilePage() {
           </div>
         )}
         <div className="mt-6 text-center">
-          <a href="/" className="text-xs font-black tracking-widest uppercase text-gray-800 hover:text-gray-600 transition">That&apos;s My DJ</a>
+          <a href="/" className="text-xs font-black tracking-widest uppercase text-gray-800 hover:text-gray-600 transition">Geaux</a>
         </div>
       </div>
 

@@ -10,23 +10,23 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "That's My DJ — Request Songs & Tip Your DJ Live",
+  title: "Geaux — Request Songs & Tip Your DJ Live",
   description: "Request songs and tip your DJ in real time. Find live DJs near you, send requests, and keep the party going all night.",
   keywords: ["DJ", "song request", "tip your DJ", "live DJ", "nightlife", "music request app"],
-  authors: [{ name: "That's My DJ" }],
-  creator: "That's My DJ",
+  authors: [{ name: "Geaux" }],
+  creator: "Geaux",
   metadataBase: new URL("https://thats-my-dj.vercel.app"),
   openGraph: {
-    title: "That's My DJ — Request Songs & Tip Your DJ Live",
+    title: "Geaux — Request Songs & Tip Your DJ Live",
     description: "Request songs and tip your DJ in real time. Find live DJs near you, send requests, and keep the party going all night.",
     url: "https://thats-my-dj.vercel.app",
-    siteName: "That's My DJ",
+    siteName: "Geaux",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "That's My DJ — Request Songs & Tip Your DJ Live",
+        alt: "Geaux — Request Songs & Tip Your DJ Live",
       },
     ],
     locale: "en_US",
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "That's My DJ — Request Songs & Tip Your DJ Live",
+    title: "Geaux — Request Songs & Tip Your DJ Live",
     description: "Request songs and tip your DJ in real time. Find live DJs near you, send requests, and keep the party going all night.",
     images: ["/og-image.png"],
   },
