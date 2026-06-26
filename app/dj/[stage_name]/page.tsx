@@ -227,7 +227,7 @@ export default function DJProfilePage() {
       `}</style>
 
       <header className="px-6 py-4 flex justify-center items-center relative">
-        <a href="/" className="text-xs font-black tracking-[0.3em] uppercase text-white">GEAUX.</a>
+        <a href="/" className="text-xs font-black tracking-[0.3em] uppercase text-white">GEAUX</a>
         <div className="absolute right-6 top-1/2 -translate-y-1/2">
           <button onClick={() => setMenuOpen(o => !o)} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/5 transition text-gray-500">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
