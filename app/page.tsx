@@ -413,7 +413,7 @@ export default function LandingPage() {
 
       <footer className="border-t border-white/5 px-6 py-6">
         <div className="max-w-6xl mx-auto flex justify-between items-center">
-          <span className="text-xs font-black tracking-[0.3em] uppercase text-gray-600">Geaux</span>
+          <span className="text-xs font-black tracking-[0.3em] uppercase text-gray-600">Geaux<span style={{ color: "#0097A7" }}>.fm</span></span>
           <span className="text-xs text-gray-700">© 2026 Geaux · Beta</span>
         </div>
       </footer>
