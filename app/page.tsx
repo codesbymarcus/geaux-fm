@@ -184,7 +184,7 @@ export default function LandingPage() {
 
 
             <h1 className="text-6xl sm:text-8xl font-black tracking-tight leading-none mb-6 uppercase">
-              <span style={{ color: "#0097A7" }} className="text-glow">GEAUX.</span>
+              <span style={{ color: "white", letterSpacing: "0.25em" }}>G E A U X</span>
             </h1>
 
             <p className="text-lg sm:text-xl text-gray-400 font-medium max-w-lg leading-relaxed">
