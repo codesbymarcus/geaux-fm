@@ -166,7 +166,7 @@ export default function LandingPage() {
                 <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
                 <polyline points="9 22 9 12 15 12 15 22"/>
               </svg>
-              <span className="text-xs font-black" style={{ color: "white" }}>{userRole === "dj" ? "Dash" : "Home"}</span>
+              <span className="text-xs font-black" style={{ color: "white" }}>"Portal"</span>
             </Link>
           ) : (
             <>
@@ -184,7 +184,7 @@ export default function LandingPage() {
 
 
             <h1 className="text-6xl sm:text-8xl font-black tracking-tight leading-none mb-6 uppercase">
-              <span style={{ color: "white", letterSpacing: "0.25em" }}>G E A U X.</span>
+              <span style={{ color: "white", letterSpacing: "0.15em" }}>G E A U X.</span>
             </h1>
 
             <p className="text-lg sm:text-xl text-gray-400 font-medium max-w-lg leading-relaxed">
