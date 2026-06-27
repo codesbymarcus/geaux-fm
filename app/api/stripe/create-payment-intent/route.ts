@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
     const returnUrl = origin + "/dj/" + (djSlug || dj.url_slug) + "?payment=success&session_id={CHECKOUT_SESSION_ID}";
 
     const sessionParams: any = {
-      ui_mode: "embedded_page",
+      ui_mode: "embedded",
       mode: "payment",
 
 
