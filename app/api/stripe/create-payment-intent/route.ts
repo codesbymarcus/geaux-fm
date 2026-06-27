@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
     const djAmount = amount - platformFee;
     const hasStripe = !!(dj.stripe_account_id && dj.stripe_onboarding_complete);
 
-    const origin = request.headers.get("origin") || "https://thats-my-dj.vercel.app";
+    const origin = request.headers.get("origin") || "https://geaux.fm";
     const returnUrl = origin + "/dj/" + (djSlug || dj.url_slug) + "?payment=success&session_id={CHECKOUT_SESSION_ID}";
 
     const sessionParams: any = {

@@ -15,11 +15,11 @@ export const metadata: Metadata = {
   keywords: ["DJ", "song request", "tip your DJ", "live DJ", "nightlife", "music request app"],
   authors: [{ name: "Geaux" }],
   creator: "Geaux",
-  metadataBase: new URL("https://thats-my-dj.vercel.app"),
+  metadataBase: new URL("https://geaux.fm"),
   openGraph: {
     title: "Geaux — Request Songs & Tip Your DJ Live",
     description: "Request songs and tip your DJ in real time. Find live DJs near you, send requests, and keep the party going all night.",
-    url: "https://thats-my-dj.vercel.app",
+    url: "https://geaux.fm",
     siteName: "Geaux",
     images: [
       {

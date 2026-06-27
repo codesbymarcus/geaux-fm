@@ -1377,7 +1377,7 @@ export default function DashboardPage() {
               <p className="text-xs text-gray-600 mb-4">Display at your gig — patrons scan to request songs and tip you.</p>
               <div className="flex flex-col sm:flex-row items-center gap-6">
                 <div className="bg-white p-4 rounded-2xl flex-shrink-0">
-                  <QRCodeSVG value={"https://thats-my-dj.vercel.app/dj/" + urlSlug} size={140} bgColor="#ffffff" fgColor="#000000" level="H" />
+                  <QRCodeSVG value={"https://geaux.fm/dj/" + urlSlug} size={140} bgColor="#ffffff" fgColor="#000000" level="H" />
                 </div>
                 <div className="space-y-3 w-full">
                   <div>
@@ -1386,7 +1386,7 @@ export default function DashboardPage() {
                   </div>
                   <div className="flex gap-2">
                     <button
-                      onClick={() => { navigator.clipboard.writeText("https://thats-my-dj.vercel.app/dj/" + urlSlug); setSaveMessage("Link copied!"); setTimeout(() => setSaveMessage(""), 2000); }}
+                      onClick={() => { navigator.clipboard.writeText("https://geaux.fm/dj/" + urlSlug); setSaveMessage("Link copied!"); setTimeout(() => setSaveMessage(""), 2000); }}
                       className="flex-1 py-2.5 rounded-xl text-xs font-black tracking-wider uppercase text-white transition"
                       style={{ background: BRAND }}
                     >
@@ -1464,7 +1464,7 @@ export default function DashboardPage() {
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black" onClick={() => setShowQRFullscreen(false)}>
           <p className="text-xs uppercase tracking-widest text-gray-600 mb-8">Scan to request a song or tip</p>
           <div className="bg-white p-6 rounded-2xl mb-8">
-            <QRCodeSVG value={"https://thats-my-dj.vercel.app/dj/" + urlSlug} size={240} bgColor="#ffffff" fgColor="#000000" level="H" />
+            <QRCodeSVG value={"https://geaux.fm/dj/" + urlSlug} size={240} bgColor="#ffffff" fgColor="#000000" level="H" />
           </div>
           <p className="text-xl font-black mb-1">{stageName}</p>
           <p className="text-sm text-gray-600 mb-12">godj.app/dj/{urlSlug}</p>

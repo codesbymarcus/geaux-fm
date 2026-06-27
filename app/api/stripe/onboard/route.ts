@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const baseUrl = returnUrl || "https://thats-my-dj.vercel.app";
+    const baseUrl = returnUrl || "https://geaux.fm";
     const accountLink = await stripe.accountLinks.create({
       account: accountId,
       refresh_url: baseUrl + "/dashboard?stripe=refresh",
