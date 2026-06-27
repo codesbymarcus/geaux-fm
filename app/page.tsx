@@ -352,7 +352,7 @@ export default function LandingPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
               {[
                 { num: "01", title: "Find Your DJ", desc: "Scan the QR code at the venue or search by DJ name, venue, or city." },
-                { num: "02", title: "Request a Song", desc: "Tell the DJ what you want to hear. Add a tip to move your request up." },
+                { num: "02", title: "Request a Song", desc: "Add a tip to support the DJ." },
                 { num: "03", title: "Keep the Party Going", desc: "Tip the DJ directly. Every dollar goes to keeping the vibe alive." },
               ].map((step) => (
                 <div key={step.num}>
