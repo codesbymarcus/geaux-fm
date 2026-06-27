@@ -4,7 +4,7 @@ import { supabase } from "../../lib/supabase";
 import { loadStripe } from "@stripe/stripe-js";
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
 
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "pk_test_51TfS70RwWJNCIG1xdXytjicYqJArCrMUNBWI0L1YMjF8VzxuAqUxBzz5pyBgXT32yI2UqctPuoYRbVR3A1AweaYi00G6fUswkF");
+const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 const BRAND = "#0097A7";
 const TIP_OPTIONS = [2, 5, 10, 20];
 
