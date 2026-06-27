@@ -396,8 +396,9 @@ export default function LandingPage() {
                 Get paid<br />
                 <span style={{ color: "#0097A7" }}>to do what<br />you love.</span>
               </h2>
+              <p className="text-xs font-black uppercase tracking-[0.3em] text-gray-600 mb-3">For DJs</p>
               <p className="text-sm text-gray-500 max-w-sm leading-relaxed">
-                Accept tips directly from your crowd. No middleman. Set up in 5 minutes, get paid to your bank on a rolling schedule.
+                Interact with the crowd and do what you love. Accept song requests directly from your crowd as well as tips. Set up in 5 minutes.
               </p>
             </div>
             <Link
