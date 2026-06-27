@@ -41,6 +41,7 @@ export async function POST(request: NextRequest) {
     const sessionParams: any = {
       ui_mode: "embedded_page",
       mode: "payment",
+      payment_method_types: ["card", "apple_pay", "google_pay", "link"],
 
       line_items: [{
         price_data: {
