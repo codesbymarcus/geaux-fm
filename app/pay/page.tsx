@@ -32,7 +32,7 @@ function CheckoutForm({ amount, djName, djSlug, onCancel }: {
 
   return (
     <div className="space-y-5">
-      <PaymentElement options={{ layout: "tabs" }} />
+      <PaymentElement options={{ layout: "tabs", wallets: { applePay: "always", googlePay: "always" } }} />
       {error && <p className="text-red-400 text-sm">{error}</p>}
       <button onClick={handlePay} disabled={processing}
         className="w-full py-4 rounded-2xl font-black tracking-widest text-white text-sm transition disabled:opacity-50"
