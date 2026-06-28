@@ -151,7 +151,7 @@ export default function DashboardPage() {
         if (dj.latitude && dj.longitude) { setLatitude(dj.latitude); setLongitude(dj.longitude); setGeoStatus("granted"); }
 
         try {
-          const res = await fetch("/api/stripe/account-status?djId=" + dj.id);
+          const res = await fetch("/api/stripe/account-status?djId=" + dj.id, { redirect: "follow" });
           if (res.ok) { const status = await res.json(); setStripeStatus(status); }
         } catch {}
 
