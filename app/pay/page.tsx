@@ -73,12 +73,17 @@ function PayPage() {
     })
       .then(r => r.json())
       .then(data => {
+        console.log("Payment intent response:", data);
         if (data.clientSecret) setClientSecret(data.clientSecret);
-        else setError(data.error || "Could not start payment");
+        else setError("API error: " + (data.error || "No client secret returned"));
         setLoading(false);
         setTimeout(() => setVisible(true), 50);
       })
-      .catch(() => { setError("Could not connect"); setLoading(false); });
+      .catch(err => { 
+        console.error("Fetch error:", err);
+        setError("Could not connect: " + err.message); 
+        setLoading(false); 
+      });
   }, []);
 
   const goBack = () => router.push("/dj/" + djSlug);
