@@ -45,27 +45,17 @@ export default function TipModal({ djId, djName, djSlug, onClose }: {
 
   const finalAmount = customAmount ? parseInt(customAmount) : amount;
 
-  const handleProceed = async () => {
+  const handleProceed = () => {
     if (!finalAmount || finalAmount < 1) return;
-    setLoading(true);
-    setError("");
-    try {
-      const res = await fetch("/api/stripe/create-payment-intent", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ djId, djSlug, amount: finalAmount * 100 }),
-      });
-      const data = await res.json();
-      if (data.clientSecret) {
-        setClientSecret(data.clientSecret);
-        setStep("payment");
-      } else {
-        setError(data.error || "Could not start payment");
-      }
-    } catch {
-      setError("Could not connect to payment service");
-    }
-    setLoading(false);
+    const params = new URLSearchParams({
+      djId,
+      djSlug: djSlug || "",
+      djName,
+      amount: String(finalAmount),
+      song: "", artist: "", patronId: "",
+    });
+    onClose();
+    router.push("/pay?" + params.toString());
   };
 
   const handleClose = () => {
