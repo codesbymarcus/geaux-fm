@@ -143,9 +143,6 @@ function PayPage() {
             stripe={stripePromise}
             options={{
               clientSecret,
-              mode: "payment",
-              amount: amount * 100,
-              currency: "usd",
               appearance: {
                 theme: "night",
                 variables: {
