@@ -54,7 +54,7 @@ export default function TipModal({ djId, djName, djSlug, onClose }: {
       amount: String(finalAmount),
       song: "", artist: "", patronId: "",
     });
-    onClose();
+    if (onClose) onClose();
     router.push("/pay?" + params.toString());
   };
 
