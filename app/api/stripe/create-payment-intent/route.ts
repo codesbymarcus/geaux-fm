@@ -41,11 +41,13 @@ export async function POST(request: NextRequest) {
         amount, currency: "usd",
         application_fee_amount: platformFee,
         transfer_data: { destination: dj.stripe_account_id },
+        automatic_payment_methods: { enabled: true },
         metadata: { djId, djName: dj.stage_name || "DJ", hasPendingTransfer: "false", songTitle: songTitle || "", artist: artist || "", comment: comment || "", patronId: patronId || "" },
       });
     } else {
       paymentIntent = await stripe.paymentIntents.create({
         amount, currency: "usd",
+        automatic_payment_methods: { enabled: true },
         metadata: { djId, djName: dj.stage_name || "DJ", hasPendingTransfer: "true", djAmount: djAmount.toString(), songTitle: songTitle || "", artist: artist || "", comment: comment || "", patronId: patronId || "" },
       });
     }
