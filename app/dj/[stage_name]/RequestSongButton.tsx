@@ -163,7 +163,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
 
   const reset = () => {
     setStep("search"); setQuery(""); setResults([]); setSelectedTrack(null);
-    setTipAmount(0); setCustomTip(""); setClientSecret(""); setSubmitting(false); setError("");
+    setTipAmount(0); setCustomTip(""); setSubmitting(false); setError("");
     setPatronName(""); setMessage(""); setSkippedTip(false); setTipAmount(-1); setEditingSong(false);
   };
 
