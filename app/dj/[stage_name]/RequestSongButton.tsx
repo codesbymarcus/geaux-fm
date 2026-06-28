@@ -343,13 +343,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
         </div>
       )}
 
-      {/* Payment step */}
-      >
-          <EmbeddedCheckoutProvider stripe={stripePromise} options={{ clientSecret }}>
-            <EmbeddedCheckout />
-          </EmbeddedCheckoutProvider>
-        </SlideUpSheet>
-      )}
+
 
       {/* Success step */}
       {step === "success" && (
