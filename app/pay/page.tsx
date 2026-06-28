@@ -1,0 +1,158 @@
+"use client";
+import { useState, useEffect, Suspense } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import { loadStripe } from "@stripe/stripe-js";
+import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js";
+
+const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
+const BRAND = "#0097A7";
+
+function CheckoutForm({ amount, djName, djSlug, onCancel }: {
+  amount: number; djName: string; djSlug: string; onCancel: () => void;
+}) {
+  const stripe = useStripe();
+  const elements = useElements();
+  const router = useRouter();
+  const [processing, setProcessing] = useState(false);
+  const [error, setError] = useState("");
+
+  const handlePay = async () => {
+    if (!stripe || !elements) return;
+    setProcessing(true);
+    const { error: submitError } = await elements.submit();
+    if (submitError) { setError(submitError.message || "Payment failed"); setProcessing(false); return; }
+    const { error: confirmError } = await stripe.confirmPayment({
+      elements,
+      confirmParams: { return_url: window.location.origin + "/dj/" + djSlug + "?payment=success" },
+      redirect: "if_required",
+    });
+    if (confirmError) { setError(confirmError.message || "Payment failed"); setProcessing(false); }
+    else { router.push("/dj/" + djSlug + "?payment=success"); }
+  };
+
+  return (
+    <div className="space-y-5">
+      <PaymentElement options={{ layout: "tabs" }} />
+      {error && <p className="text-red-400 text-sm">{error}</p>}
+      <button onClick={handlePay} disabled={processing}
+        className="w-full py-4 rounded-2xl font-black tracking-widest text-white text-sm transition disabled:opacity-50"
+        style={{ background: processing ? "rgba(0,151,167,0.5)" : BRAND }}>
+        {processing ? "PROCESSING..." : "TIP $" + amount}
+      </button>
+      <button onClick={onCancel}
+        className="w-full py-3 text-xs font-black tracking-widest uppercase text-gray-600 transition hover:text-white">
+        Cancel
+      </button>
+    </div>
+  );
+}
+
+function PayPage() {
+  const params = useSearchParams();
+  const router = useRouter();
+  const djId = params.get("djId") || "";
+  const djName = params.get("djName") || "DJ";
+  const djSlug = params.get("djSlug") || "";
+  const songTitle = params.get("song") || "";
+  const artist = params.get("artist") || "";
+  const amount = parseInt(params.get("amount") || "0");
+  const comment = params.get("comment") || "";
+  const patronId = params.get("patronId") || "";
+
+  const [clientSecret, setClientSecret] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (!djId || !amount) { setError("Missing payment info"); setLoading(false); return; }
+    fetch("/api/stripe/create-payment-intent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ djId, djSlug, amount: amount * 100, songTitle, artist, comment, patronId }),
+    })
+      .then(r => r.json())
+      .then(data => {
+        if (data.clientSecret) setClientSecret(data.clientSecret);
+        else setError(data.error || "Could not start payment");
+        setLoading(false);
+        setTimeout(() => setVisible(true), 50);
+      })
+      .catch(() => { setError("Could not connect"); setLoading(false); });
+  }, []);
+
+  const goBack = () => router.push("/dj/" + djSlug);
+
+  return (
+    <div className="min-h-screen bg-black flex flex-col" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
+      {/* Header */}
+      <div className="flex items-center justify-between px-5 pt-14 pb-4 border-b border-white/5">
+        <button onClick={goBack} className="text-gray-600 hover:text-white transition">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+        <p className="text-xs font-black uppercase tracking-widest text-gray-600">GEAUX.FM</p>
+        <div style={{ width: 20 }} />
+      </div>
+
+      {/* Content */}
+      <div
+        className="flex-1 flex flex-col max-w-md mx-auto w-full px-5 pt-8"
+        style={{ transform: visible ? "translateY(0)" : "translateY(20px)", opacity: visible ? 1 : 0, transition: "all 0.4s ease" }}>
+
+        {/* Song + Amount info */}
+        <div className="mb-8">
+          <p className="text-xs uppercase tracking-widest mb-2" style={{ color: BRAND }}>♪ Song Request + Tip</p>
+          {songTitle && <p className="font-black text-white text-2xl mb-1">{songTitle}</p>}
+          {artist && <p className="text-sm text-gray-500 mb-4">{artist}</p>}
+          <div className="flex items-center justify-between p-4 rounded-2xl" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
+            <p className="text-sm text-gray-500">Tip to <span className="text-white font-black">{djName}</span></p>
+            <p className="font-black text-white text-2xl">${amount}</p>
+          </div>
+        </div>
+
+        {/* Payment */}
+        {loading && (
+          <div className="flex items-center justify-center py-12">
+            <div className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: BRAND, borderTopColor: "transparent" }} />
+          </div>
+        )}
+        {error && <p className="text-red-400 text-sm text-center py-8">{error}</p>}
+        {clientSecret && (
+          <Elements
+            key={clientSecret}
+            stripe={stripePromise}
+            options={{
+              clientSecret,
+              appearance: {
+                theme: "night",
+                variables: {
+                  colorPrimary: BRAND,
+                  colorBackground: "#0a0a0a",
+                  colorText: "#ffffff",
+                  colorTextSecondary: "#9CA3AF",
+                  borderRadius: "12px",
+                  fontFamily: "Space Grotesk, sans-serif",
+                }
+              }
+            }}>
+            <CheckoutForm amount={amount} djName={djName} djSlug={djSlug} onCancel={goBack} />
+          </Elements>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function PayPageWrapper() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-black flex items-center justify-center">
+        <div className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: "#0097A7", borderTopColor: "transparent" }} />
+      </div>
+    }>
+      <PayPage />
+    </Suspense>
+  );
+}

@@ -1,10 +1,8 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
 import { supabase } from "../../lib/supabase";
-import { loadStripe } from "@stripe/stripe-js";
-import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
+import { useRouter } from "next/navigation";
 
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 const BRAND = "#0097A7";
 const TIP_OPTIONS = [2, 5, 10, 20];
 
@@ -57,6 +55,7 @@ function SlideUpSheet({ children, onClose }: { children: React.ReactNode; onClos
 }
 
 export default function RequestSongButton({ djId, djName, djSlug }: { djId: string; djName: string; djSlug: string }) {
+  const router = useRouter();
   if (typeof document !== "undefined" && !document.getElementById("tmdpulse-keyframes")) {
     const s = document.createElement("style");
     s.id = "tmdpulse-keyframes";
@@ -70,7 +69,6 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
   const [selectedTrack, setSelectedTrack] = useState<SpotifyTrack | null>(null);
   const [tipAmount, setTipAmount] = useState(-1);
   const [customTip, setCustomTip] = useState("");
-  const [clientSecret, setClientSecret] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [patronName, setPatronName] = useState("");
@@ -161,16 +159,18 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
 
   const startStripePayment = async (amount: number) => {
     setSubmitting(true);
-    try {
-      const res = await fetch("/api/stripe/create-payment-intent", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ djId, amount: Math.round(amount * 100), songTitle: selectedTrack?.name || query, artist: selectedTrack?.artists?.[0]?.name || null }),
-      });
-      const data = await res.json();
-      if (data.clientSecret) { setSubmitting(false); setClientSecret(data.clientSecret); setStep("payment"); return; }
-      else { setError(data.error || "Payment failed"); }
-    } catch { setError("Could not connect to payment service"); }
+    const song = selectedTrack?.name || query;
+    const artist = selectedTrack?.artists?.[0]?.name || "";
+    const { data: { user } } = await supabase.auth.getUser();
+    const params = new URLSearchParams({
+      djId, djSlug, djName,
+      amount: String(amount),
+      song: song || "",
+      artist: artist || "",
+      patronId: user?.id || "",
+    });
     setSubmitting(false);
+    router.push("/pay?" + params.toString());
   };
 
   const handleTip = async (amount: number) => {
@@ -344,8 +344,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
       )}
 
       {/* Payment step */}
-      {step === "payment" && clientSecret && (
-        <SlideUpSheet onClose={() => setStep("tip")}>
+      >
           <EmbeddedCheckoutProvider stripe={stripePromise} options={{ clientSecret }}>
             <EmbeddedCheckout />
           </EmbeddedCheckoutProvider>
