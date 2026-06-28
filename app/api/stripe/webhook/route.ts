@@ -57,12 +57,15 @@ export async function POST(request: NextRequest) {
 
         if (djId) {
           // Log tip to tips table
+          const platformFee = Math.round(pi.amount * 0.1);
           await supabase.from("tips").insert({
             dj_id: djId,
             amount: pi.amount,
-            currency: pi.currency,
+            platform_fee: platformFee,
+            dj_payout: pi.amount - platformFee,
             stripe_payment_intent_id: pi.id,
             status: "succeeded",
+            patron_id: pi.metadata?.patronId || null,
           });
 
           // If DJ had no Stripe account, log pending transfer
