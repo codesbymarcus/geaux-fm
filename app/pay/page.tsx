@@ -65,7 +65,7 @@ function PayPage() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    if (!djId || !amount) { setError("Missing payment info"); setLoading(false); return; }
+    if (!djId || !amount) { setError("Missing payment info: djId=" + djId + " amount=" + amount); setLoading(false); return; }
     fetch("/api/stripe/create-payment-intent", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -118,7 +118,7 @@ function PayPage() {
             <div className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: BRAND, borderTopColor: "transparent" }} />
           </div>
         )}
-        {error && <p className="text-red-400 text-sm text-center py-8">{error}</p>}
+        {error && <div className="p-4 rounded-xl bg-red-900/30 border border-red-500/30"><p className="text-red-400 text-sm text-center">{error}</p></div>}
         {clientSecret && (
           <Elements
             key={clientSecret}
