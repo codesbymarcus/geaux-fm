@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
             platform_fee: platformFee,
             dj_payout: pi.amount - platformFee,
             stripe_payment_intent_id: pi.id,
-            status: "succeeded",
+            status: "completed",
             patron_id: pi.metadata?.patronId || null,
           });
 
