@@ -1,7 +1,7 @@
 "use client";
+import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { loadStripe } from "@stripe/stripe-js";
-import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 const BRAND = "#0097A7";
@@ -38,6 +38,7 @@ export default function TipModal({ djId, djName, djSlug, onClose }: {
   const [amount, setAmount] = useState(10);
   const [customAmount, setCustomAmount] = useState("");
   const [clientSecret, setClientSecret] = useState("");
+  const router = useRouter();
   const [step, setStep] = useState<"amount" | "payment" | "success">("amount");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -166,13 +167,7 @@ export default function TipModal({ djId, djName, djSlug, onClose }: {
           </div>
         )}
 
-        {step === "payment" && clientSecret && (
-          <SlideUpSheet onClose={handleClose}>
-            <EmbeddedCheckoutProvider stripe={stripePromise} options={{ clientSecret }}>
-              <EmbeddedCheckout />
-            </EmbeddedCheckoutProvider>
-          </SlideUpSheet>
-        )}
+        
 
         {step === "success" && (
           <div className="text-center py-4">
