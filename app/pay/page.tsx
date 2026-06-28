@@ -49,7 +49,7 @@ function CheckoutForm({ amount, djName, djSlug, onCancel }: {
     <div className="space-y-5">
       <ExpressCheckoutElement
         onConfirm={handleExpressCheckout}
-        options={{ buttonHeight: 50 }}
+        options={{ buttonHeight: 50, paymentMethods: { applePay: "always", googlePay: "always", link: "never", amazonPay: "never" } }}
       />
       <div className="flex items-center gap-3 my-2">
         <div className="flex-1 h-px bg-white/10" />
