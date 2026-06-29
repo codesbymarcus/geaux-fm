@@ -855,7 +855,11 @@ export default function DashboardPage() {
                   </div>
                   <p className="text-xs text-gray-600 mb-4">Tips payout to your bank on a rolling schedule. You can also request an instant payout from Stripe.</p>
                   <button
-                    onClick={() => window.open("https://dashboard.stripe.com/express/login", "_blank")}
+                    onClick={async () => {
+                      const res = await fetch("/api/stripe/express-login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ djId }) });
+                      const data = await res.json();
+                      if (data.url) window.open(data.url, "_blank");
+                    }}
                     className="w-full py-4 rounded-xl font-black text-white text-sm tracking-widest uppercase transition hover:opacity-90"
                     style={{ background: BRAND }}
                   >
