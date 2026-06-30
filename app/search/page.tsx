@@ -27,8 +27,8 @@ export default function SearchPage() {
       let q = supabase.from("djs").select("id,stage_name,url_slug,avatar_url,current_venue,now_playing,is_live,genres");
       if (filter === "live") q = q.eq("is_live", true);
       const { data } = await q.or(
-        "stage_name.ilike.%" + query + "%,current_venue.ilike.%" + query + "%"
-      ).limit(20);
+        "stage_name.ilike.%" + query + "%,current_venue.ilike.%" + query + "%,url_slug.ilike.%" + query + "%"
+      ).limit(50);
       setResults(data || []);
       setLoading(false);
     }, 200);
@@ -74,7 +74,7 @@ export default function SearchPage() {
       <div className="px-5">
         {!query.trim() && featured.length > 0 && (
           <p className="text-xs font-black uppercase tracking-widest text-gray-600 mb-3">
-            {filter === "live" ? "Live Right Now" : "Live DJs"}
+            {filter === "live" ? "Live Right Now" : "All DJs"}
           </p>
         )}
         {loading && (
