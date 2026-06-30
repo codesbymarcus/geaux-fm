@@ -33,6 +33,7 @@ export default function LandingPage() {
   const [query, setQuery] = useState("");
   const [authedUser, setAuthedUser] = useState<any>(null);
   const [userRole, setUserRole] = useState<"dj" | "patron" | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
   const [results, setResults] = useState<SearchResult[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
   const [searching, setSearching] = useState(false);
@@ -44,12 +45,13 @@ export default function LandingPage() {
 
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data: { user } }) => {
-      if (!user) return;
+      if (!user) { setAuthLoading(false); return; }
       setAuthedUser(user);
       const { data: dj } = await supabase.from("djs").select("id").eq("id", user.id).single();
-      if (dj) { setUserRole("dj"); return; }
+      if (dj) { setUserRole("dj"); setAuthLoading(false); return; }
       const { data: patron } = await supabase.from("patrons").select("id").eq("id", user.id).single();
       if (patron) setUserRole("patron");
+      setAuthLoading(false);
     });
   }, []);
 
@@ -160,7 +162,7 @@ export default function LandingPage() {
           <span className="text-xs font-black tracking-[0.3em] uppercase text-gray-600">GEAUX<span style={{ color: "#0097A7" }}>.FM</span></span>
         </div>
         <div className="flex items-center gap-2">
-          {authedUser ? (
+          {authLoading ? null : authedUser ? (
             <div className="flex items-center gap-4">
               {userRole !== "dj" && <Link href="/patron-home" className="text-xs font-black tracking-widest uppercase transition hover:opacity-70" style={{ color: "white" }}>Home</Link>}
               <Link href={userRole === "dj" ? "/dashboard" : "/patron-dashboard"} className="text-xs font-black tracking-widest uppercase transition hover:opacity-70" style={{ color: "white" }}>Portal</Link>
