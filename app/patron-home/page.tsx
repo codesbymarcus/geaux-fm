@@ -56,7 +56,7 @@ export default function PatronHome() {
           <p className="text-2xl font-black">{displayName}</p>
         </div>
         <div className="flex items-center gap-3">
-          <a href="/patron-dashboard" className="text-xs font-black uppercase tracking-widest px-3 py-2 rounded-xl" style={{ background: "rgba(255,255,255,0.06)", color: "#9CA3AF" }}>Portal</a>
+          <a href="/patron-dashboard" className="text-xs font-black uppercase tracking-widest transition hover:opacity-70" style={{ color: "#9CA3AF" }}>My Portal</a>
           <a href="/" className="text-xs font-black uppercase tracking-widest" style={{ color: BRAND }}>GEAUX</a>
         </div>
       </div>
