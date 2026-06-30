@@ -273,7 +273,7 @@ export default function LandingPage() {
               </div>
             ) : (
               <div className="rounded-2xl p-5" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)" }}>
-                <p className="text-sm font-bold mb-1">Find your DJ</p>
+                <p className="text-sm font-bold mb-1">No DJs nearby — find yours</p>
                 <p className="text-xs text-gray-500 mb-4">Search by name, venue, or city</p>
                 <div className="relative">
                   <div className="flex items-center rounded-xl overflow-hidden" style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)" }}>
