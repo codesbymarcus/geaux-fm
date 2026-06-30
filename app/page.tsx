@@ -105,7 +105,6 @@ export default function LandingPage() {
       const { data } = await supabase
         .from("djs")
         .select("id, stage_name, url_slug, is_live, current_venue, latitude, longitude, avatar_url, now_playing")
-        .eq("is_live", true)
         .or(filter)
         .limit(5);
       setResults((data || []) as SearchResult[]);
