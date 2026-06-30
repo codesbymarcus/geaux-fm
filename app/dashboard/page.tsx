@@ -122,6 +122,8 @@ export default function DashboardPage() {
   const [addingEvent, setAddingEvent] = useState(false);
   const [chartRange, setChartRange] = useState<"7d"|"30d"|"ytd"|"1y"|"5y">("7d");
   const [stripeBalance, setStripeBalance] = useState<{available:number; pending:number} | null>(null);
+  const [showLiveDurationModal, setShowLiveDurationModal] = useState(false);
+  const [customHours, setCustomHours] = useState("");
 
   const sanitizeSlug = (input: string) => input.toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-");
   const autoGenerateSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
