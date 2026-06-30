@@ -66,7 +66,7 @@ export default function PatronHome() {
       {liveDJs.length > 0 && (
         <section className="mb-8">
           <div className="flex items-center justify-between px-5 mb-3">
-            <p className="font-black text-white">🔴 Live Right Now</p>
+            <p className="text-xs uppercase tracking-widest text-gray-500 flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse inline-block" />Live Now</p>
             <span className="text-xs" style={{ color: BRAND }}>{liveDJs.length} DJs live</span>
           </div>
           <div className="flex gap-3 overflow-x-auto px-5 pb-2" style={{ scrollbarWidth: "none" }}>
@@ -96,7 +96,7 @@ export default function PatronHome() {
       {favorites.length > 0 && (
         <section className="mb-8">
           <div className="flex items-center justify-between px-5 mb-3">
-            <p className="font-black text-white">⭐ Your Favorites</p>
+            <p className="text-xs uppercase tracking-widest text-gray-500">Your Favorites</p>
             <a href="/patron-dashboard" className="text-xs" style={{ color: BRAND }}>See all</a>
           </div>
           <div className="flex gap-3 overflow-x-auto px-5 pb-2" style={{ scrollbarWidth: "none" }}>
