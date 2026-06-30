@@ -613,7 +613,7 @@ export default function DashboardPage() {
                 {requests.length === 0 ? (
                   <div className="text-center py-10">
                     <p className="text-sm text-gray-600 mb-1">{isLive ? "No requests yet" : "Go live to receive requests"}</p>
-                    <p className="text-xs text-gray-700">{isLive ? "Share godj.app/dj/" + urlSlug : "Toggle live above to start"}</p>
+                    <p className="text-xs text-gray-700">{isLive ? "Share geaux.fm/dj/" + urlSlug : "Toggle live above to start"}</p>
                   </div>
                 ) : (
                   <div className="divide-y divide-white/5">
@@ -1311,7 +1311,7 @@ export default function DashboardPage() {
                 <div>
                   <p className="text-xs uppercase tracking-widest text-gray-600 mb-1.5">URL Handle</p>
                   <div className="flex items-center bg-black border border-white/10 rounded-xl overflow-hidden">
-                    <span className="px-4 py-3 text-xs text-gray-600 border-r border-white/10 whitespace-nowrap">godj.app/dj/</span>
+                    <span className="px-4 py-3 text-xs text-gray-600 border-r border-white/10 whitespace-nowrap">geaux.fm/dj/</span>
                     <input type="text" value={urlSlug} onChange={(e) => setUrlSlug(sanitizeSlug(e.target.value))} placeholder="djmarcusx" className="flex-1 bg-transparent px-4 py-3 text-sm focus:outline-none transition" />
                   </div>
                 </div>
@@ -1415,7 +1415,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="space-y-3 w-full">
                   <div>
-                    <p className="font-black text-white mb-0.5">godj.app/dj/{urlSlug}</p>
+                    <p className="font-black text-white mb-0.5">geaux.fm/dj/{urlSlug}</p>
                     <p className="text-xs text-gray-600">Your personal DJ link</p>
                   </div>
                   <div className="flex gap-2">
@@ -1501,7 +1501,7 @@ export default function DashboardPage() {
             <QRCodeSVG value={"https://geaux.fm/dj/" + urlSlug} size={240} bgColor="#ffffff" fgColor="#000000" level="H" />
           </div>
           <p className="text-xl font-black mb-1">{stageName}</p>
-          <p className="text-sm text-gray-600 mb-12">godj.app/dj/{urlSlug}</p>
+          <p className="text-sm text-gray-600 mb-12">geaux.fm/dj/{urlSlug}</p>
           <p className="text-xs text-gray-700">Tap anywhere to close</p>
         </div>
       )}
