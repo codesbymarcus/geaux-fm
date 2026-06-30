@@ -550,7 +550,15 @@ export default function DashboardPage() {
                             if (!nowPlaying.trim() || !djId) return;
                             setNowPlayingFocused(false);
                             setNowPlayingResults([]);
-                            await supabase.from("djs").update({ now_playing: nowPlaying.trim(), now_playing_art: null }).eq("id", djId);
+                            const text = nowPlaying.trim();
+                            let art: string | null = null;
+                            try {
+                              const res = await fetch("/api/spotify/search?q=" + encodeURIComponent(text) + "&type=track");
+                              const data = await res.json();
+                              const top = (data?.tracks?.items || [])[0];
+                              art = top?.album?.images?.[0]?.url || null;
+                            } catch {}
+                            await supabase.from("djs").update({ now_playing: text, now_playing_art: art }).eq("id", djId);
                           }}
                           disabled={!nowPlaying.trim()}
                           className="px-4 rounded-xl font-black text-xs tracking-widest uppercase text-white transition disabled:opacity-30 flex-shrink-0"
