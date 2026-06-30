@@ -53,8 +53,7 @@ export default function PatronHome() {
       {/* Header */}
       <div className="px-5 pt-14 pb-6 flex items-center justify-between">
         <div>
-          <p className="text-sm text-gray-500">{greeting},</p>
-          <p className="text-2xl font-black">{displayName} 👋</p>
+          <p className="text-2xl font-black">{displayName}</p>
         </div>
         <div className="flex items-center gap-3">
           <a href="/patron-dashboard" className="text-xs font-black uppercase tracking-widest px-3 py-2 rounded-xl" style={{ background: "rgba(255,255,255,0.06)", color: "#9CA3AF" }}>Portal</a>
