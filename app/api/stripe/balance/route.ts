@@ -13,9 +13,10 @@ export async function POST(request: NextRequest) {
     const { data: dj } = await supabase.from("djs").select("stripe_account_id").eq("id", djId).single();
     if (!dj?.stripe_account_id) return NextResponse.json({ error: "No Stripe account" }, { status: 400 });
 
-    const balance = await stripe.balance.retrieve({
-      stripeAccount: dj.stripe_account_id,
-    });
+    const balance = await stripe.balance.retrieve(
+      undefined,
+      { stripeAccount: dj.stripe_account_id }
+    );
 
     const available = balance.available.reduce((sum, b) => sum + b.amount, 0);
     const pending = balance.pending.reduce((sum, b) => sum + b.amount, 0);
