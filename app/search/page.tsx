@@ -15,8 +15,8 @@ export default function SearchPage() {
   useEffect(() => {
     // Load featured/live DJs on mount
     supabase.from("djs").select("id,stage_name,url_slug,avatar_url,current_venue,now_playing,is_live,genres")
-      .eq("is_live", true).limit(20)
-      .then(({ data }) => { if (data) setFeatured(data); });
+      .limit(50)
+      .then(({ data }) => { if (data) setFeatured([...data].sort((a,b) => (b.is_live ? 1 : 0) - (a.is_live ? 1 : 0))); });
     setTimeout(() => inputRef.current?.focus(), 300);
   }, []);
 
@@ -101,7 +101,12 @@ export default function SearchPage() {
                 {dj.is_live && <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-black" style={{ background: "#ef4444" }} />}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-black text-white truncate">{dj.stage_name}</p>
+                <div className="flex items-center gap-2">
+                  <p className="font-black text-white truncate">{dj.stage_name}</p>
+                  {dj.is_live
+                    ? <span className="text-xs font-black flex-shrink-0" style={{ color: "#ef4444" }}>● LIVE</span>
+                    : <span className="text-xs text-gray-600 flex-shrink-0">Off Stage</span>}
+                </div>
                 {dj.current_venue && <p className="text-xs text-gray-500 truncate">{dj.is_live ? "Live at " : ""}{dj.current_venue}</p>}
                 {dj.now_playing && <p className="text-xs truncate mt-0.5" style={{ color: BRAND }}>♪ {dj.now_playing}</p>}
                 {dj.genres?.length > 0 && <p className="text-xs text-gray-600 truncate mt-0.5">{dj.genres.slice(0,3).join(" · ")}</p>}
