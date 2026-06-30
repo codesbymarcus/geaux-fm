@@ -35,7 +35,7 @@ export default function SearchPage() {
     return () => clearTimeout(t);
   }, [query, filter]);
 
-  const displayList = query.trim() ? results : (filter === "live" ? featured : featured);
+  const displayList = query.trim() ? results : [];
 
   return (
     <div className="min-h-screen bg-black text-white" style={{ fontFamily: "Space Grotesk, sans-serif", paddingBottom: "100px" }}>
@@ -72,7 +72,7 @@ export default function SearchPage() {
 
       {/* Results */}
       <div className="px-5">
-        {!query.trim() && featured.length > 0 && (
+        {false && featured.length > 0 && (
           <p className="text-xs font-black uppercase tracking-widest text-gray-600 mb-3">
             {filter === "live" ? "Live Right Now" : "All DJs"}
           </p>
