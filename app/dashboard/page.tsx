@@ -1,4 +1,6 @@
 "use client";
+import { Browser } from '@capacitor/browser';
+import { Capacitor } from '@capacitor/core';
 
 import { useEffect, useState, useCallback } from "react";
 import { QRCodeSVG } from "qrcode.react";
@@ -856,10 +858,14 @@ export default function DashboardPage() {
                   <p className="text-xs text-gray-600 mb-4">Tips payout to your bank on a rolling schedule. You can also request an instant payout from Stripe.</p>
                   <button
                     onClick={async () => {
-                      const win = window.open("", "_blank");
                       const res = await fetch("/api/stripe/express-login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ djId }) });
                       const data = await res.json();
-                      if (data.url && win) win.location = data.url;
+                      if (!data.url) return;
+                      if (Capacitor.isNativePlatform()) {
+                        await Browser.open({ url: data.url });
+                      } else {
+                        window.open(data.url, "_blank");
+                      }
                     }}
                     className="w-full py-4 rounded-xl font-black text-white text-sm tracking-widest uppercase transition hover:opacity-90"
                     style={{ background: BRAND }}
