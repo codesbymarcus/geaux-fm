@@ -8,6 +8,16 @@ export default function SigninPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
+
+  // Check for confirmed param on mount
+  if (typeof window !== "undefined" && !confirmed) {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("confirmed") === "true") {
+      setConfirmed(true);
+      window.history.replaceState({}, "", "/signin");
+    }
+  }
 
   async function handleSignin(e: React.FormEvent) {
     e.preventDefault();
@@ -71,6 +81,12 @@ export default function SigninPage() {
               placeholder="Your password"
               className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition" />
           </div>
+
+          {confirmed && (
+            <div className="rounded-xl px-4 py-3 text-sm" style={{ color: "#0097A7", background: "rgba(0,151,167,0.1)", border: "1px solid rgba(0,151,167,0.2)" }}>
+              Email confirmed! Sign in to continue.
+            </div>
+          )}
 
           {error && (
             <div className="rounded-xl px-4 py-3 text-sm text-red-400" style={{ background: "rgba(248,113,113,0.1)", border: "1px solid rgba(248,113,113,0.2)" }}>
