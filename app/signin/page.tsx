@@ -20,10 +20,22 @@ export default function SigninPage() {
 
     if (data.user) {
       const { data: djData } = await supabase.from("djs").select("id").eq("id", data.user.id).single();
+      if (djData) { window.location.href = "/dashboard"; return; }
       const { data: patronData } = await supabase.from("patrons").select("id").eq("id", data.user.id).single();
-      if (djData) { window.location.href = "/dashboard"; }
-      else if (patronData) { window.location.href = "/patron-home"; }
-      else { setError("Account not found. Please sign up."); setLoading(false); }
+      if (patronData) { window.location.href = "/patron-home"; return; }
+
+      // Profile row missing (signup insert failed before email confirmation)
+      // Recover using metadata stored during signup
+      const meta = data.user.user_metadata || {};
+      const role = meta.role || "patron";
+      const name = meta.display_name || "User";
+      if (role === "dj") {
+        await supabase.from("djs").insert({ id: data.user.id, stage_name: name });
+        window.location.href = "/dashboard"; return;
+      } else {
+        await supabase.from("patrons").insert({ id: data.user.id, display_name: name });
+        window.location.href = "/patron-home"; return;
+      }
     } else {
       setError("Sign in failed. Please try again.");
       setLoading(false);
