@@ -37,6 +37,7 @@ export default function DJProfilePage() {
   const [favoriteCount, setFavoriteCount] = useState(0);
   const [favLoading, setFavLoading] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showQR, setShowQR] = useState(false);
   const [favMessage, setFavMessage] = useState("");
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [events, setEvents] = useState<any[]>([]);
@@ -247,6 +248,12 @@ export default function DJProfilePage() {
                 <button onClick={() => { setMenuBookingOpen(true); setMenuOpen(false); }} className="w-full text-left px-4 py-3 text-sm font-bold text-white hover:bg-white/5 transition border-t border-white/5">
                   Book Me As Your DJ
                 </button>
+                <a href={"/dj/" + dj.url_slug + "/submit"} className="block w-full text-left px-4 py-3 text-sm font-bold text-white hover:bg-white/5 transition border-t border-white/5">
+                  Submit a Song
+                </a>
+                <button onClick={() => { setShowQR(true); setMenuOpen(false); }} className="w-full text-left px-4 py-3 text-sm font-bold text-white hover:bg-white/5 transition border-t border-white/5">
+                  Show QR Code
+                </button>
                 <button onClick={shareProfile} className="w-full text-left px-4 py-3 text-sm font-bold text-white hover:bg-white/5 transition border-t border-white/5">
                   Share Profile
                 </button>
@@ -256,6 +263,18 @@ export default function DJProfilePage() {
           )}
         </div>
       </header>
+      {showQR && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 backdrop-blur-sm" onClick={() => setShowQR(false)}>
+          <p className="text-xs uppercase tracking-widest text-gray-500 mb-6">Scan to request a song or tip</p>
+          <div className="bg-white p-6 rounded-2xl mb-6">
+            <img src={"https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent("https://geaux.fm/dj/" + dj.url_slug)} alt="QR Code" className="w-48 h-48" />
+          </div>
+          <p className="text-xl font-black text-white mb-1">{dj.stage_name}</p>
+          <p className="text-sm text-gray-500 mb-8">geaux.fm/dj/{dj.url_slug}</p>
+          <p className="text-xs text-gray-700">Tap anywhere to close</p>
+        </div>
+      )}
+
       {favMessage && (
         <div className="fixed top-16 left-0 right-0 z-50 flex justify-center px-6">
           <div className="px-4 py-2 rounded-full text-xs font-black" style={{ background: "rgba(0,151,167,0.15)", border: "1px solid rgba(0,151,167,0.4)", color: "#0097A7" }}>
@@ -264,7 +283,7 @@ export default function DJProfilePage() {
         </div>
       )}
 
-      <div className="max-w-2xl mx-auto px-6 pt-4" style={{ paddingBottom: "120px" }}>
+      <div className="max-w-2xl mx-auto px-6 pt-4" style={{ paddingBottom: "50px" }}>
         <div className="flex flex-col items-center mb-8">
           <div className="relative mb-6">
             {dj.avatar_url ? (
@@ -490,17 +509,16 @@ export default function DJProfilePage() {
         </div>
       )}
 
-      {/* Floating Bottom Nav */}
-      <div className="fixed bottom-4 left-0 right-0 z-50 flex justify-center px-6 transition-all duration-300" style={{ opacity: showNav ? 1 : 0, pointerEvents: showNav ? "auto" : "none" }}>
-        <div className="flex items-center gap-0 px-2 py-1 rounded-xl" style={{ background: "transparent", border: "1px solid rgba(255,255,255,0.02)", backdropFilter: "blur(1px)", WebkitBackdropFilter: "blur(1px)" }}>
-          <a href="/" className="flex flex-col items-center gap-0 px-3 py-0.5 rounded-lg transition hover:opacity-80">
+      {/* Bottom Nav */}
+      <div className="fixed bottom-0 left-0 right-0 z-50">
+        <div className="flex items-center justify-around w-full px-2 py-2" style={{ background: "transparent", borderTop: "none", backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)" }}>
+          <a href="/patron-home" className="flex flex-col items-center gap-0 px-3 py-0.5 rounded-lg transition hover:opacity-80">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
               <polyline points="9 22 9 12 15 12 15 22"/>
             </svg>
             <span className="text-xs font-black text-white" style={{ fontSize: "9px", letterSpacing: ".1em" }}>HOME</span>
           </a>
-          <div style={{ width: "1px", height: "32px", background: "rgba(255,255,255,0.08)" }} />
           <a href="/search" className="flex flex-col items-center gap-0 px-3 py-0.5 rounded-lg transition hover:opacity-80">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="11" cy="11" r="8"/>
@@ -508,7 +526,6 @@ export default function DJProfilePage() {
             </svg>
             <span className="text-xs font-black text-white" style={{ fontSize: "9px", letterSpacing: ".1em" }}>SEARCH</span>
           </a>
-          <div style={{ width: "1px", height: "32px", background: "rgba(255,255,255,0.08)" }} />
           <a href="/patron-dashboard" className="flex flex-col items-center gap-0 px-3 py-0.5 rounded-lg transition hover:opacity-80">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>

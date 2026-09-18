@@ -1,10 +1,12 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 
 const BRAND = "#0097A7";
 
 export default function SearchPage() {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -38,10 +40,10 @@ export default function SearchPage() {
   const displayList = query.trim() ? results : [];
 
   return (
-    <div className="min-h-screen bg-black text-white" style={{ fontFamily: "Space Grotesk, sans-serif", paddingBottom: "100px" }}>
+    <div className="min-h-screen bg-black text-white" style={{ fontFamily: "Space Grotesk, sans-serif", paddingBottom: "50px" }}>
       {/* Search Header */}
       <div className="px-5 pt-14 pb-4" style={{ background: "#000" }}>
-        <p className="text-2xl font-black mb-4">Find a DJ</p>
+        <div className="flex items-center justify-between mb-4"><p className="text-2xl font-black">Find a DJ</p><button onClick={() => router.back()} className="w-8 h-8 flex items-center justify-center rounded-full" style={{ background: "rgba(255,255,255,0.08)" }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
         <div className="relative flex items-center">
           <svg className="absolute left-4" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7280" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
@@ -119,9 +121,9 @@ export default function SearchPage() {
         </div>
       </div>
 
-      {/* Floating Nav */}
-      <div className="fixed bottom-4 left-0 right-0 z-50 flex justify-center px-6">
-        <div className="flex items-center gap-0 px-2 py-1 rounded-xl" style={{ background: "rgba(0,0,0,0.8)", border: "1px solid rgba(255,255,255,0.08)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)" }}>
+      {/* Bottom Nav */}
+      <div className="fixed bottom-0 left-0 right-0 z-50">
+        <div className="flex items-center justify-around w-full px-2 py-2" style={{ background: "transparent", borderTop: "none", backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)" }}>
           <a href="/patron-home" className="flex flex-col items-center gap-0 px-3 py-0.5 rounded-lg transition hover:opacity-80">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
@@ -129,14 +131,12 @@ export default function SearchPage() {
             </svg>
             <span className="text-xs font-black text-white" style={{ fontSize: "9px", letterSpacing: ".1em" }}>HOME</span>
           </a>
-          <div style={{ width: "1px", height: "32px", background: "rgba(255,255,255,0.08)" }} />
           <a href="/search" className="flex flex-col items-center gap-0 px-3 py-0.5 rounded-lg transition hover:opacity-80">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0097A7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
             <span className="text-xs font-black" style={{ fontSize: "9px", letterSpacing: ".1em", color: "#0097A7" }}>SEARCH</span>
           </a>
-          <div style={{ width: "1px", height: "32px", background: "rgba(255,255,255,0.08)" }} />
           <a href="/patron-dashboard" className="flex flex-col items-center gap-0 px-3 py-0.5 rounded-lg transition hover:opacity-80">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>

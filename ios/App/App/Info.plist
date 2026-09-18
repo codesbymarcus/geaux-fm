@@ -51,5 +51,9 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
+<key>NSCameraUsageDescription</key>
+<string>Geaux needs camera access to take a profile photo</string>
+<key>NSPhotoLibraryUsageDescription</key>
+<string>Geaux needs photo library access to set your profile photo</string>
 </dict>
 </plist>

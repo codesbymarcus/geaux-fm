@@ -24,7 +24,10 @@ export default function SigninPage() {
     setLoading(true);
     setError("");
 
+    const controller = new AbortController();
+    const timeout = setTimeout(() => { setError("Login timed out. Please try again."); setLoading(false); }, 10000);
     const { data, error: signinError } = await supabase.auth.signInWithPassword({ email, password });
+    clearTimeout(timeout);
 
     if (signinError) { setError(signinError.message); setLoading(false); return; }
 
@@ -101,7 +104,11 @@ export default function SigninPage() {
           </button>
         </div>
 
-        <p className="text-center text-xs text-gray-600 mt-8">
+        <p className="text-center text-xs mt-6">
+          <a href="/forgot-password" className="text-gray-500 hover:text-white transition">Forgot password?</a>
+        </p>
+
+        <p className="text-center text-xs text-gray-600 mt-4">
           Don&apos;t have an account?{" "}
           <a href="/signup" className="text-white hover:underline font-bold">Create one</a>
         </p>

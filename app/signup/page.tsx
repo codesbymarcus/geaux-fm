@@ -103,7 +103,7 @@ export default function SignupPage() {
           <div>
             <p className="text-xs uppercase tracking-widest text-gray-600 mb-2">{role === "dj" ? "Stage Name" : "Display Name"}</p>
             <input type="text" required value={displayName} onChange={(e) => setDisplayName(e.target.value)}
-              placeholder={role === "dj" ? "DJ Marcus X" : "Your name"}
+              placeholder={role === "dj" ? "Your stage name" : "Your name"}
               className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/25 transition" />
           </div>
           <div>

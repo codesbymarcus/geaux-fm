@@ -52,7 +52,7 @@ export default function TipModal({ djId, djName, djSlug, onClose }: {
       djSlug: djSlug || "",
       djName,
       amount: String(finalAmount),
-      song: "", artist: "", patronId: "",
+      song: "", artist: "", patronId: "", tipOnly: "true",
     });
     if (onClose) onClose();
     router.push("/pay?" + params.toString());

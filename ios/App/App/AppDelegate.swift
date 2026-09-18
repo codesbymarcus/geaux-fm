@@ -1,14 +1,65 @@
 import UIKit
 import Capacitor
+import UserNotifications
+import WebKit
 
 @UIApplicationMain
-class AppDelegate: UIResponder, UIApplicationDelegate {
+class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
 
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        UNUserNotificationCenter.current().delegate = self
+        application.registerForRemoteNotifications()
         return true
+    }
+
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        let tokenString = deviceToken.map { String(format: "%02.2hhx", $0) }.joined()
+        print("PUSH DEBUG NATIVE: Got token: \(tokenString.prefix(20))...")
+        NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)
+        UserDefaults.standard.set(tokenString, forKey: "pushToken")
+        
+        // Retry injection multiple times to catch web view after load
+        for delay in [3.0, 6.0, 10.0, 15.0] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                if let rootVC = self.window?.rootViewController {
+                    self.findAndInjectToken(in: rootVC.view, token: tokenString)
+                }
+            }
+        }
+    }
+    
+    private func findAndInjectToken(in view: UIView, token: String) {
+        for subview in view.subviews {
+            if let webView = subview as? WKWebView {
+                webView.evaluateJavaScript("window.__PUSH_TOKEN__ = '\(token)'; console.log('TOKEN INJECTED');") { _, error in
+                    if let error = error {
+                        print("PUSH DEBUG NATIVE: Inject error: \(error)")
+                    } else {
+                        print("PUSH DEBUG NATIVE: Token injected successfully")
+                    }
+                }
+                return
+            }
+            findAndInjectToken(in: subview, token: token)
+        }
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        print("PUSH DEBUG NATIVE: FAILED: \(error.localizedDescription)")
+        NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
+        if let rootVC = self.window?.rootViewController as? CAPBridgeViewController {
+            rootVC.bridge?.webView?.evaluateJavaScript("window.location.href = 'https://geaux.fm/dashboard';") { _, _ in }
+        }
+        completionHandler()
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .sound, .badge])
     }
 
     func applicationWillResignActive(_ application: UIApplication) {

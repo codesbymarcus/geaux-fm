@@ -11,6 +11,7 @@ type SearchResult = {
   stage_name: string;
   url_slug: string;
   is_live: boolean;
+  live_until: string | null;
   current_venue: string | null;
   latitude: number | null;
   longitude: number | null;
@@ -37,14 +38,16 @@ export default function LandingPage() {
   const [results, setResults] = useState<SearchResult[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
   const [searching, setSearching] = useState(false);
-  const [nearbyDJ, setNearbyDJ] = useState<SearchResult | null>(null);
+  const [nearbyDJs, setNearbyDJs] = useState<SearchResult[]>([]);
   const [geoTried, setGeoTried] = useState(false);
   const [showRequestModal, setShowRequestModal] = useState(false);
   const [showTipModal, setShowTipModal] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const authTimeout = setTimeout(() => { setGeoTried(true); }, 5000);
     supabase.auth.getUser().then(async ({ data: { user } }) => {
+      clearTimeout(authTimeout);
       if (!user) { setAuthLoading(false); return; }
       setAuthedUser(user);
       const { data: dj } = await supabase.from("djs").select("id").eq("id", user.id).single();
@@ -71,29 +74,69 @@ export default function LandingPage() {
 
         const { data } = await supabase
           .from("djs")
-          .select("id, stage_name, url_slug, is_live, current_venue, latitude, longitude, avatar_url, now_playing")
+          .select("id, stage_name, url_slug, is_live, live_until, current_venue, latitude, longitude, avatar_url, now_playing")
           .eq("is_live", true);
 
         if (!data || data.length === 0) { setGeoTried(true); return; }
 
         if (patronLat !== null && patronLng !== null) {
           const withDistance: SearchResult[] = data
-            .filter((d) => d.latitude !== null && d.longitude !== null)
-            .map((d) => ({ ...d, distance_mi: calcDistanceMi(patronLat!, patronLng!, d.latitude!, d.longitude!) }))
-            .sort((a, b) => (a.distance_mi || 0) - (b.distance_mi || 0));
+            .filter((d) => d.live_until && new Date(d.live_until) > new Date())
+            .map((d) => {
+              if (d.latitude !== null && d.longitude !== null) {
+                return { ...d, distance_mi: calcDistanceMi(patronLat!, patronLng!, d.latitude!, d.longitude!) };
+              }
+              return { ...d } as SearchResult;
+            })
+            .sort((a, b) => (a.distance_mi || 999) - (b.distance_mi || 999));
 
-          if (withDistance.length > 0 && (withDistance[0].distance_mi || 0) < 50) {
-            setNearbyDJ(withDistance[0]);
-          } else if (data.length > 0) {
-            setNearbyDJ(data[0] as SearchResult);
+          if (withDistance.length > 0) {
+            setNearbyDJs(withDistance);
+          } else {
+            setNearbyDJs((data as SearchResult[]).filter(d => d.live_until && new Date(d.live_until) > new Date()));
           }
         } else {
-          setNearbyDJ(data[0] as SearchResult);
+          setNearbyDJs((data as SearchResult[]).filter(d => d.live_until && new Date(d.live_until) > new Date()));
         }
       } catch {}
       setGeoTried(true);
     }
     findNearest();
+
+    const channel = supabase
+      .channel("landing-live-djs")
+      .on("postgres_changes", {
+        event: "*", schema: "public", table: "djs",
+      }, async () => {
+        const { data } = await supabase
+          .from("djs")
+          .select("id, stage_name, url_slug, is_live, live_until, current_venue, latitude, longitude, avatar_url, now_playing")
+          .eq("is_live", true);
+        if (!data) return;
+        const liveDJs = data.filter((d: any) => d.live_until && new Date(d.live_until) > new Date());
+        try {
+          const res = await fetch("https://ipwho.is/");
+          const json = await res.json();
+          if (json.success && json.latitude && json.longitude) {
+            const withDist = liveDJs
+              .map((d: any) => {
+                if (d.latitude !== null && d.longitude !== null) {
+                  return { ...d, distance_mi: calcDistanceMi(json.latitude, json.longitude, d.latitude, d.longitude) };
+                }
+                return { ...d };
+              })
+              .sort((a: any, b: any) => (a.distance_mi || 999) - (b.distance_mi || 999));
+            setNearbyDJs(withDist as SearchResult[]);
+          } else {
+            setNearbyDJs(liveDJs as SearchResult[]);
+          }
+        } catch {
+          setNearbyDJs(liveDJs as SearchResult[]);
+        }
+      })
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); };
   }, []);
 
   useEffect(() => {
@@ -104,7 +147,7 @@ export default function LandingPage() {
       const filter = "stage_name.ilike.%" + cleanQuery + "%,url_slug.ilike.%" + cleanQuery + "%,current_venue.ilike.%" + cleanQuery + "%";
       const { data } = await supabase
         .from("djs")
-        .select("id, stage_name, url_slug, is_live, current_venue, latitude, longitude, avatar_url, now_playing")
+        .select("id, stage_name, url_slug, is_live, live_until, current_venue, latitude, longitude, avatar_url, now_playing")
         .or(filter)
         .limit(5);
       setResults((data || []) as SearchResult[]);
@@ -182,8 +225,8 @@ export default function LandingPage() {
           <div className="max-w-4xl">
 
 
-            <h1 className="text-6xl sm:text-8xl font-black tracking-tight leading-none mb-6 uppercase">
-              <span style={{ color: "white", letterSpacing: "0.15em" }}>G E A U X.</span>
+            <h1 className="font-black tracking-tight leading-none mb-6 uppercase" style={{ fontSize: "clamp(2.5rem, 12vw, 6rem)" }}>
+              <span style={{ color: "white", letterSpacing: "0.08em" }}>G E A U X.</span>
             </h1>
 
             <p className="text-lg sm:text-xl text-gray-400 font-medium max-w-lg leading-relaxed">
@@ -196,79 +239,96 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto px-6 pb-16">
           <div ref={containerRef} className="max-w-xl">
 
-            {nearbyDJ && !showDropdown ? (
-              <div className="rounded-2xl glow-teal" style={{ background: "linear-gradient(135deg, rgba(0,151,167,0.12) 0%, rgba(0,0,0,0.8) 100%)", border: "1px solid rgba(0,151,167,0.35)", overflow: "visible" }}>
-                {/* DJ Info */}
-                <Link href={"/dj/" + nearbyDJ.url_slug} className="flex items-center gap-4 p-5 pb-4 hover:opacity-80 transition">
-                  <div className="flex-shrink-0">
-                    {nearbyDJ.avatar_url ? (
-                      <img src={nearbyDJ.avatar_url} alt={nearbyDJ.stage_name} className="w-16 h-16 rounded-xl object-cover" />
-                    ) : (
-                      <div className="w-16 h-16 rounded-xl flex items-center justify-center text-xl font-black" style={{ background: "rgba(0,151,167,0.3)", color: "#0097A7" }}>
-                        {nearbyDJ.stage_name.charAt(0).toUpperCase()}
+            {nearbyDJs.length > 0 ? (
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <div>
+                    <p className="text-xs uppercase tracking-widest text-gray-500">DJs near you</p>
+                  </div>
+                  <button onClick={() => setShowDropdown(true)} className="text-xs font-bold transition hover:opacity-80" style={{ color: "#0097A7" }}>
+                    {nearbyDJs.length} live right now →
+                  </button>
+                </div>
+                <div className="flex gap-3 overflow-x-auto pb-2" style={{ scrollbarWidth: "none" }}>
+                  {nearbyDJs.slice(0, 6).map(dj => (
+                    <Link key={dj.id} href={"/dj/" + dj.url_slug} className="flex-shrink-0 rounded-2xl overflow-hidden hover:opacity-90 transition" style={{ width: "155px", background: "rgba(255,255,255,0.03)", border: "1px solid rgba(0,151,167,0.3)", position: "relative" }}>
+
+                      <div className="relative" style={{ height: "90px", background: "linear-gradient(135deg, #0a1628, #1a0a28)" }}>
+                        {dj.avatar_url ? (
+                          <img src={dj.avatar_url} alt={dj.stage_name} className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-2xl font-black" style={{ color: "#0097A7" }}>{dj.stage_name.charAt(0).toUpperCase()}</div>
+                        )}
+                        <div style={{ position: "absolute", top: "8px", left: "8px", display: "flex", alignItems: "center", gap: "3px", background: "rgba(0,0,0,0.7)", padding: "2px 6px", borderRadius: "10px" }}>
+                          <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                          <span className="text-xs font-black text-white" style={{ fontSize: "9px" }}>LIVE</span>
+                        </div>
+                        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "20px", background: "linear-gradient(transparent, rgba(10,10,10,0.9))" }} />
+                      </div>
+                      <div className="p-2.5">
+                        <div className="flex items-center gap-1.5 mb-1">
+                          <p className="text-xs font-black text-white truncate">{dj.stage_name}</p>
+                        </div>
+                        <p className="text-xs text-gray-600 truncate" style={{ fontSize: "10px" }}>{dj.current_venue || "Live Now"}{dj.distance_mi !== undefined && dj.distance_mi < 50 ? " · " + formatDistance(dj.distance_mi) : ""}</p>
+                        {dj.now_playing && (
+                          <div className="mt-2 rounded-lg px-2 py-1.5" style={{ background: "rgba(0,151,167,0.1)" }}>
+                            <p className="truncate" style={{ fontSize: "9px", color: "#0097A7" }}>♪ {dj.now_playing}</p>
+                          </div>
+                        )}
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+                <p className="text-center text-xs text-gray-700 mt-2">Tap a DJ to request a song</p>
+                {nearbyDJs.length > 6 && !showDropdown && (
+                  <button onClick={() => setShowDropdown(true)} className="w-full mt-2 text-center text-xs font-medium transition" style={{ color: "rgba(0,151,167,0.6)" }}>
+                    View all {nearbyDJs.length} DJs →
+                  </button>
+                )}
+                {!showDropdown ? (
+                  <button onClick={() => setShowDropdown(true)} className="w-full mt-2 text-center text-xs font-medium transition" style={{ color: "rgba(0,151,167,0.6)" }}>
+                    Different DJ? Search →
+                  </button>
+                ) : (
+                  <div className="mt-3" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) { setTimeout(() => { setShowDropdown(false); setQuery(""); }, 150); } }}>
+                    <div className="flex items-center rounded-xl overflow-hidden" style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)" }}>
+                      <span className="pl-4 text-gray-500">&#x2315;</span>
+                      <input type="text" value={query} onChange={e => setQuery(e.target.value)} autoFocus
+                        placeholder="Search by name, venue, or city"
+                        className="flex-1 bg-transparent px-3 py-3 text-sm text-white focus:outline-none" />
+                      {query && <button onClick={() => { setQuery(""); setShowDropdown(false); }} className="pr-3 text-gray-500 hover:text-white transition">x</button>}
+                    </div>
+                    {query.trim().length >= 2 && results.length > 0 && (
+                      <div className="rounded-xl overflow-hidden mt-2" style={{ border: "1px solid rgba(255,255,255,0.08)", background: "#0a0a0a", maxHeight: "220px", overflowY: "auto" }}>
+                        {results.map(dj => (
+                          <Link key={dj.id} href={"/dj/" + dj.url_slug}
+                            className="flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition border-b border-white/5 last:border-0">
+                            <div className="flex-shrink-0">
+                              {dj.avatar_url ? (
+                                <img src={dj.avatar_url} alt={dj.stage_name} className="w-10 h-10 rounded-lg object-cover" />
+                              ) : (
+                                <div className="w-10 h-10 rounded-lg flex items-center justify-center text-sm font-black" style={{ background: "rgba(0,151,167,0.2)", color: "#0097A7" }}>{dj.stage_name.charAt(0)}</div>
+                              )}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-bold text-white truncate">{dj.stage_name}</p>
+                              <p className="text-xs text-gray-500 truncate">{dj.current_venue ? "Live at " + dj.current_venue : "@" + dj.url_slug}</p>
+                            </div>
+                            {dj.is_live && dj.live_until && new Date(dj.live_until) > new Date() && (
+                              <div className="flex items-center gap-1 flex-shrink-0">
+                                <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                                <span className="text-xs font-bold" style={{ color: "#0097A7" }}>LIVE</span>
+                              </div>
+                            )}
+                          </Link>
+                        ))}
                       </div>
                     )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: "#ef4444", animation: "pulse-glow 1.5s ease-in-out infinite" }} />
-                      <span className="text-xs font-bold uppercase tracking-widest truncate text-gray-400">
-                        {nearbyDJ.current_venue ? "Live at " + nearbyDJ.current_venue : "Live Now"}
-                        {nearbyDJ.distance_mi !== undefined && nearbyDJ.distance_mi < 50 ? " · " + formatDistance(nearbyDJ.distance_mi) : ""}
-                      </span>
-                    </div>
-                    <h2 className="text-xl font-black text-white truncate">{nearbyDJ.stage_name}</h2>
-                    <p className="text-xs text-gray-500">@{nearbyDJ.url_slug}</p>
-                  </div>
-                  <span className="text-gray-600 text-lg">›</span>
-                </Link>
-
-                {/* Now Playing */}
-                {nearbyDJ.now_playing && (
-                  <div className="mx-5 mb-4 px-4 py-2.5 rounded-xl flex items-center gap-3" style={{ background: "rgba(0,151,167,0.1)", border: "1px solid rgba(0,151,167,0.2)" }}>
-                    <div className="flex gap-0.5 items-end flex-shrink-0">
-                      {[1,2,3,4].map(i => (
-                        <div key={i} className="w-0.5 rounded-full" style={{ background: "#0097A7", height: (8 + i * 3) + "px", animation: `pulse-glow ${0.8 + i * 0.15}s ease-in-out infinite` }} />
-                      ))}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs text-gray-500 uppercase tracking-widest">Now Playing</p>
-                      <p className="text-sm font-bold text-white truncate">{nearbyDJ.now_playing}</p>
-                    </div>
+                    {query.trim().length >= 2 && results.length === 0 && !searching && (
+                      <p className="text-xs text-gray-600 text-center mt-3">No DJs found for &ldquo;{query}&rdquo;</p>
+                    )}
                   </div>
                 )}
-
-                {/* Action Bars */}
-                <div className="px-4 pb-4 pt-2">
-                  <div className="flex gap-2 items-center px-1 mb-1">
-                    <p className="flex-[3] text-xs font-black uppercase tracking-widest text-center" style={{ color: "rgba(255,255,255,0.35)" }}>Song Request</p>
-                    <p className="flex-[1] text-xs font-black uppercase tracking-widest text-center" style={{ color: "rgba(255,255,255,0.35)" }}>Tip the DJ</p>
-                  </div>
-                  <div className="flex gap-2">
-                    <div className="flex-[3]" onPointerDown={() => {}}>
-                      {nearbyDJ && <RequestSongButton djId={nearbyDJ.id} djName={nearbyDJ.stage_name} djSlug={nearbyDJ.url_slug} />}
-                    </div>
-                    <div className="flex-[1]">
-                      {nearbyDJ && (
-                        <button
-                          onClick={() => setShowTipModal(true)}
-                          className="w-full h-11 rounded-xl font-black text-xs tracking-widest uppercase transition"
-                          style={{ background: "transparent", border: "1px solid rgba(0,151,167,0.5)", color: "#0097A7" }}
-                        >
-                          <span style={{ color: "#f87171" }}>♥</span><span style={{ color: "white" }}> TIP </span><span style={{ color: "#0097A7" }}>$</span>
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <button
-                  onClick={() => setShowDropdown(true)}
-                  className="w-full pb-4 text-center text-xs font-medium transition"
-                  style={{ color: "rgba(0,151,167,0.6)" }}
-                >
-                  Different DJ? Search →
-                </button>
               </div>
             ) : (
               <div className="rounded-2xl p-5" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)" }}>
@@ -316,17 +376,19 @@ export default function LandingPage() {
                               <p className="text-sm font-bold text-white truncate">{dj.stage_name}</p>
                               <p className="text-xs text-gray-500 truncate">{dj.current_venue ? "Live at " + dj.current_venue : "@" + dj.url_slug}</p>
                             </div>
+                            {dj.is_live && dj.live_until && new Date(dj.live_until) > new Date() && (
                             <div className="flex items-center gap-1 flex-shrink-0">
-                              <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#0097A7" }} />
+                              <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
                               <span className="text-xs font-bold" style={{ color: "#0097A7" }}>LIVE</span>
                             </div>
+                            )}
                           </Link>
                         ))
                       )}
                     </div>
                   )}
                 </div>
-                {nearbyDJ && (
+                {nearbyDJs.length > 0 && (
                   <button
                     onClick={() => { setShowDropdown(false); setQuery(""); }}
                     className="mt-3 text-xs font-medium transition"
@@ -414,11 +476,13 @@ export default function LandingPage() {
       <footer className="border-t border-white/5 px-6 py-6">
         <div className="max-w-6xl mx-auto flex justify-between items-center">
           <span className="text-xs font-black tracking-[0.3em] uppercase text-gray-600">Geaux<span style={{ color: "#0097A7" }}>.fm</span></span>
+          <Link href="/faq" className="text-xs font-semibold tracking-widest uppercase text-gray-500 hover:text-white transition">FAQ</Link>
+          <Link href="/feedback" className="text-xs font-semibold tracking-widest uppercase text-gray-500 hover:text-white transition">Feedback</Link>
           <span className="text-xs text-gray-700">© 2026 Geaux · Beta</span>
         </div>
       </footer>
 
-      {showRequestModal && nearbyDJ && (
+      {showRequestModal && nearbyDJs.length > 0 && (
         <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/85 backdrop-blur-sm" onClick={() => setShowRequestModal(false)}>
           <div onClick={e => e.stopPropagation()} className="w-full max-w-md rounded-t-2xl overflow-hidden pb-8" style={{ background: "#0a0a0a", border: "1px solid rgba(0,151,167,0.3)" }}>
             <div className="flex items-center justify-between px-4 py-3 border-b border-white/5">
@@ -426,17 +490,17 @@ export default function LandingPage() {
               <button onClick={() => setShowRequestModal(false)} className="text-gray-600 hover:text-white text-xl">×</button>
             </div>
             <div className="px-4 pt-4">
-              <RequestSongButton djId={nearbyDJ.id} djName={nearbyDJ.stage_name} djSlug={nearbyDJ.url_slug} />
+              <RequestSongButton djId={nearbyDJs[0].id} djName={nearbyDJs[0].stage_name} djSlug={nearbyDJs[0].url_slug} />
             </div>
           </div>
         </div>
       )}
 
-      {showTipModal && nearbyDJ && (
+      {showTipModal && nearbyDJs.length > 0 && (
         <TipModal
-          djId={nearbyDJ.id}
-          djName={nearbyDJ.stage_name}
-          djSlug={nearbyDJ.url_slug}
+          djId={nearbyDJs[0].id}
+          djName={nearbyDJs[0].stage_name}
+          djSlug={nearbyDJs[0].url_slug}
           onClose={() => setShowTipModal(false)}
         />
       )}

@@ -426,7 +426,7 @@ export default function PatronDashboard() {
                           <div className="flex items-center gap-2">
                             <p className="font-black text-white truncate">{dj.stage_name}</p>
                             <span className="flex items-center gap-1 flex-shrink-0">
-                              <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: "#0097A7", animation: "pulse-glow 1.5s ease-in-out infinite" }} />
+                              <span className="w-1.5 h-1.5 rounded-full flex-shrink-0 bg-red-500 animate-pulse" />
                               <span className="text-xs font-black" style={{ color: "#0097A7" }}>LIVE</span>
                             </span>
                           </div>
@@ -434,20 +434,7 @@ export default function PatronDashboard() {
                           {dj.now_playing && <p className="text-xs truncate mt-0.5" style={{ color: "rgba(0,151,167,0.7)" }}>♪ {dj.now_playing}</p>}
                         </div>
                       </a>
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => { window.location.href = "/dj/" + dj.url_slug; }}
-                          className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase text-center transition"
-                          style={{ background: BRAND, color: "white" }}>
-                          <span style={{ color: "black" }}>♪</span> Song Request
-                        </button>
-                        <button
-                          onClick={() => { setActiveDJ({ id: dj.id, name: dj.stage_name, slug: dj.url_slug }); setModalType("tip"); }}
-                          className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase text-center transition"
-                          style={{ background: "transparent", border: "1px solid rgba(0,151,167,0.4)", color: "white" }}>
-                          <span style={{ color: "#f87171" }}>♥</span><span style={{ color: "white" }}> TIP </span><span style={{ color: "#0097A7" }}>$</span>
-                        </button>
-                      </div>
+
                     </div>
                   ))}
                   {liveDJs.filter(dj => djSearch === "" || dj.stage_name.toLowerCase().includes(djSearch.toLowerCase()) || (dj.current_venue || "").toLowerCase().includes(djSearch.toLowerCase())).length === 0 && (
@@ -824,6 +811,31 @@ export default function PatronDashboard() {
               <button onClick={handleSignOut} className="text-xs font-black text-red-500 hover:text-red-400 tracking-wider uppercase transition">
                 Sign Out
               </button>
+              <div className="mt-6 pt-6 border-t border-white/5">
+                <a href="/feedback" className="text-xs font-bold transition hover:opacity-80" style={{ color: "#0097A7" }}>Submit Feedback or Feature Request →</a>
+              </div>
+              <div className="mt-6 pt-6 border-t border-white/5">
+                <p className="text-xs uppercase tracking-widest text-gray-600 mb-2">Danger Zone</p>
+                <p className="text-xs text-gray-700 mb-3">Permanently delete your account and all associated data. This cannot be undone.</p>
+                <button onClick={async () => {
+                  if (!window.confirm("Are you sure you want to delete your account? This will permanently remove your profile, request history, and all data. This action cannot be undone.")) return;
+                  if (!window.confirm("This is your last chance. Are you absolutely sure?")) return;
+                  try {
+                    const { data: { user } } = await supabase.auth.getUser();
+                    if (!user) return;
+                    const res = await fetch("/api/account/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: user.id }) });
+                    const data = await res.json();
+                    if (data.success) {
+                      await supabase.auth.signOut();
+                      window.location.href = "/";
+                    } else {
+                      alert("Error deleting account: " + (data.error || "Unknown error"));
+                    }
+                  } catch (err) { alert("Error deleting account. Please try again."); }
+                }} className="px-4 py-2.5 rounded-xl text-xs font-black tracking-wider uppercase transition" style={{ background: "rgba(248,113,113,0.08)", border: "1px solid rgba(248,113,113,0.2)", color: "#f87171" }}>
+                  DELETE ACCOUNT
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -876,6 +888,33 @@ export default function PatronDashboard() {
         onClose={() => { setActiveDJ(null); setModalType(null); }}
       />
     )}
+
+      {/* Bottom Nav */}
+      <div className="fixed bottom-0 left-0 right-0 z-50">
+        <div className="flex items-center justify-around w-full px-2 py-2" style={{ background: "transparent", borderTop: "none", backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)" }}>
+          <a href="/patron-home" className="flex flex-col items-center gap-0 px-3 py-0.5 rounded-lg transition hover:opacity-80">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            <span className="text-xs font-black text-white" style={{ fontSize: "9px", letterSpacing: ".1em" }}>HOME</span>
+          </a>
+          <a href="/search" className="flex flex-col items-center gap-0 px-3 py-0.5 rounded-lg transition hover:opacity-80">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <span className="text-xs font-black text-white" style={{ fontSize: "9px", letterSpacing: ".1em" }}>SEARCH</span>
+          </a>
+          <a href="/patron-dashboard" className="flex flex-col items-center gap-0 px-3 py-0.5 rounded-lg transition hover:opacity-80">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0097A7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <span className="text-xs font-black" style={{ fontSize: "9px", letterSpacing: ".1em", color: "#0097A7" }}>MY PORTAL</span>
+          </a>
+        </div>
+      </div>
     </div>
   );
 }

@@ -6,6 +6,8 @@ import { useEffect, useState, useCallback } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
+import WaveformPlayer from "../components/WaveformPlayer";
+import DJInbox from "../components/DJInbox";
 
 type Tip = {
   id: string;
@@ -47,8 +49,37 @@ type StripeStatus = {
   requirementsPending?: string[];
 };
 
+type SongSubmission = {
+  id: string;
+  artist_name: string;
+  artist_email: string | null;
+  artist_phone: string | null;
+  artist_instagram: string | null;
+  artist_tiktok: string | null;
+  artist_soundcloud: string | null;
+  artist_spotify: string | null;
+  song_title: string;
+  genre: string | null;
+  bpm: number | null;
+  song_key: string | null;
+  original_url: string;
+  clean_url: string | null;
+  dirty_url: string | null;
+  intro_url: string | null;
+  eight_bar_url: string | null;
+  acapella_url: string | null;
+  instrumental_url: string | null;
+  artwork_url: string | null;
+  message: string | null;
+  dj_feedback: string | null;
+  feedback_requested: boolean;
+  feedback_fee_paid: number;
+  status: string;
+  created_at: string;
+};
+
 const BRAND = "#0097A7";
-type Tab = "live" | "money" | "history" | "bookings" | "profile" | "settings";
+type Tab = "live" | "money" | "history" | "bookings" | "submissions" | "inbox" | "profile" | "settings";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -56,6 +87,8 @@ export default function DashboardPage() {
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
   const [activeTab, setActiveTab] = useState<Tab>("live");
+  const [submissions, setSubmissions] = useState<SongSubmission[]>([]);
+  const [playingSubmission, setPlayingSubmission] = useState<string | null>(null);
   const [djId, setDjId] = useState<string | null>(null);
   const [djEmail, setDjEmail] = useState<string>("");
 
@@ -63,6 +96,15 @@ export default function DashboardPage() {
   const [urlSlug, setUrlSlug] = useState("");
   const [bio, setBio] = useState("");
   const [isLive, setIsLive] = useState(false);
+  const [wentLiveAt, setWentLiveAt] = useState<string | null>(null);
+  const [showMoneyRain, setShowMoneyRain] = useState(false);
+  const [expandedBooking, setExpandedBooking] = useState<string | null>(null);
+  const [expandedSubmission, setExpandedSubmission] = useState<string | null>(null);
+  const [overallFeedback, setOverallFeedback] = useState<Record<string, string>>({});
+  const [savingFeedback, setSavingFeedback] = useState<string | null>(null);
+  const [playingVersion, setPlayingVersion] = useState<string | null>(null);
+  const [pushDebug, setPushDebug] = useState("");
+  const [hasNewTips, setHasNewTips] = useState(false);
   const [currentVenue, setCurrentVenue] = useState("");
   const [nowPlaying, setNowPlaying] = useState("");
   const [nowPlayingResults, setNowPlayingResults] = useState<any[]>([]);
@@ -81,6 +123,9 @@ export default function DashboardPage() {
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
   const [geoStatus, setGeoStatus] = useState<"none" | "requesting" | "granted" | "denied">("none");
+  const [venueGeoName, setVenueGeoName] = useState<string | null>(null);
+  const [venueGeoLat, setVenueGeoLat] = useState<number | null>(null);
+  const [venueGeoLng, setVenueGeoLng] = useState<number | null>(null);
 
   const [stripeStatus, setStripeStatus] = useState<StripeStatus | null>(null);
   const [stripeBusy, setStripeBusy] = useState(false);
@@ -89,6 +134,8 @@ export default function DashboardPage() {
   const [tips, setTips] = useState<Tip[]>([]);
   const [pendingTransfers, setPendingTransfers] = useState<PendingTransfer[]>([]);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [submissionFee, setSubmissionFee] = useState<number>(0);
+  const [feedbackFee, setFeedbackFee] = useState<number>(0);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [showQRFullscreen, setShowQRFullscreen] = useState(false);
   const [loyalPatrons, setLoyalPatrons] = useState<LoyalPatron[]>([]);
@@ -130,20 +177,72 @@ export default function DashboardPage() {
 
   useEffect(() => {
     async function loadProfile() {
-      const { data: { user } } = await supabase.auth.getUser();
+const { data: { session } } = await supabase.auth.getSession();
+      const user = session?.user;
       if (!user) { window.location.href = "/signin"; return; }
-      // Check if user is actually a DJ
-      const { data: djCheck } = await supabase.from("djs").select("id").eq("id", user.id).single();
-      if (!djCheck) { window.location.href = "/patron-dashboard"; return; }
       setDjEmail(user.email || "");
       const { data: dj } = await supabase.from("djs").select("*").eq("id", user.id).single();
-      if (dj) {
+      if (!dj) { window.location.href = "/patron-dashboard"; return; }
+      {
         setDjId(dj.id);
         setStageName(dj.stage_name || "");
         setUrlSlug(dj.url_slug || autoGenerateSlug(dj.stage_name || ""));
         setBio(dj.bio || "");
+        if (!dj.url_slug || dj.url_slug.trim() === "") {
+          window.location.href = "/setup";
+          return;
+        }
         setIsLive(dj.is_live || false);
         setCurrentVenue(dj.current_venue || "");
+        (async () => { try {
+          const isCap = typeof window !== "undefined" && !!(window as any).Capacitor;
+          setPushDebug("Cap: " + isCap);
+          if (isCap) {
+            const { PushNotifications } = await import("@capacitor/push-notifications");
+            setPushDebug("Plugin loaded");
+            const perm = await PushNotifications.requestPermissions();
+            setPushDebug("Perm: " + perm.receive);
+            if (perm.receive === "granted") {
+              setPushDebug("Setting up listeners...");
+              await PushNotifications.addListener("registration", async (token) => {
+                setPushDebug("Token: " + token.value.substring(0, 8) + "...");
+                await fetch("/api/push/register", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ userId: user.id, token: token.value, platform: "ios" }),
+                });
+                setPushDebug("Saved via listener");
+              });
+              await PushNotifications.addListener("registrationError", (err) => {
+                setPushDebug("ERROR: " + JSON.stringify(err));
+              });
+              setPushDebug("Listeners ready, registering...");
+              await PushNotifications.register();
+              setPushDebug("Register called");
+              // Claim any unclaimed device tokens for this user
+              const claimToken = async () => {
+                try {
+                  const res = await fetch("/api/push/claim-token", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ userId: user.id }),
+                  });
+                  const data = await res.json();
+                  if (data.claimed) {
+                    setPushDebug("Token claimed!");
+                  } else {
+                    setPushDebug("No unclaimed token yet");
+                  }
+                } catch {}
+              };
+              setTimeout(claimToken, 5000);
+              setTimeout(claimToken, 10000);
+              setTimeout(claimToken, 20000);
+            }
+          }
+        } catch (pushErr: any) {
+          setPushDebug("Catch: " + (pushErr?.message || pushErr));
+        } })();
         setNowPlaying(dj.now_playing || "");
         setGenres(dj.genres || []);
         setInstagram(dj.instagram || "");
@@ -153,27 +252,31 @@ export default function DashboardPage() {
         setFacebook(dj.facebook || "");
         setYoutube(dj.youtube || "");
         setAvatarUrl(dj.avatar_url || null);
+        setSubmissionFee(dj.submission_fee || 0);
+        setFeedbackFee(dj.feedback_fee || 0);
         if (dj.latitude && dj.longitude) { setLatitude(dj.latitude); setLongitude(dj.longitude); setGeoStatus("granted"); }
 
-        try {
-          const res = await fetch("/api/stripe/account-status?djId=" + dj.id, { redirect: "follow" });
-          if (res.ok) { const status = await res.json(); setStripeStatus(status); }
-        } catch {}
+        setLoading(false);
 
-        const { data: reqs } = await supabase.from("song_requests").select("*").eq("dj_id", dj.id).in("status", ["pending", "playing"]).order("created_at", { ascending: false });
-        if (reqs) setRequests(reqs);
+        const [stripeRes, reqsRes, tipsRes, pendingRes, allReqRes, patronRes, bookingsRes, eventsRes, submissionsRes] = await Promise.allSettled([
+          fetch("/api/stripe/account-status?djId=" + dj.id, { redirect: "follow" }).then(r => r.ok ? r.json() : null).catch(() => null),
+          supabase.from("song_requests").select("*").eq("dj_id", dj.id).in("status", ["pending", "playing"]).order("created_at", { ascending: false }),
+          supabase.from("tips").select("*").eq("dj_id", dj.id).order("created_at", { ascending: false }).limit(100),
+          supabase.from("pending_transfers").select("*").eq("dj_id", dj.id).eq("status", "pending"),
+          supabase.from("song_requests").select("*").eq("dj_id", dj.id).order("created_at", { ascending: false }).limit(200),
+          supabase.from("song_requests").select("patron_id, tip_amount, patrons(display_name)").eq("dj_id", dj.id).not("patron_id", "is", null),
+          supabase.from("booking_requests").select("*").eq("dj_id", dj.id).order("created_at", { ascending: false }),
+          supabase.from("dj_events").select("*").eq("dj_id", dj.id).gte("event_date", new Date().toISOString().split("T")[0]).order("event_date", { ascending: true }),
+          supabase.from("song_submissions").select("*").eq("dj_id", dj.id).order("created_at", { ascending: false }),
+        ]);
 
-        const { data: tipsData } = await supabase.from("tips").select("*").eq("dj_id", dj.id).order("created_at", { ascending: false }).limit(100);
-        if (tipsData) setTips(tipsData);
-
-        const { data: pendingData } = await supabase.from("pending_transfers").select("*").eq("dj_id", dj.id).eq("status", "pending");
-        if (pendingData) setPendingTransfers(pendingData);
-
-        const { data: allReqData } = await supabase.from("song_requests").select("*").eq("dj_id", dj.id).order("created_at", { ascending: false }).limit(200);
-        if (allReqData) setAllRequests(allReqData);
-
-        const { data: reqData } = await supabase.from("song_requests").select("patron_id, tip_amount, patrons(display_name)").eq("dj_id", dj.id).not("patron_id", "is", null);
-        if (reqData) {
+        if (stripeRes.status === "fulfilled" && stripeRes.value) setStripeStatus(stripeRes.value);
+        if (reqsRes.status === "fulfilled" && reqsRes.value.data) setRequests(reqsRes.value.data);
+        if (tipsRes.status === "fulfilled" && tipsRes.value.data) setTips(tipsRes.value.data);
+        if (pendingRes.status === "fulfilled" && pendingRes.value.data) setPendingTransfers(pendingRes.value.data);
+        if (allReqRes.status === "fulfilled" && allReqRes.value.data) setAllRequests(allReqRes.value.data);
+        if (patronRes.status === "fulfilled" && patronRes.value.data) {
+          const reqData = patronRes.value.data;
           const patronMap: Record<string, LoyalPatron> = {};
           reqData.forEach((r: any) => {
             if (!r.patron_id) return;
@@ -183,14 +286,10 @@ export default function DashboardPage() {
           });
           setLoyalPatrons(Object.values(patronMap).sort((a, b) => b.request_count - a.request_count).slice(0, 5));
         }
-
-        const { data: bookingsData } = await supabase.from("booking_requests").select("*").eq("dj_id", dj.id).order("created_at", { ascending: false });
-        if (bookingsData) setBookings(bookingsData);
-
-        const { data: eventsData } = await supabase.from("dj_events").select("*").eq("dj_id", dj.id).gte("event_date", new Date().toISOString().split("T")[0]).order("event_date", { ascending: true });
-        if (eventsData) setEvents(eventsData);
+        if (bookingsRes.status === "fulfilled" && bookingsRes.value.data) setBookings(bookingsRes.value.data);
+        if (eventsRes.status === "fulfilled" && eventsRes.value.data) setEvents(eventsRes.value.data);
+        if (submissionsRes.status === "fulfilled" && submissionsRes.value.data) setSubmissions(submissionsRes.value.data);
       }
-      setLoading(false);
       const params = new URLSearchParams(window.location.search);
       if (params.get("stripe") === "success") { setSaveMessage("Stripe onboarding complete!"); setTimeout(() => setSaveMessage(""), 5000); window.history.replaceState({}, "", "/dashboard"); }
     }
@@ -244,6 +343,14 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!djId) return;
+    const tipsChannel = supabase.channel("tips_realtime")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "tips", filter: "dj_id=eq." + djId }, (payload) => {
+        setTips((prev) => [payload.new as Tip, ...prev]);
+        setHasNewTips(true);
+        setShowMoneyRain(true);
+        setTimeout(() => setShowMoneyRain(false), 3500);
+      }).subscribe();
+
     const bookingsChannel = supabase.channel("booking_requests_realtime")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "booking_requests", filter: "dj_id=eq." + djId }, (payload) => {
         setBookings((prev) => [payload.new as any, ...prev]);
@@ -266,6 +373,7 @@ export default function DashboardPage() {
       return;
     }
     setIsLive(false);
+    setWentLiveAt(null);
     const updatePayload: Record<string, unknown> = {
       is_live: false, now_playing: "", now_playing_art: null, went_live_at: null, live_until: null,
     };
@@ -275,6 +383,15 @@ export default function DashboardPage() {
   const confirmGoLive = async (hours: number) => {
     setShowLiveDurationModal(false);
     setIsLive(true);
+    setWentLiveAt(new Date().toISOString());
+    try {
+      const geoRes = await fetch("https://ipwho.is/");
+      const geoData = await geoRes.json();
+      if (geoData.success && geoData.latitude && geoData.longitude) {
+        setLatitude(geoData.latitude);
+        setLongitude(geoData.longitude);
+      }
+    } catch {}
     const now = new Date();
     const liveUntil = new Date(now.getTime() + hours * 60 * 60 * 1000);
     const updatePayload: Record<string, unknown> = {
@@ -296,7 +413,19 @@ export default function DashboardPage() {
     } catch { setSaveMessage("Error: Could not connect to Stripe"); setStripeBusy(false); }
   };
 
-  const updateRequestStatus = async (id: string, status: string, req?: SongRequest) => {
+  const updateRequestStatus = async (id: string, status: string, req?: any) => {
+    if (status === "declined" && req && req.tip_amount > 0) {
+      if (!window.confirm("This request came with a $" + Number(req.tip_amount).toFixed(2) + " tip. The hold will be released and the patron won\'t be charged. Decline anyway?")) return;
+    }
+    if (req?.stripe_payment_intent_id) {
+      try {
+        if (status === "playing") {
+          await fetch("/api/stripe/capture-payment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paymentIntentId: req.stripe_payment_intent_id, action: "capture" }) });
+        } else if (status === "declined") {
+          await fetch("/api/stripe/capture-payment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paymentIntentId: req.stripe_payment_intent_id, action: "cancel" }) });
+        }
+      } catch (err) { console.error("Stripe capture/cancel error:", err); }
+    }
     await supabase.from("song_requests").update({ status }).eq("id", id);
     if (status === "playing" && req && djId) {
       // Auto-mark any currently playing song as played first
@@ -361,7 +490,7 @@ export default function DashboardPage() {
     if (!urlSlug.trim()) { setSaveMessage("Error: URL handle is required"); return; }
     setSaving(true);
     setSaveMessage("Saving...");
-    const updatePayload: Record<string, unknown> = { stage_name: stageName, url_slug: urlSlug.toLowerCase(), bio, is_live: isLive, now_playing: isLive ? nowPlaying : "", current_venue: currentVenue, genres, instagram, tiktok, soundcloud, spotify, facebook, youtube };
+    const updatePayload: Record<string, unknown> = { stage_name: stageName, url_slug: urlSlug.toLowerCase(), bio, is_live: isLive, now_playing: isLive ? nowPlaying : "", current_venue: currentVenue, genres, instagram, tiktok, soundcloud, spotify, facebook, youtube, submission_fee: submissionFee };
     if (isLive && latitude !== null && longitude !== null) { updatePayload.latitude = latitude; updatePayload.longitude = longitude; updatePayload.location_updated_at = new Date().toISOString(); }
     const { data, error } = await supabase.from("djs").update(updatePayload).eq("id", djId).select();
     setSaving(false);
@@ -381,7 +510,59 @@ export default function DashboardPage() {
     return Math.floor(hours / 24) + "d ago";
   };
 
-  if (loading) return <div className="min-h-screen bg-black text-white flex items-center justify-center"><p className="text-sm text-gray-500 uppercase tracking-widest">Loading...</p></div>;
+  const handleShareFile = async (url: string, filename: string) => {
+    try {
+      setSaveMessage("Preparing file...");
+      const res = await fetch(url, { mode: "cors" }).catch(() => fetch(url, { mode: "no-cors" }));
+      const blob = await res.blob();
+      const ext = url.split(".").pop()?.split("?")[0] || "mp3";
+      const file = new File([blob], filename + "." + ext, { type: blob.type });
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: filename });
+        setSaveMessage("");
+      } else {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename + "." + ext;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        setSaveMessage("Downloaded!");
+        setTimeout(() => setSaveMessage(""), 3000);
+      }
+    } catch (err: any) {
+      if (err.name !== "AbortError") { setSaveMessage("Error: " + (err.message || "Share failed")); setTimeout(() => setSaveMessage(""), 3000); }
+      else { setSaveMessage(""); }
+    }
+  };
+
+  const handleShareAll = async (versions: {label: string; url: string}[], songTitle: string, artistName: string) => {
+    try {
+      setSaveMessage("Preparing files...");
+      const files = await Promise.all(versions.map(async (v) => {
+        const res = await fetch(v.url);
+        const blob = await res.blob();
+        const ext = v.url.split(".").pop()?.split("?")[0] || "mp3";
+        return new File([blob], artistName + " - " + songTitle + " (" + v.label + ")." + ext, { type: blob.type });
+      }));
+      if (navigator.share && navigator.canShare && navigator.canShare({ files })) {
+        await navigator.share({ files, title: songTitle + " by " + artistName });
+        setSaveMessage("");
+      } else {
+        files.forEach((file, i) => {
+          setTimeout(() => { const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); URL.revokeObjectURL(a.href); }, i * 500);
+        });
+        setSaveMessage("Downloading " + files.length + " files...");
+        setTimeout(() => setSaveMessage(""), 3000);
+      }
+    } catch (err: any) {
+      if (err.name !== "AbortError") { setSaveMessage("Error: " + (err.message || "Share failed")); setTimeout(() => setSaveMessage(""), 3000); }
+      else { setSaveMessage(""); }
+    }
+  };
+
+  if (loading) return <div className="min-h-screen bg-black text-white flex items-center justify-center">
+    <p className="text-sm text-gray-500 uppercase tracking-widest">Loading...</p>
+  </div>;
 
   const pendingCount = requests.filter((r) => r.status === "pending").length;
   const totalEarned = tips.reduce((sum, t) => sum + t.amount, 0);
@@ -426,6 +607,8 @@ export default function DashboardPage() {
     { id: "money", label: "Money" },
     { id: "history", label: "History" },
     { id: "bookings", label: "Bookings", dot: bookings.some(b => b.status === "pending") },
+    { id: "submissions", label: "Submissions", dot: submissions.some(s => s.status === "pending") },
+    { id: "inbox", label: "Inbox" },
     { id: "profile", label: "Profile" },
     { id: "settings", label: "Settings" },
   ];
@@ -443,7 +626,8 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-black text-white">
       {/* Header */}
-      <header className="border-b border-white/5 px-6 py-4 sticky top-0 bg-black z-20">
+      <div className="fixed top-0 left-0 right-0 bg-black z-30">
+      <header className="border-b border-white/5 px-6 py-4" style={{ paddingTop: "max(16px, env(safe-area-inset-top, 16px))" }}>
         <div className="flex justify-between items-center max-w-3xl mx-auto">
           <div className="flex items-center gap-3">
             {avatarUrl ? (
@@ -455,11 +639,12 @@ export default function DashboardPage() {
             )}
             <div>
               <p className="text-sm font-black">{stageName || "Dashboard"}</p>
-              {isLive && <p className="text-xs font-bold" style={{ color: "#0097A7" }}>● LIVE</p>}
+              {isLive && <p className="text-xs font-bold flex items-center gap-1" style={{ color: "#0097A7" }}><span className="inline-block w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />LIVE</p>}
             </div>
           </div>
           <div className="flex gap-4 items-center">
             {urlSlug && <a href={"/dj/" + urlSlug} className="text-xs text-gray-500 hover:text-white transition">View Profile</a>}
+            <button onClick={() => setActiveTab("settings")} className="text-xs text-gray-500 hover:text-white transition">Settings</button>
             <button onClick={handleSignOut} className="text-xs text-gray-500 hover:text-white transition">Sign out</button>
           </div>
         </div>
@@ -475,36 +660,37 @@ export default function DashboardPage() {
           50% { box-shadow: 0 0 12px 2px rgba(192,132,252,0.2); }
         }
       `}</style>
+
       {/* Tab Navigation */}
-      <div className="border-b border-white/5 sticky top-[57px] bg-black z-20 overflow-hidden">
+      <div className="border-b border-white/5 overflow-hidden">
         <div className="max-w-3xl mx-auto px-4 overflow-x-auto" style={{ scrollbarWidth: "none", WebkitOverflowScrolling: "touch" }}>
           <div className="flex gap-0" style={{ minWidth: "max-content" }}>
             {tabs.map((tab) => (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => { if (tab.id === "money" && hasNewTips) { setShowMoneyRain(true); setHasNewTips(false); setTimeout(() => setShowMoneyRain(false), 3500); } setActiveTab(tab.id); }}
                 className="relative px-4 py-4 text-xs font-black uppercase tracking-widest transition flex-shrink-0 whitespace-nowrap"
                 style={{ color: activeTab === tab.id ? "white" : "#4B5563", borderBottom: activeTab === tab.id ? "2px solid #0097A7" : "2px solid transparent" }}
               >
                 {tab.label}
-                {tab.dot && <span className="absolute top-3 right-2 w-1.5 h-1.5 rounded-full" style={{ background: BRAND }} />}
+                {tab.dot && <span className="absolute top-3 right-2 w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />}
               </button>
             ))}
           </div>
         </div>
       </div>
+      </div>
 
-      <div className="max-w-3xl mx-auto px-6 py-8 pb-32">
+      <div className="max-w-3xl mx-auto px-6 py-8 pb-32" style={{ paddingTop: "calc(100px + env(safe-area-inset-top, 0px))" }}>
 
-        {/* LIVE TAB */}
         {activeTab === "live" && (
           <div className="space-y-6">
             {/* Live Toggle - TOP */}
             <div className="rounded-2xl p-5" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <p className="font-black text-white mb-0.5">{isLive ? "You are LIVE" : "You are off stage"}</p>
-                  <p className="text-xs text-gray-500">{isLive ? "Patrons can request songs and tip you" : "Toggle on when you start your set"}</p>
+                  <p className="font-black text-white mb-0.5 flex items-center gap-2">{isLive ? <><span className="inline-block w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />You are Live</> : "Geaux Live"}</p>
+                  <p className="text-xs text-gray-500">{isLive ? "Patrons can request songs and tip you" : "Toggle on to start your set"}</p>
                 </div>
                 <button onClick={handleToggleLive} className="relative w-14 h-7 rounded-full transition flex-shrink-0" style={{ background: isLive ? BRAND : "#27272a" }}>
                   <span className={"absolute top-1 w-5 h-5 rounded-full bg-white transition-all " + (isLive ? "left-8" : "left-1")} />
@@ -514,28 +700,27 @@ export default function DashboardPage() {
               {showLiveDurationModal && (
                 <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center" style={{ background: "rgba(0,0,0,0.7)" }} onClick={() => setShowLiveDurationModal(false)}>
                   <div className="w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl p-5" style={{ background: "#111", border: "1px solid rgba(255,255,255,0.1)" }} onClick={(e) => e.stopPropagation()}>
-                    <p className="text-sm font-black text-white mb-1">How long are you live for?</p>
+                    <p className="text-sm font-black text-white mb-1">DJ Set Time</p>
                     <p className="text-xs text-gray-500 mb-4">We will automatically take you offline after this so patrons never see a stale session.</p>
                     <div className="grid grid-cols-3 gap-2 mb-3">
                       {[2,4,6,8,10].map((h) => (
-                        <button key={h} onClick={() => confirmGoLive(h)}
-                          className={"py-3 rounded-xl font-black text-sm transition " + (h === 6 ? "ring-1" : "")}
-                          style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", color: "white" }}>
+                        <button key={h} onClick={() => { setCustomHours(String(h)); }}
+                          className="py-3 rounded-xl font-black text-sm transition"
+                          style={{ background: Number(customHours) === h ? BRAND : "rgba(255,255,255,0.06)", border: "1px solid " + (Number(customHours) === h ? BRAND : "rgba(255,255,255,0.12)"), color: "white", transform: Number(customHours) === h ? "scale(1.05)" : "scale(1)" }}>
                           {h}h
                         </button>
                       ))}
                       <div className="flex items-center gap-1">
-                        <input type="number" min={1} max={24} value={customHours} onChange={(e) => setCustomHours(e.target.value)} placeholder="Custom"
+                        <input type="number" min={1} max={24} value={![2,4,6,8,10].includes(Number(customHours)) ? customHours : ""} onChange={(e) => setCustomHours(e.target.value)} placeholder="Custom" onFocus={() => setCustomHours("")}
                           className="w-full bg-black border border-white/10 rounded-xl px-2 py-3 text-sm text-center focus:outline-none focus:border-white/25 transition" />
                       </div>
                     </div>
-                    {customHours && Number(customHours) > 0 && (
-                      <button onClick={() => confirmGoLive(Number(customHours))}
-                        className="w-full py-3 rounded-xl font-black text-xs tracking-widest uppercase text-white transition mb-2"
-                        style={{ background: BRAND }}>
-                        Go Live for {customHours}h
-                      </button>
-                    )}
+                    <button onClick={() => { if (customHours && Number(customHours) > 0) confirmGoLive(Number(customHours)); }}
+                      disabled={!customHours || Number(customHours) <= 0}
+                      className="w-full py-3 rounded-xl font-black text-xs tracking-widest uppercase text-white transition mb-2 disabled:opacity-30"
+                      style={{ background: BRAND }}>
+                      Geaux Live {customHours && Number(customHours) > 0 ? "for " + customHours + "h" : ""}
+                    </button>
                     <button onClick={() => setShowLiveDurationModal(false)} className="w-full py-2 text-center text-xs text-gray-500 hover:text-gray-300 transition">
                       Cancel
                     </button>
@@ -546,7 +731,47 @@ export default function DashboardPage() {
               <div className="space-y-3">
                 <div>
                   <p className="text-xs uppercase tracking-widest text-gray-600 mb-1.5">Current Venue</p>
-                  <input type="text" value={currentVenue} onChange={(e) => setCurrentVenue(e.target.value)} placeholder="e.g. Dahlia Lounge" className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-white/25 transition" />
+                  <input type="text" value={currentVenue} onChange={(e) => { setCurrentVenue(e.target.value); setVenueGeoName(null); }}
+                    onBlur={async () => {
+                      if (!currentVenue.trim() || currentVenue.trim().length < 3) return;
+                      try {
+                        const res = await fetch("https://nominatim.openstreetmap.org/search?q=" + encodeURIComponent(currentVenue.trim()) + "&format=json&limit=1");
+                        const data = await res.json();
+                        if (data && data.length > 0) {
+                          const loc = data[0];
+                          setVenueGeoName(loc.display_name.split(",").slice(0,2).join(",").trim());
+                          setVenueGeoLat(parseFloat(loc.lat));
+                          setVenueGeoLng(parseFloat(loc.lon));
+                        }
+                      } catch {}
+                      await supabase.from("djs").update({ current_venue: currentVenue.trim() }).eq("id", djId);
+                      setSaveMessage("Venue updated");
+                      setTimeout(() => setSaveMessage(""), 2000);
+                    }}
+                    placeholder="e.g. Dahlia Lounge" className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-white/25 transition" />
+                  {venueGeoName && (
+                    <div className="mt-2 rounded-lg p-3" style={{ background: "rgba(0,151,167,0.05)", border: "1px solid rgba(0,151,167,0.15)" }}>
+                      <p className="text-xs text-gray-400 mb-2">Share venue location so patrons can find you?</p>
+                      <p className="text-xs font-bold mb-3" style={{ color: "#0097A7" }}>{venueGeoName}</p>
+                      <div className="flex gap-2">
+                        <button onClick={async () => {
+                          if (venueGeoLat !== null && venueGeoLng !== null) {
+                            setLatitude(venueGeoLat);
+                            setLongitude(venueGeoLng);
+                            await supabase.from("djs").update({ latitude: venueGeoLat, longitude: venueGeoLng, location_updated_at: new Date().toISOString() }).eq("id", djId);
+                            setSaveMessage("Location shared");
+                            setTimeout(() => setSaveMessage(""), 2000);
+                          }
+                          setVenueGeoName(null);
+                        }} className="flex-1 py-2 rounded-lg text-xs font-black tracking-wider uppercase text-white transition" style={{ background: "#0097A7" }}>
+                          Yes
+                        </button>
+                        <button onClick={() => setVenueGeoName(null)} className="flex-1 py-2 rounded-lg text-xs font-black tracking-wider uppercase transition" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "#6B7280" }}>
+                          No
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
                 {isLive && (
                   <div>
@@ -652,8 +877,8 @@ export default function DashboardPage() {
               <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
                 {requests.length === 0 ? (
                   <div className="text-center py-10">
-                    <p className="text-sm text-gray-600 mb-1">{isLive ? "No requests yet" : "Go live to receive requests"}</p>
-                    <p className="text-xs text-gray-700">{isLive ? "Share geaux.fm/dj/" + urlSlug : "Toggle live above to start"}</p>
+                    <p className="text-sm text-gray-600 mb-1">{isLive ? "No requests yet" : "Geaux Live to receive requests"}</p>
+                    <p className="text-xs text-gray-700">{isLive ? "Share geaux.fm/dj/" + urlSlug : "Hit Geaux Live above to start"}</p>
                   </div>
                 ) : (
                   <div className="divide-y divide-white/5">
@@ -740,6 +965,16 @@ export default function DashboardPage() {
         )}
 
         {/* MONEY TAB */}
+        {activeTab === "money" && showMoneyRain && (
+          <div style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 50, overflow: "hidden" }}>
+            <style>{"@keyframes dj-money-fall { 0% { transform: translateY(-30px) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(720deg); opacity: 0; } }"}</style>
+            {Array.from({ length: 25 }, (_, i) => (
+              <span key={"mr"+i} style={{ position: "absolute", top: "-30px", left: Math.random() * 100 + "%", fontSize: "22px", color: "#0097A7", fontWeight: 900, animation: "dj-money-fall " + (1.5 + Math.random() * 2) + "s linear " + (Math.random() * 0.6) + "s forwards" }}>
+                {["$", "$$", "$$$"][Math.floor(Math.random() * 3)]}
+              </span>
+            ))}
+          </div>
+        )}
         {activeTab === "money" && (() => {
           const MILESTONES = [100,500,1000,2500,5000,7500,10000,15000,20000,25000,30000,40000,50000,75000,100000];
           const totalDollars = totalEarned / 100;
@@ -780,17 +1015,27 @@ export default function DashboardPage() {
           <div className="space-y-5">
             {/* Hero */}
             <div>
-              <p className="text-xs uppercase tracking-widest text-gray-600 mb-1">Available Balance</p>
-              <p className="text-5xl font-black text-white mb-1">
-                ${stripeBalance ? (stripeBalance.available / 100).toFixed(2) : "0.00"}
-              </p>
-              {stripeBalance && stripeBalance.pending > 0 && (
-                <p className="text-xs text-gray-600 mb-2">
-                  + ${(stripeBalance.pending / 100).toFixed(2)} pending
-                </p>
-              )}
-              <p className="text-xs uppercase tracking-widest text-gray-600 mb-1 mt-4">Total Earned</p>
-              <p className="text-2xl font-black text-white mb-1">${totalDollars.toFixed(2)}</p>
+              {(() => {
+                const now2 = new Date();
+                const mondayStart = new Date(now2);
+                mondayStart.setDate(mondayStart.getDate() - ((mondayStart.getDay() + 6) % 7));
+                mondayStart.setHours(0,0,0,0);
+                const weekTips = tips.filter(t => new Date(t.created_at) >= mondayStart);
+                const weekTotal = weekTips.reduce((s, t) => s + (t.amount / 100), 0);
+                const todayStart = new Date(now2); todayStart.setHours(0,0,0,0);
+                const setTips2 = tips.filter(t => new Date(t.created_at) >= todayStart);
+                const setTotal = setTips2.reduce((s, t) => s + (t.amount / 100), 0);
+                const heroLabel = isLive ? "Today" : "This Week";
+                const heroAmount = isLive ? setTotal : weekTotal;
+                return (
+                  <>
+                    <p className="text-xs uppercase tracking-widest text-gray-600 mb-1">{heroLabel}</p>
+                    <p className="text-5xl font-black text-white mb-1">${heroAmount.toFixed(2)}</p>
+                    {isLive && <p className="text-xs text-gray-600 mb-1">This Week: ${weekTotal.toFixed(2)}</p>}
+                    <p className="text-xs text-gray-700">All Time: ${totalDollars.toFixed(2)}</p>
+                  </>
+                );
+              })()}
               <p className="text-sm font-black" style={{ color: isUp ? BRAND : "#f87171" }}>
                 {isUp ? "+" : ""}{change.toFixed(2)} ({changePct}%) · {chartRange.toUpperCase()}
               </p>
@@ -1210,13 +1455,16 @@ export default function DashboardPage() {
                               <p className="text-xs text-gray-500 mt-0.5">{new Date(b.event_date).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</p>
                             </div>
                             <span className="text-xs font-black px-3 py-1.5 rounded-full flex-shrink-0" style={{ background: "rgba(250,199,117,0.15)", color: "#FAC775" }}>NEW</span>
+
                           </div>
+                        </div>
+                        <div className="px-5 pb-5">
                           <div className="grid grid-cols-2 gap-3 mb-4">
                             {[
                               { label: "Location", value: b.location },
                               { label: "Hours", value: b.hours + " hrs" + (b.start_time ? " · " + b.start_time : "") },
                               { label: "Guests", value: b.guest_count ? "~" + b.guest_count + " people" : "Not specified" },
-                              { label: "Budget", value: b.budget ? "$" + b.budget : "Not specified" },
+                              { label: "Budget", value: b.budget ? "$" + (b.budget / 100).toLocaleString() : "Not specified" },
                             ].map(item => (
                               <div key={item.label}>
                                 <p className="text-xs text-gray-600 mb-0.5">{item.label}</p>
@@ -1245,6 +1493,74 @@ export default function DashboardPage() {
                             <p className="font-black text-white">{b.contact_name}</p>
                             <p className="text-xs text-gray-500">{b.contact_email}</p>
                             {b.contact_phone && <p className="text-xs text-gray-500">{b.contact_phone}</p>}
+                          </div>
+                          <button onClick={(e) => { e.stopPropagation(); setExpandedBooking(expandedBooking === b.id ? null : b.id); }} className="w-full text-center py-2.5 text-xs font-bold transition rounded-lg mb-4" style={{ color: "#0097A7", background: "rgba(0,151,167,0.05)", border: "1px solid rgba(0,151,167,0.15)" }}>
+                            {expandedBooking === b.id ? "Hide Details" : "See More Details"}
+                          </button>
+                          {expandedBooking === b.id && (
+                          <div className="space-y-3 border-t border-white/5 pt-3 mb-4">
+                            {b.music_vibes && b.music_vibes.length > 0 && (
+                              <div>
+                                <p className="text-xs uppercase tracking-widest text-gray-600 mb-2">Music Vibe</p>
+                                <div className="flex flex-wrap gap-1">
+                                  {b.music_vibes.map((v: string) => <span key={v} className="px-2 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(0,151,167,0.1)", color: "#0097A7" }}>{v}</span>)}
+                                </div>
+                              </div>
+                            )}
+                            {b.equipment && b.equipment.length > 0 && (
+                              <div>
+                                <p className="text-xs uppercase tracking-widest text-gray-600 mb-2">Equipment Needed</p>
+                                {b.equipment.map((eq: any, i: number) => (
+                                  <div key={i} className="flex items-center gap-2 text-xs mb-1">
+                                    <span style={{ color: "#0097A7" }}>&#10003;</span>
+                                    <span className="text-white font-bold capitalize">{eq.item}</span>
+                                    {eq.qty > 1 && <span className="text-gray-500">x{eq.qty}</span>}
+                                    {eq.option && <span className="text-gray-500">({eq.option})</span>}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                            {b.services && b.services.length > 0 && (
+                              <div>
+                                <p className="text-xs uppercase tracking-widest text-gray-600 mb-2">Services Requested</p>
+                                {b.services.map((svc: string, i: number) => (
+                                  <div key={i} className="flex items-center gap-2 text-xs mb-1">
+                                    <span style={{ color: "#0097A7" }}>&#10003;</span>
+                                    <span className="text-white font-bold capitalize">{svc}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                            {b.must_play_songs && (
+                              <div>
+                                <p className="text-xs uppercase tracking-widest text-gray-600 mb-1">Must Play Songs</p>
+                                <p className="text-xs text-gray-400">{b.must_play_songs}</p>
+                              </div>
+                            )}
+                            {b.do_not_play && (
+                              <div>
+                                <p className="text-xs uppercase tracking-widest text-gray-600 mb-1">Do Not Play</p>
+                                <p className="text-xs text-gray-400">{b.do_not_play}</p>
+                              </div>
+                            )}
+                            {b.special_requests && (
+                              <div>
+                                <p className="text-xs uppercase tracking-widest text-gray-600 mb-1">Special Requests</p>
+                                <p className="text-xs text-gray-400">{b.special_requests}</p>
+                              </div>
+                            )}
+                            {b.indoor_outdoor && (
+                              <div>
+                                <p className="text-xs uppercase tracking-widest text-gray-600 mb-1">Setting</p>
+                                <p className="text-xs text-white font-bold capitalize">{b.indoor_outdoor}</p>
+                              </div>
+                            )}
+                            {!b.music_vibes && !b.equipment && !b.services && !b.must_play_songs && !b.do_not_play && !b.special_requests && !b.indoor_outdoor && (
+                              <p className="text-xs text-gray-600 text-center">No additional details provided</p>
+                            )}
+                          </div>
+                          )}
+                          <div className="border-t border-white/5 pt-3">
                           </div>
                           <div className="flex gap-2 mt-4">
                             <button onClick={async () => {
@@ -1287,12 +1603,96 @@ export default function DashboardPage() {
                             </div>
                             <span className="text-xs font-black px-3 py-1.5 rounded-full flex-shrink-0" style={{ background: "rgba(0,151,167,0.2)", color: "#0097A7" }}>CONFIRMED</span>
                           </div>
-                          <p className="text-sm text-gray-400 mb-3">{b.location}</p>
+                          <div className="grid grid-cols-2 gap-3 mb-3">
+                            {b.location && <div><p className="text-xs text-gray-600">Location</p><p className="text-sm font-black text-white">{b.location}</p></div>}
+                            {b.hours && <div><p className="text-xs text-gray-600">Hours</p><p className="text-sm font-black text-white">{b.hours} hrs{b.start_time ? " | " + b.start_time : ""}</p></div>}
+                            {b.guest_count && <div><p className="text-xs text-gray-600">Guests</p><p className="text-sm font-black text-white">~{b.guest_count} people</p></div>}
+                            {b.dj_rate && <div><p className="text-xs text-gray-600">Your Rate</p><p className="text-sm font-black" style={{ color: "#0097A7" }}>${(b.dj_rate / 100).toFixed(0)}</p></div>}
+                            {b.deposit_amount > 0 && <div><p className="text-xs text-gray-600">Deposit</p><p className="text-sm font-black text-white">${(b.deposit_amount / 100).toFixed(0)} ({b.deposit_type})</p></div>}
+                          </div>
                           <div className="border-t border-white/5 pt-3">
                             <p className="text-xs text-gray-600 mb-1">Contact</p>
                             <p className="font-black text-white text-sm">{b.contact_name}</p>
                             <p className="text-xs text-gray-500">{b.contact_email}</p>
+                            {b.contact_phone && <p className="text-xs text-gray-500">{b.contact_phone}</p>}
                           </div>
+
+                          <button onClick={(e) => { e.stopPropagation(); setExpandedBooking(expandedBooking === b.id ? null : b.id); }} className="w-full text-center py-2.5 text-xs font-bold transition rounded-lg my-3" style={{ color: "#0097A7", background: "rgba(0,151,167,0.05)", border: "1px solid rgba(0,151,167,0.15)" }}>
+                            {expandedBooking === b.id ? "Hide Details" : "See Full Details"}
+                          </button>
+
+                          {expandedBooking === b.id && (
+                            <div className="space-y-3 border-t border-white/5 pt-3 mb-3">
+                              {b.music_vibes && b.music_vibes.length > 0 && (
+                                <div>
+                                  <p className="text-xs uppercase tracking-widest text-gray-600 mb-2">Music Vibe</p>
+                                  <div className="flex flex-wrap gap-1">
+                                    {b.music_vibes.map((v: string) => <span key={v} className="px-2 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(0,151,167,0.1)", color: "#0097A7" }}>{v}</span>)}
+                                  </div>
+                                </div>
+                              )}
+                              {b.equipment && b.equipment.length > 0 && (
+                                <div>
+                                  <p className="text-xs uppercase tracking-widest text-gray-600 mb-2">Equipment</p>
+                                  {b.equipment.map((eq: any, i: number) => (
+                                    <div key={i} className="flex items-center gap-2 text-xs mb-1">
+                                      <span style={{ color: "#0097A7" }}>&#10003;</span>
+                                      <span className="text-white font-bold capitalize">{eq.item}</span>
+                                      {eq.qty > 1 && <span className="text-gray-500">x{eq.qty}</span>}
+                                      {eq.option && <span className="text-gray-500">({eq.option})</span>}
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                              {b.services && b.services.length > 0 && (
+                                <div>
+                                  <p className="text-xs uppercase tracking-widest text-gray-600 mb-2">Services</p>
+                                  {b.services.map((svc: string, i: number) => (
+                                    <div key={i} className="flex items-center gap-2 text-xs mb-1">
+                                      <span style={{ color: "#0097A7" }}>&#10003;</span>
+                                      <span className="text-white font-bold capitalize">{svc}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                              {b.must_play_songs && (
+                                <div>
+                                  <p className="text-xs uppercase tracking-widest text-gray-600 mb-1">Must Play</p>
+                                  <p className="text-xs text-gray-400">{b.must_play_songs}</p>
+                                </div>
+                              )}
+                              {b.do_not_play && (
+                                <div>
+                                  <p className="text-xs uppercase tracking-widest text-gray-600 mb-1">Do Not Play</p>
+                                  <p className="text-xs text-gray-400">{b.do_not_play}</p>
+                                </div>
+                              )}
+                              {b.special_requests && (
+                                <div>
+                                  <p className="text-xs uppercase tracking-widest text-gray-600 mb-1">Special Requests</p>
+                                  <p className="text-xs text-gray-400">{b.special_requests}</p>
+                                </div>
+                              )}
+                              {b.indoor_outdoor && (
+                                <div>
+                                  <p className="text-xs uppercase tracking-widest text-gray-600 mb-1">Setting</p>
+                                  <p className="text-xs text-white font-bold capitalize">{b.indoor_outdoor}</p>
+                                </div>
+                              )}
+                              {b.notes && (
+                                <div>
+                                  <p className="text-xs uppercase tracking-widest text-gray-600 mb-1">Notes</p>
+                                  <p className="text-xs text-gray-400">{b.notes}</p>
+                                </div>
+                              )}
+                              {b.dj_notes && (
+                                <div>
+                                  <p className="text-xs uppercase tracking-widest text-gray-600 mb-1">Your Notes to Client</p>
+                                  <p className="text-xs text-gray-400">{b.dj_notes}</p>
+                                </div>
+                              )}
+                            </div>
+                          )}
                           <p className="text-xs mt-3 mb-3" style={{ color: "#0097A7" }}>{b.is_public ? "✓ Public — visible on your profile calendar" : "Private event — not shown publicly"}</p>
                           <button onClick={async () => {
                             if (b.is_public) {
@@ -1483,6 +1883,29 @@ export default function DashboardPage() {
               <p className="text-xs uppercase tracking-widest text-gray-500 mb-4">Account</p>
               <p className="text-xs text-gray-600 mb-4">{djEmail}</p>
               <button onClick={handleSignOut} className="text-xs font-black text-red-500 hover:text-red-400 tracking-wider uppercase transition">Sign Out</button>
+              <div className="mt-6 pt-6 border-t border-white/5">
+                <a href="/feedback" className="text-xs font-bold transition hover:opacity-80" style={{ color: "#0097A7" }}>Submit Feedback or Feature Request</a>
+              </div>
+              <div className="mt-6 pt-6 border-t border-white/5">
+                <p className="text-xs uppercase tracking-widest text-gray-600 mb-2">Danger Zone</p>
+                <p className="text-xs text-gray-700 mb-3">Permanently delete your account and all associated data. This cannot be undone.</p>
+                <button onClick={async () => {
+                  if (!window.confirm("Are you sure you want to delete your account? This will permanently remove your profile, request history, and all data. This action cannot be undone.")) return;
+                  if (!window.confirm("This is your last chance. Are you absolutely sure?")) return;
+                  try {
+                    const res = await fetch("/api/account/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: djId }) });
+                    const data = await res.json();
+                    if (data.success) {
+                      await supabase.auth.signOut();
+                      window.location.href = "/";
+                    } else {
+                      alert("Error deleting account: " + (data.error || "Unknown error"));
+                    }
+                  } catch (err) { alert("Error deleting account. Please try again."); }
+                }} className="px-4 py-2.5 rounded-xl text-xs font-black tracking-wider uppercase transition" style={{ background: "rgba(248,113,113,0.08)", border: "1px solid rgba(248,113,113,0.2)", color: "#f87171" }}>
+                  DELETE ACCOUNT
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -1601,6 +2024,211 @@ export default function DashboardPage() {
           </div>
         </div>
       )}
+      {activeTab === "submissions" && (
+        <div className="px-4 pb-32 max-w-3xl mx-auto space-y-3">
+          <div className="rounded-2xl p-4 mb-4" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs uppercase tracking-widest text-gray-500 mb-1">Submission Fee</p>
+                <p className="text-[10px] text-gray-600">{submissionFee > 0 ? "Artists pay $" + (submissionFee / 100).toFixed(2) + " per submission" : "Free submissions"}</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-white font-bold text-sm">$</span>
+                <input type="number" min="0" step="1" value={submissionFee > 0 ? (submissionFee / 100).toFixed(0) : ""} onChange={e => { const v = parseInt(e.target.value); setSubmissionFee(isNaN(v) ? 0 : v * 100); }} placeholder="0"
+                  className="w-16 bg-black border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white text-center focus:outline-none focus:border-white/25 transition" />
+                <button onClick={async () => {
+                  await supabase.from("djs").update({ submission_fee: submissionFee, feedback_fee: feedbackFee }).eq("id", djId);
+                  setSaveMessage("Fees updated!");
+                  setTimeout(() => setSaveMessage(""), 3000);
+                }} className="px-4 py-2.5 rounded-xl font-black text-[10px] tracking-widest uppercase" style={{ background: "rgba(0,151,167,0.12)", border: "1px solid rgba(0,151,167,0.3)", color: BRAND }}>
+                  Save
+                </button>
+              </div>
+            </div>
+            <div className="flex items-center justify-between mt-3 pt-3 border-t border-white/5">
+              <div>
+                <p className="text-xs uppercase tracking-widest text-gray-500 mb-1">Feedback Add-On</p>
+                <p className="text-[10px] text-gray-600">{feedbackFee > 0 ? "Artists can pay $" + (feedbackFee / 100).toFixed(2) + " for feedback" : "No paid feedback"}</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-white font-bold text-sm">$</span>
+                <input type="number" min="0" step="1" value={feedbackFee > 0 ? (feedbackFee / 100).toFixed(0) : ""} onChange={e => { const v = parseInt(e.target.value); setFeedbackFee(isNaN(v) ? 0 : v * 100); }} placeholder="0"
+                  className="w-16 bg-black border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white text-center focus:outline-none focus:border-white/25 transition" />
+              </div>
+            </div>
+            {(submissionFee > 0 || feedbackFee > 0) && (!stripeStatus || !stripeStatus.payoutsEnabled) && (
+              <p className="text-[10px] mt-2" style={{ color: "#f87171" }}>Connect Stripe in Settings to collect fees.</p>
+            )}
+          </div>
+          <p className="text-xs text-gray-500 uppercase tracking-widest mb-4">Song Submissions</p>
+          {submissions.length === 0 && <p className="text-sm text-gray-600 text-center py-12">No submissions yet. Artists can submit songs from your profile page.</p>}
+          {submissions.map((sub) => {
+            const isExpanded = expandedSubmission === sub.id;
+            const versions: {label: string; url: string}[] = [];
+            if (sub.original_url) versions.push({ label: "Original", url: sub.original_url });
+            if (sub.clean_url) versions.push({ label: "Clean", url: sub.clean_url });
+            if (sub.dirty_url) versions.push({ label: "Dirty", url: sub.dirty_url });
+            if (sub.intro_url) versions.push({ label: "Intro", url: sub.intro_url });
+            if (sub.eight_bar_url) versions.push({ label: "8-Bar Intro", url: sub.eight_bar_url });
+            if (sub.acapella_url) versions.push({ label: "Acapella", url: sub.acapella_url });
+            if (sub.instrumental_url) versions.push({ label: "Instrumental", url: sub.instrumental_url });
+            return (
+            <div key={sub.id} className="rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
+              {/* Collapsed Header */}
+              <div className="p-4 space-y-2">
+                <div className="flex items-center gap-3">
+                  {sub.artwork_url ? <img src={sub.artwork_url} alt="" className="w-12 h-12 rounded-lg object-cover flex-shrink-0" /> : <div className="w-12 h-12 rounded-lg flex-shrink-0 flex items-center justify-center" style={{ background: "rgba(0,151,167,0.15)" }}><span style={{ color: BRAND }}>&#9835;</span></div>}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-white font-bold text-sm truncate">{sub.song_title}</p>
+                    <p className="text-gray-400 text-xs truncate">{sub.artist_name}</p>
+                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-lg flex-shrink-0" style={{
+                    background: sub.status === "pending" ? "rgba(251,191,36,0.12)" : sub.status === "accepted" ? "rgba(34,197,94,0.12)" : "rgba(248,113,113,0.12)",
+                    color: sub.status === "pending" ? "#fbbf24" : sub.status === "accepted" ? "#22c55e" : "#f87171"
+                  }}>{sub.status}</span>
+                </div>
+                <WaveformPlayer src={sub.original_url} submissionId={sub.id} djId={djId || ""} songTitle={sub.song_title} artistName={sub.artist_name} compact />
+              </div>
+
+              {/* Expand/Collapse Button */}
+              <button onClick={() => setExpandedSubmission(isExpanded ? null : sub.id)} className="w-full text-center py-2.5 text-xs font-bold transition rounded-lg mx-4 mb-3" style={{ color: "#0097A7", background: "rgba(0,151,167,0.05)", border: "1px solid rgba(0,151,167,0.15)", width: "calc(100% - 32px)" }}>
+                {isExpanded ? "Hide Details" : "See Details"}
+              </button>
+
+              {/* Expanded Content */}
+              {isExpanded && (
+                <div className="px-4 pb-4 space-y-4 border-t border-white/5 pt-4">
+                  {/* Song Info Pills */}
+                  <div className="flex flex-wrap gap-1.5">
+                    {sub.genre && <span className="text-[10px] px-2.5 py-1 rounded-full font-bold" style={{ background: "rgba(0,151,167,0.1)", border: "1px solid rgba(0,151,167,0.2)", color: "#0097A7" }}>{sub.genre}</span>}
+                    {sub.bpm && <span className="text-[10px] px-2.5 py-1 rounded-full" style={{ background: "rgba(255,255,255,0.06)", color: "#9CA3AF" }}>{sub.bpm} BPM</span>}
+                    {sub.song_key && <span className="text-[10px] px-2.5 py-1 rounded-full" style={{ background: "rgba(255,255,255,0.06)", color: "#9CA3AF" }}>Key: {sub.song_key}</span>}
+                  </div>
+
+                  {sub.feedback_requested && (
+                    <div className="flex items-center gap-2 p-2.5 rounded-xl" style={{ background: "rgba(251,191,36,0.08)", border: "1px solid rgba(251,191,36,0.2)" }}>
+                      <span className="text-[10px] font-black uppercase tracking-wider" style={{ color: "#fbbf24" }}>Feedback Requested</span>
+                      {sub.feedback_fee_paid > 0 && <span className="text-[10px] text-gray-500">Paid ${(sub.feedback_fee_paid / 100).toFixed(2)}</span>}
+                    </div>
+                  )}
+
+                  {/* Waveform Player with Timestamped Feedback */}
+                  <WaveformPlayer src={sub.original_url} submissionId={sub.id} djId={djId || ""} songTitle={sub.song_title} artistName={sub.artist_name} overallFeedback={sub.dj_feedback} />
+
+                  {/* Overall Feedback */}
+                  <div className="rounded-xl p-4 space-y-2" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                    <p className="text-xs uppercase tracking-widest text-gray-500">Overall Feedback</p>
+                    {sub.dj_feedback && !(overallFeedback[sub.id]) && (
+                      <p className="text-xs text-gray-300 pb-1">{sub.dj_feedback}</p>
+                    )}
+                    <textarea value={overallFeedback[sub.id] ?? ""} onChange={e => setOverallFeedback(prev => ({ ...prev, [sub.id]: e.target.value }))}
+                      placeholder={sub.dj_feedback ? "Update your feedback..." : "Your overall thoughts on this track..."}
+                      rows={2}
+                      className="w-full bg-black border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white/25 transition resize-none" />
+                    <button disabled={!overallFeedback[sub.id]?.trim() || savingFeedback === sub.id} onClick={async () => {
+                      setSavingFeedback(sub.id);
+                      await supabase.from("song_submissions").update({ dj_feedback: overallFeedback[sub.id].trim() }).eq("id", sub.id);
+                      setSubmissions(prev => prev.map(s => s.id === sub.id ? { ...s, dj_feedback: overallFeedback[sub.id].trim() } : s));
+                      setOverallFeedback(prev => ({ ...prev, [sub.id]: "" }));
+                      setSavingFeedback(null);
+                      setSaveMessage("Feedback saved!");
+                      setTimeout(() => setSaveMessage(""), 3000);
+                    }} className="w-full py-2.5 rounded-xl font-black text-[10px] tracking-widest uppercase disabled:opacity-30 transition" style={{ background: "rgba(0,151,167,0.12)", border: "1px solid rgba(0,151,167,0.3)", color: BRAND }}>
+                      {savingFeedback === sub.id ? "Saving..." : sub.dj_feedback ? "Update Feedback" : "Save Feedback"}
+                    </button>
+                  </div>
+
+                  {/* File Versions */}
+                  {versions.length > 0 && (
+                    <div className="space-y-3">
+                      <p className="text-xs uppercase tracking-widest text-gray-600">Versions</p>
+                      {versions.map((v) => (
+                        <div key={v.label} className="rounded-xl p-3 space-y-2" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs text-white font-bold">{v.label}</span>
+                            <div className="flex gap-1.5">
+                              <a href={v.url} download className="text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-lg" style={{ background: "rgba(0,151,167,0.1)", color: BRAND }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{display:"inline"}}><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></a>
+                              <button onClick={() => handleShareFile(v.url, sub.artist_name + " - " + sub.song_title + " (" + v.label + ")")} className="text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-lg" style={{ background: "rgba(255,255,255,0.06)", color: "#9CA3AF" }}>Share</button>
+                            </div>
+                          </div>
+                          <WaveformPlayer src={v.url} submissionId={sub.id + "-" + v.label} djId={djId || ""} songTitle={sub.song_title} artistName={sub.artist_name} compact />
+                        </div>
+                      ))}
+                      <div className="flex gap-2">
+                        <a href={sub.original_url} download className="flex-1 py-3 rounded-xl font-black text-xs tracking-widest uppercase text-center" style={{ background: "rgba(0,151,167,0.08)", border: "1px solid rgba(0,151,167,0.2)", color: BRAND }}>
+                          Download All
+                        </a>
+                        <button onClick={() => handleShareAll(versions, sub.song_title, sub.artist_name)} className="flex-1 py-3 rounded-xl font-black text-xs tracking-widest uppercase" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", color: "#9CA3AF" }}>
+                          Share All
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Artist Info */}
+                  <div className="rounded-xl p-4 space-y-3" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                    <p className="text-xs uppercase tracking-widest text-gray-500">Artist</p>
+                    <p className="text-sm font-bold text-white">{sub.artist_name}</p>
+                    {sub.message && <p className="text-xs text-gray-400 italic">&quot;{sub.message}&quot;</p>}
+                    {sub.artist_email && <p className="text-xs text-gray-400">{sub.artist_email}</p>}
+                    {sub.artist_phone && <a href={"tel:" + sub.artist_phone} className="text-xs block" style={{ color: BRAND }}>{sub.artist_phone}</a>}
+                    {(sub.artist_instagram || sub.artist_tiktok || sub.artist_soundcloud || sub.artist_spotify) && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {sub.artist_instagram && <a href={"https://instagram.com/" + sub.artist_instagram.replace("@", "")} target="_blank" rel="noreferrer" className="text-[10px] px-2.5 py-1 rounded-full font-bold" style={{ background: "rgba(0,151,167,0.1)", color: BRAND }}>IG: @{sub.artist_instagram.replace("@", "")}</a>}
+                        {sub.artist_tiktok && <a href={"https://tiktok.com/@" + sub.artist_tiktok.replace("@", "")} target="_blank" rel="noreferrer" className="text-[10px] px-2.5 py-1 rounded-full font-bold" style={{ background: "rgba(0,151,167,0.1)", color: BRAND }}>TikTok: @{sub.artist_tiktok.replace("@", "")}</a>}
+                        {sub.artist_soundcloud && <a href={"https://soundcloud.com/" + sub.artist_soundcloud} target="_blank" rel="noreferrer" className="text-[10px] px-2.5 py-1 rounded-full font-bold" style={{ background: "rgba(0,151,167,0.1)", color: BRAND }}>SC: {sub.artist_soundcloud}</a>}
+                        {sub.artist_spotify && <a href={sub.artist_spotify.startsWith("http") ? sub.artist_spotify : "https://open.spotify.com/search/" + sub.artist_spotify} target="_blank" rel="noreferrer" className="text-[10px] px-2.5 py-1 rounded-full font-bold" style={{ background: "rgba(0,151,167,0.1)", color: BRAND }}>Spotify</a>}
+                      </div>
+                    )}
+                    <p className="text-[10px] text-gray-700">Submitted {new Date(sub.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</p>
+                  </div>
+
+                  {/* Accept / Decline */}
+                  {sub.status === "pending" && (
+                    <div className="flex gap-2 pt-1">
+                      <button onClick={async () => {
+                        await supabase.from("song_submissions").update({ status: "accepted" }).eq("id", sub.id);
+                        setSubmissions(prev => prev.map(s => s.id === sub.id ? { ...s, status: "accepted" } : s));
+                        setSaveMessage("Submission accepted!");
+                        setTimeout(() => setSaveMessage(""), 3000);
+                      }} className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase" style={{ background: "rgba(0,151,167,0.12)", border: "1px solid rgba(0,151,167,0.3)", color: BRAND }}>
+                        Accept
+                      </button>
+                      <button onClick={async () => {
+                        await supabase.from("song_submissions").update({ status: "declined" }).eq("id", sub.id);
+                        setSubmissions(prev => prev.map(s => s.id === sub.id ? { ...s, status: "declined" } : s));
+                        setSaveMessage("Submission declined");
+                        setTimeout(() => setSaveMessage(""), 3000);
+                      }} className="flex-1 py-2.5 rounded-xl font-black text-xs tracking-widest uppercase" style={{ background: "rgba(248,113,113,0.06)", border: "1px solid rgba(248,113,113,0.2)", color: "#f87171" }}>
+                        Decline
+                      </button>
+                    </div>
+                  )}
+                  {/* Delete */}
+                  <button onClick={async () => {
+                    if (!confirm("Delete this submission? This cannot be undone.")) return;
+                    await supabase.from("song_submissions").delete().eq("id", sub.id);
+                    setSubmissions(prev => prev.filter(s => s.id !== sub.id));
+                    setExpandedSubmission(null);
+                    setSaveMessage("Submission deleted");
+                    setTimeout(() => setSaveMessage(""), 3000);
+                  }} className="w-full text-center py-2 text-[10px] font-bold uppercase tracking-widest transition rounded-lg" style={{ color: "#f87171" }}>
+                    Delete Submission
+                  </button>
+                </div>
+              )}
+            </div>
+            );
+          })}
+        </div>
+      )}
+
+      {activeTab === "inbox" && (
+        <div className="px-4 pb-32 max-w-3xl mx-auto">
+          <DJInbox djId={djId || ""} />
+        </div>
+      )}
+
       {/* Bottom Bar */}
       <div className="fixed bottom-0 left-0 right-0 bg-black py-4 px-6 border-t border-white/5 z-10">
         <div className="max-w-3xl mx-auto flex items-center justify-between gap-4">

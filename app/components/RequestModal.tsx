@@ -231,9 +231,15 @@ export default function RequestModal({ djId, djName, djSlug, onClose, startAtTip
   const startStripePayment = async (amount: number) => {
     setSubmitting(true);
     try {
+      const { data: { user } } = await supabase.auth.getUser();
+      let patronId = null;
+      if (user) {
+        const { data: patronRow } = await supabase.from("patrons").select("id").eq("id", user.id).single();
+        if (patronRow) patronId = user.id;
+      }
       const res = await fetch("/api/stripe/create-payment-intent", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ djId, amount: Math.round(amount * 100), songTitle: songTitle.trim(), artist: artist.trim() || null, comment: message.trim() || null, patronName: patronName.trim() || null }),
+        body: JSON.stringify({ djId, amount: Math.round(amount * 100), songTitle: songTitle.trim(), artist: artist.trim() || null, comment: message.trim() || null, patronName: patronName.trim() || null, patronId }),
       });
       const data = await res.json();
       if (data.clientSecret) { setClientSecret(data.clientSecret); setStep("payment"); }

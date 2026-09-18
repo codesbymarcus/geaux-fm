@@ -49,6 +49,42 @@ export async function POST(request: NextRequest) {
         break;
       }
 
+      case "payment_intent.amount_capturable_updated": {
+        const piAuth = event.data.object as Stripe.PaymentIntent;
+        const authDjId = piAuth.metadata?.djId;
+        if (authDjId) {
+          const songTitle = piAuth.metadata?.songTitle;
+          const artist = piAuth.metadata?.artist || null;
+          const comment = piAuth.metadata?.comment || null;
+          const patronId = piAuth.metadata?.patronId || null;
+          if (songTitle) {
+            await supabase.from("song_requests").insert({
+              dj_id: authDjId,
+              status: "pending",
+              tip_amount: parseInt(piAuth.metadata?.tipAmount || String(piAuth.amount)) / 100,
+              song_title: songTitle,
+              artist: artist,
+              comment: comment,
+              patron_id: patronId || null,
+              stripe_payment_intent_id: piAuth.id,
+            });
+
+            // Send push notification to DJ
+            const tipAmt2 = parseInt(piAuth.metadata?.tipAmount || String(piAuth.amount)) / 100;
+            const pushTitle = "New Song Request" + (tipAmt2 > 0 ? " + $" + tipAmt2.toFixed(2) + " tip" : "");
+            const pushBody = songTitle + (artist ? " by " + artist : "");
+            try {
+              await fetch(new URL("/api/push", "https://geaux.fm").toString(), {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ djId: authDjId, title: pushTitle, body: pushBody }),
+              });
+            } catch {}
+          }
+        }
+        break;
+      }
+
       case "payment_intent.succeeded": {
         const pi = event.data.object as Stripe.PaymentIntent;
         const djId = pi.metadata?.djId;
@@ -56,13 +92,14 @@ export async function POST(request: NextRequest) {
         const djAmount = parseInt(pi.metadata?.djAmount || "0");
 
         if (djId) {
-          // Log tip to tips table
-          const platformFee = Math.round(pi.amount * 0.1);
+          // Log tip to tips table — use original tip amount, not total charge
+          const tipAmt = parseInt(pi.metadata?.tipAmount || String(pi.amount));
+          const platformFee = Math.round(tipAmt * 0.07);
           await supabase.from("tips").insert({
             dj_id: djId,
-            amount: pi.amount,
+            amount: tipAmt,
             platform_fee: platformFee,
-            dj_payout: pi.amount - platformFee,
+            dj_payout: tipAmt - platformFee,
             stripe_payment_intent_id: pi.id,
             status: "completed",
             patron_id: pi.metadata?.patronId || null,

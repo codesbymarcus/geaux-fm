@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: 'Geaux',
   webDir: 'out',
   server: {
-    url: 'https://www.geaux.fm',
+    url: 'https://geaux.fm',
     cleartext: false,
   },
   ios: {

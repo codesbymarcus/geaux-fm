@@ -158,7 +158,17 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
 
   const handleSkipTip = async () => {
     const ok = await submitRequest(0);
-    if (ok) setStep("success");
+    if (ok) {
+      // Send push to DJ for skip-tip request
+      try {
+        await fetch("/api/push", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ djId, title: "New Song Request", body: (selectedTrack?.name || query) + (selectedTrack?.artists?.[0]?.name ? " by " + selectedTrack.artists[0].name : "") }),
+        });
+      } catch {}
+      window.location.href = "/request/status?dj=" + djSlug + "&djName=" + encodeURIComponent(djName) + "&song=" + encodeURIComponent(selectedTrack?.name || query) + "&artist=" + encodeURIComponent(selectedTrack?.artists?.[0]?.name || "") + "&tip=0";
+    }
   };
 
   const reset = () => {

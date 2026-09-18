@@ -7,27 +7,28 @@ import { Elements, ExpressCheckoutElement, PaymentElement, useStripe, useElement
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 const BRAND = "#0097A7";
 
-function CheckoutForm({ amount, djName, djSlug, onCancel }: {
-  amount: number; djName: string; djSlug: string; onCancel: () => void;
+function CheckoutForm({ amount, djName, djSlug, djId, onCancel, totalCharge, songTitle, artist, tipOnly }: {
+  amount: number; djName: string; djSlug: string; djId: string; onCancel: () => void; totalCharge: number; songTitle: string; artist: string; tipOnly: boolean;
 }) {
   const stripe = useStripe();
   const elements = useElements();
   const router = useRouter();
   const [processing, setProcessing] = useState(false);
+  const [showTipThanks, setShowTipThanks] = useState(false);
   const [error, setError] = useState("");
 
   const handleExpressCheckout = async (event: any) => {
     if (!stripe || !elements) return;
     const { error } = await stripe.confirmPayment({
       elements,
-      confirmParams: { return_url: window.location.origin + "/dj/" + djSlug + "?payment=success" },
+      confirmParams: { return_url: window.location.origin + (tipOnly ? "/dj/" + djSlug : "/request/status?dj=" + djSlug + "&djName=" + encodeURIComponent(djName) + "&song=" + encodeURIComponent(songTitle) + "&artist=" + encodeURIComponent(artist) + "&tip=" + amount) },
       redirect: "if_required",
     });
     if (error) {
       event.paymentFailed({ reason: "fail" });
       setError(error.message || "Payment failed");
     } else {
-      router.push("/dj/" + djSlug + "?payment=success");
+      tipOnly ? (() => { setShowTipThanks(true); if (djId) { fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ djId, title: "New Tip!", body: "$" + amount + " tip received" }) }).catch(() => {}); } setTimeout(() => { window.location.href = "/dj/" + djSlug; }, 3500); })() : router.push("/request/status?dj=" + djSlug + "&djName=" + encodeURIComponent(djName) + "&song=" + encodeURIComponent(songTitle) + "&artist=" + encodeURIComponent(artist) + "&tip=" + amount);
     }
   };
 
@@ -38,15 +39,30 @@ function CheckoutForm({ amount, djName, djSlug, onCancel }: {
     if (submitError) { setError(submitError.message || "Payment failed"); setProcessing(false); return; }
     const { error: confirmError } = await stripe.confirmPayment({
       elements,
-      confirmParams: { return_url: window.location.origin + "/dj/" + djSlug + "?payment=success" },
+      confirmParams: { return_url: window.location.origin + (tipOnly ? "/dj/" + djSlug : "/request/status?dj=" + djSlug + "&djName=" + encodeURIComponent(djName) + "&song=" + encodeURIComponent(songTitle) + "&artist=" + encodeURIComponent(artist) + "&tip=" + amount) },
       redirect: "if_required",
     });
     if (confirmError) { setError(confirmError.message || "Payment failed"); setProcessing(false); }
-    else { router.push("/dj/" + djSlug + "?payment=success"); }
+    else { tipOnly ? (() => { setShowTipThanks(true); if (djId) { fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ djId, title: "New Tip!", body: "$" + amount + " tip received" }) }).catch(() => {}); } setTimeout(() => { window.location.href = "/dj/" + djSlug; }, 3500); })() : router.push("/request/status?dj=" + djSlug + "&djName=" + encodeURIComponent(djName) + "&song=" + encodeURIComponent(songTitle) + "&artist=" + encodeURIComponent(artist) + "&tip=" + amount); }
   };
 
   return (
     <div className="space-y-5">
+      {showTipThanks && (
+        <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black">
+          <style>{"@keyframes money-fall { 0% { transform: translateY(-30px) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(720deg); opacity: 0; } }"}</style>
+          {Array.from({ length: 30 }, (_, i) => (
+            <span key={i} style={{ position: "absolute", top: "-30px", left: Math.random() * 100 + "%", fontSize: "24px", animation: "money-fall " + (1.5 + Math.random() * 2.5) + "s linear " + (Math.random() * 0.8) + "s forwards" }}>
+              {["💵", "💰", "🤑", "💲"][Math.floor(Math.random() * 4)]}
+            </span>
+          ))}
+          <div className="text-center z-10">
+            <p className="text-5xl mb-4">🎧</p>
+            <h2 className="text-2xl font-black text-white mb-2">Thank you!</h2>
+            <p className="text-sm text-gray-400">Thanks for showing {djName} some love</p>
+          </div>
+        </div>
+      )}
       <ExpressCheckoutElement
         onConfirm={handleExpressCheckout}
         options={{ buttonHeight: 50, paymentMethods: { applePay: "always", googlePay: "always", link: "never", amazonPay: "never" } }}
@@ -61,7 +77,7 @@ function CheckoutForm({ amount, djName, djSlug, onCancel }: {
       <button onClick={handlePay} disabled={processing}
         className="w-full py-4 rounded-2xl font-black tracking-widest text-white text-sm transition disabled:opacity-50"
         style={{ background: processing ? "rgba(0,151,167,0.5)" : BRAND }}>
-        {processing ? "PROCESSING..." : "TIP $" + amount}
+        {processing ? "PROCESSING..." : "PAY $" + (totalCharge > 0 ? (totalCharge / 100).toFixed(2) : amount)}
       </button>
       <button onClick={onCancel}
         className="w-full py-3 text-xs font-black tracking-widest uppercase text-gray-600 transition hover:text-white">
@@ -78,6 +94,7 @@ function PayPage() {
   const djName = params.get("djName") || "DJ";
   const djSlug = params.get("djSlug") || "";
   const songTitle = params.get("song") || "";
+  const tipOnly = params.get("tipOnly") === "true";
   const artist = params.get("artist") || "";
   const amount = parseInt(params.get("amount") || "0");
   const comment = params.get("comment") || "";
@@ -87,6 +104,8 @@ function PayPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [visible, setVisible] = useState(false);
+  const [processingFee, setProcessingFee] = useState(0);
+  const [totalCharge, setTotalCharge] = useState(0);
 
   useEffect(() => {
     if (!djId || !amount) { setError("Missing payment info"); setLoading(false); return; }
@@ -97,7 +116,7 @@ function PayPage() {
     })
       .then(r => r.json())
       .then(data => {
-        if (data.clientSecret) setClientSecret(data.clientSecret);
+        if (data.clientSecret) { setClientSecret(data.clientSecret); setProcessingFee(data.processingFee || 0); setTotalCharge(data.totalCharge || 0); }
         else setError(data.error || "Could not start payment");
         setLoading(false);
         setTimeout(() => setVisible(true), 50);
@@ -125,9 +144,23 @@ function PayPage() {
           <p className="text-xs uppercase tracking-widest mb-2" style={{ color: BRAND }}>♪ Song Request + Tip</p>
           {songTitle && <p className="font-black text-white text-2xl mb-1">{songTitle}</p>}
           {artist && <p className="text-sm text-gray-500 mb-4">{artist}</p>}
-          <div className="flex items-center justify-between p-4 rounded-2xl" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
-            <p className="text-sm text-gray-500">Tip to <span className="text-white font-black">{djName}</span></p>
-            <p className="font-black text-white text-2xl">${amount}</p>
+          <div className="p-4 rounded-2xl space-y-2" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-gray-500">Tip to <span className="text-white font-black">{djName}</span></p>
+              <p className="font-black text-white text-xl">${amount}</p>
+            </div>
+            {processingFee > 0 && (
+              <div className="flex items-center justify-between border-t border-white/5 pt-2">
+                <p className="text-xs text-gray-600">Processing fee</p>
+                <p className="text-xs text-gray-400">${(processingFee / 100).toFixed(2)}</p>
+              </div>
+            )}
+            {totalCharge > 0 && (
+              <div className="flex items-center justify-between border-t border-white/5 pt-2">
+                <p className="text-sm text-gray-400 font-bold">Total</p>
+                <p className="font-black text-white text-xl">${(totalCharge / 100).toFixed(2)}</p>
+              </div>
+            )}
           </div>
         </div>
 
@@ -155,7 +188,7 @@ function PayPage() {
                 }
               }
             }}>
-            <CheckoutForm amount={amount} djName={djName} djSlug={djSlug} onCancel={goBack} />
+            <CheckoutForm amount={amount} djName={djName} djSlug={djSlug} onCancel={goBack} totalCharge={totalCharge} songTitle={songTitle} artist={artist} tipOnly={tipOnly} djId={djId} />
           </Elements>
         )}
       </div>

@@ -32,7 +32,8 @@ export default function ConfirmedPage() {
       // Check if profile row already exists
       const { data: djRow } = await supabase.from("djs").select("id").eq("id", user.id).single();
       if (djRow) {
-        window.location.href = "/dashboard";
+        const { data: fullDj } = await supabase.from("djs").select("url_slug").eq("id", user.id).single();
+        window.location.href = fullDj?.url_slug ? "/dashboard" : "/setup";
         return;
       }
       const { data: patronRow } = await supabase.from("patrons").select("id").eq("id", user.id).single();
@@ -52,7 +53,7 @@ export default function ConfirmedPage() {
           setStatus("Error creating profile: " + insertErr.message);
           return;
         }
-        window.location.href = "/dashboard";
+        window.location.href = "/setup";
       } else {
         const { error: insertErr } = await supabase.from("patrons").insert({ id: user.id, display_name: name });
         if (insertErr) {
