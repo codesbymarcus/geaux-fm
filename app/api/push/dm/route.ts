@@ -1,20 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+import { adminClient, requireUser } from "../../../lib/server-auth";
+import { sendPush } from "../../../lib/push";
 
 export async function POST(request: NextRequest) {
+  const user = await requireUser(request);
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
   try {
     const body = await request.json();
     const record = body.record || body;
-    const { conversation_id, sender_id, text } = record;
+    const { conversation_id, text } = record;
 
-    if (!conversation_id || !sender_id || !text) {
+    if (!conversation_id || !text) {
       return NextResponse.json({ error: "Missing fields" }, { status: 400 });
     }
+
+    const sender_id = user.id;
+    const supabase = adminClient();
+
+    const { data: membership } = await supabase
+      .from("conversation_participants")
+      .select("user_id")
+      .eq("conversation_id", conversation_id)
+      .eq("user_id", sender_id)
+      .maybeSingle();
+    if (!membership) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
     const { data: sender } = await supabase
       .from("djs")
@@ -35,18 +45,11 @@ export async function POST(request: NextRequest) {
     let sent = 0;
     for (const p of participants) {
       try {
-        await fetch("https://jcakgytavagxidemzwik.supabase.co/functions/v1/send-push", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": "Bearer " + process.env.SUPABASE_SERVICE_ROLE_KEY,
-          },
-          body: JSON.stringify({
-            djId: p.user_id,
-            title: (sender?.stage_name || "DJ") + " sent you a message",
-            body: text.length > 100 ? text.substring(0, 100) + "..." : text,
-          }),
-        });
+        await sendPush(
+          p.user_id,
+          (sender?.stage_name || "DJ") + " sent you a message",
+          text.length > 100 ? text.substring(0, 100) + "..." : text
+        );
         sent++;
       } catch {}
     }

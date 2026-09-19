@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase } from "../lib/supabase";
+import { supabase, authedPost } from "../lib/supabase";
 import RequestSongButton from "../dj/[stage_name]/RequestSongButton";
 import TipModal from "../dj/[stage_name]/TipModal";
 
@@ -823,7 +823,7 @@ export default function PatronDashboard() {
                   try {
                     const { data: { user } } = await supabase.auth.getUser();
                     if (!user) return;
-                    const res = await fetch("/api/account/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: user.id }) });
+                    const res = await authedPost("/api/account/delete");
                     const data = await res.json();
                     if (data.success) {
                       await supabase.auth.signOut();

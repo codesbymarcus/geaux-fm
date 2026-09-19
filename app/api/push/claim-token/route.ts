@@ -1,16 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { adminClient, requireUser } from "../../../lib/server-auth";
 
 export async function POST(request: NextRequest) {
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  );
+  const user = await requireUser(request);
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { userId } = await request.json();
-  if (!userId) return NextResponse.json({ error: "Missing userId" }, { status: 400 });
+  const supabase = adminClient();
+  const userId = user.id;
 
-  // Find unclaimed tokens (placeholder user_id)
   const { data: unclaimed } = await supabase
     .from("device_tokens")
     .select("id, token")
@@ -22,7 +19,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ claimed: false });
   }
 
-  // Claim it for this user
   const { error } = await supabase
     .from("device_tokens")
     .update({ user_id: userId })

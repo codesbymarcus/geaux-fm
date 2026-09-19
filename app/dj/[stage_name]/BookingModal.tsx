@@ -154,7 +154,7 @@ export default function BookingModal({ djId, djName, djSlug, onClose }: {
       await fetch("/api/push", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ djId, title: "New Booking Request!", body: eventType + " on " + eventDate + " from " + contactName.trim() }),
+        body: JSON.stringify({ type: "booking", djId }),
       });
     } catch {}
 

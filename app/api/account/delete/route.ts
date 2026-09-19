@@ -1,14 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { adminClient, requireUser } from "../../../lib/server-auth";
 
 export async function POST(request: NextRequest) {
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  );
+  const user = await requireUser(request);
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { userId } = await request.json();
-  if (!userId) return NextResponse.json({ error: "Missing userId" }, { status: 400 });
+  // Only ever delete the authenticated caller. Any userId in the body is ignored.
+  const userId = user.id;
+  const supabase = adminClient();
 
   try {
     // Delete song requests

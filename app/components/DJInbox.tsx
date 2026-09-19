@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
-import { supabase } from "../lib/supabase";
+import { supabase, authedPost } from "../lib/supabase";
 
 const BRAND = "#0097A7";
 
@@ -135,11 +135,7 @@ export default function DJInbox({ djId }: { djId: string }) {
       sender_id: djId,
       text: msgText,
     });
-    fetch("/api/push/dm", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ conversation_id: activeConvo, sender_id: djId, text: msgText }),
-    }).catch(() => {});
+    authedPost("/api/push/dm", { conversation_id: activeConvo, text: msgText }).catch(() => {});
     setNewMsg("");
     setSending(false);
     inputRef.current?.focus();

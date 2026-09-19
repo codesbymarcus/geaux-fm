@@ -5,7 +5,7 @@ import { Capacitor } from '@capacitor/core';
 import { useEffect, useState, useCallback } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { useRouter } from "next/navigation";
-import { supabase } from "../lib/supabase";
+import { supabase, authedPost } from "../lib/supabase";
 import WaveformPlayer from "../components/WaveformPlayer";
 import DJInbox from "../components/DJInbox";
 
@@ -206,11 +206,7 @@ const { data: { session } } = await supabase.auth.getSession();
               setPushDebug("Setting up listeners...");
               await PushNotifications.addListener("registration", async (token) => {
                 setPushDebug("Token: " + token.value.substring(0, 8) + "...");
-                await fetch("/api/push/register", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ userId: user.id, token: token.value, platform: "ios" }),
-                });
+                await authedPost("/api/push/register", { token: token.value, platform: "ios" });
                 setPushDebug("Saved via listener");
               });
               await PushNotifications.addListener("registrationError", (err) => {
@@ -222,11 +218,7 @@ const { data: { session } } = await supabase.auth.getSession();
               // Claim any unclaimed device tokens for this user
               const claimToken = async () => {
                 try {
-                  const res = await fetch("/api/push/claim-token", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ userId: user.id }),
-                  });
+                  const res = await authedPost("/api/push/claim-token");
                   const data = await res.json();
                   if (data.claimed) {
                     setPushDebug("Token claimed!");
@@ -1893,7 +1885,7 @@ const { data: { session } } = await supabase.auth.getSession();
                   if (!window.confirm("Are you sure you want to delete your account? This will permanently remove your profile, request history, and all data. This action cannot be undone.")) return;
                   if (!window.confirm("This is your last chance. Are you absolutely sure?")) return;
                   try {
-                    const res = await fetch("/api/account/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: djId }) });
+                    const res = await authedPost("/api/account/delete");
                     const data = await res.json();
                     if (data.success) {
                       await supabase.auth.signOut();

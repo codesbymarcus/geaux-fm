@@ -28,7 +28,7 @@ function CheckoutForm({ amount, djName, djSlug, djId, onCancel, totalCharge, son
       event.paymentFailed({ reason: "fail" });
       setError(error.message || "Payment failed");
     } else {
-      tipOnly ? (() => { setShowTipThanks(true); if (djId) { fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ djId, title: "New Tip!", body: "$" + amount + " tip received" }) }).catch(() => {}); } setTimeout(() => { window.location.href = "/dj/" + djSlug; }, 3500); })() : router.push("/request/status?dj=" + djSlug + "&djName=" + encodeURIComponent(djName) + "&song=" + encodeURIComponent(songTitle) + "&artist=" + encodeURIComponent(artist) + "&tip=" + amount);
+      tipOnly ? (() => { setShowTipThanks(true); if (djId) { fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "tip", djId }) }).catch(() => {}); } setTimeout(() => { window.location.href = "/dj/" + djSlug; }, 3500); })() : router.push("/request/status?dj=" + djSlug + "&djName=" + encodeURIComponent(djName) + "&song=" + encodeURIComponent(songTitle) + "&artist=" + encodeURIComponent(artist) + "&tip=" + amount);
     }
   };
 
@@ -43,7 +43,7 @@ function CheckoutForm({ amount, djName, djSlug, djId, onCancel, totalCharge, son
       redirect: "if_required",
     });
     if (confirmError) { setError(confirmError.message || "Payment failed"); setProcessing(false); }
-    else { tipOnly ? (() => { setShowTipThanks(true); if (djId) { fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ djId, title: "New Tip!", body: "$" + amount + " tip received" }) }).catch(() => {}); } setTimeout(() => { window.location.href = "/dj/" + djSlug; }, 3500); })() : router.push("/request/status?dj=" + djSlug + "&djName=" + encodeURIComponent(djName) + "&song=" + encodeURIComponent(songTitle) + "&artist=" + encodeURIComponent(artist) + "&tip=" + amount); }
+    else { tipOnly ? (() => { setShowTipThanks(true); if (djId) { fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "tip", djId }) }).catch(() => {}); } setTimeout(() => { window.location.href = "/dj/" + djSlug; }, 3500); })() : router.push("/request/status?dj=" + djSlug + "&djName=" + encodeURIComponent(djName) + "&song=" + encodeURIComponent(songTitle) + "&artist=" + encodeURIComponent(artist) + "&tip=" + amount); }
   };
 
   return (

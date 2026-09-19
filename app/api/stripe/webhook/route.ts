@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
+import { sendPush } from "../../../lib/push";
 
 export async function POST(request: NextRequest) {
   if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_WEBHOOK_SECRET) {
@@ -74,11 +75,7 @@ export async function POST(request: NextRequest) {
             const pushTitle = "New Song Request" + (tipAmt2 > 0 ? " + $" + tipAmt2.toFixed(2) + " tip" : "");
             const pushBody = songTitle + (artist ? " by " + artist : "");
             try {
-              await fetch(new URL("/api/push", "https://geaux.fm").toString(), {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ djId: authDjId, title: pushTitle, body: pushBody }),
-              });
+              await sendPush(authDjId, pushTitle, pushBody);
             } catch {}
           }
         }

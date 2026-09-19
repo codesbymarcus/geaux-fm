@@ -164,7 +164,7 @@ export default function RequestSongButton({ djId, djName, djSlug }: { djId: stri
         await fetch("/api/push", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ djId, title: "New Song Request", body: (selectedTrack?.name || query) + (selectedTrack?.artists?.[0]?.name ? " by " + selectedTrack.artists[0].name : "") }),
+          body: JSON.stringify({ type: "song_request", djId }),
         });
       } catch {}
       window.location.href = "/request/status?dj=" + djSlug + "&djName=" + encodeURIComponent(djName) + "&song=" + encodeURIComponent(selectedTrack?.name || query) + "&artist=" + encodeURIComponent(selectedTrack?.artists?.[0]?.name || "") + "&tip=0";

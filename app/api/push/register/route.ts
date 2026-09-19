@@ -1,17 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { adminClient, requireUser } from "../../../lib/server-auth";
 
 export async function POST(request: NextRequest) {
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  );
+  const user = await requireUser(request);
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { userId, token, platform } = await request.json();
-  if (!userId || !token) return NextResponse.json({ error: "Missing fields" }, { status: 400 });
+  const { token, platform } = await request.json();
+  if (!token) return NextResponse.json({ error: "Missing token" }, { status: 400 });
 
+  const supabase = adminClient();
   const { error } = await supabase.from("device_tokens").upsert(
-    { user_id: userId, token, platform: platform || "ios" },
+    { user_id: user.id, token, platform: platform || "ios" },
     { onConflict: "user_id,token" }
   );
 
