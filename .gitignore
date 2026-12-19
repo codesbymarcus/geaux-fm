@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# the template is safe to commit, the filled copies are not
+!.env.example
+
+# local patch scripts
+fix_*.py
