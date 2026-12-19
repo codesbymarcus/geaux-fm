@@ -1,29 +1,37 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
-import { createClient } from "@supabase/supabase-js";
+import { adminClient, requireUser } from "../../../lib/server-auth";
 
 export async function POST(request: NextRequest) {
   try {
     if (!process.env.STRIPE_SECRET_KEY) {
       return NextResponse.json({ error: "Stripe not configured" }, { status: 500 });
     }
-
-    const body = await request.json();
-    const { djId, email, returnUrl } = body;
-
-    if (!djId || !email) {
-      return NextResponse.json({ error: "Missing djId or email" }, { status: 400 });
+    // The service role key bypasses RLS. Never degrade to the anon key.
+    if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      console.error("Stripe onboarding error: SUPABASE_SERVICE_ROLE_KEY is not set");
+      return NextResponse.json({ error: "Server not configured" }, { status: 500 });
     }
 
+    const user = await requireUser(request);
+    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+    // The DJ and the email come from the session. Any djId or email in the body is ignored.
+    const djId = user.id;
+    const email = user.email;
+    if (!email) {
+      return NextResponse.json({ error: "Account has no email" }, { status: 400 });
+    }
+
+    const body = await request.json().catch(() => ({}));
+    const returnUrl = body?.returnUrl;
+
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-    );
+    const supabase = adminClient();
 
     const { data: dj, error: fetchError } = await supabase
       .from("djs")
-      .select("*")
+      .select("id, stage_name, stripe_account_id")
       .eq("id", djId)
       .single();
 
@@ -31,7 +39,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "DJ not found" }, { status: 404 });
     }
 
-    let accountId = dj.stripe_account_id;
+    // An existing connected account is never replaced. The caller can only
+    // resume onboarding on the account already attached to their own row.
+    let accountId: string | null = dj.stripe_account_id;
 
     if (!accountId) {
       const account = await stripe.accounts.create({
@@ -47,17 +57,26 @@ export async function POST(request: NextRequest) {
           product_description: "Music DJ services and live performances",
           mcc: "7929",
         },
+        metadata: { djId },
       });
-      accountId = account.id;
 
-      const { error: updateError } = await supabase
+      // Only write if the row still has no account, so a concurrent request
+      // cannot overwrite one that was just saved.
+      const { data: saved, error: updateError } = await supabase
         .from("djs")
-        .update({ stripe_account_id: accountId })
-        .eq("id", djId);
+        .update({ stripe_account_id: account.id })
+        .eq("id", djId)
+        .is("stripe_account_id", null)
+        .select("id");
 
-      if (updateError) {
+      if (updateError || !saved || saved.length === 0) {
         console.error("Failed to save Stripe account ID:", updateError);
+        return NextResponse.json(
+          { error: "Could not save Stripe account. Please try again." },
+          { status: 409 }
+        );
       }
+      accountId = account.id;
     }
 
     const baseUrl = returnUrl || "https://geaux.fm";

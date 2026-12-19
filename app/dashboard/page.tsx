@@ -398,7 +398,7 @@ const { data: { session } } = await supabase.auth.getSession();
     if (!djId || !djEmail) return;
     setStripeBusy(true);
     try {
-      const res = await fetch("/api/stripe/onboard", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ djId, email: djEmail, returnUrl: window.location.origin }) });
+      const res = await authedPost("/api/stripe/onboard", { returnUrl: window.location.origin });
       const data = await res.json();
       if (data.success && data.onboardUrl) { window.location.href = data.onboardUrl; }
       else { setSaveMessage("Error: " + (data.error || "Could not start Stripe onboarding")); setStripeBusy(false); }
