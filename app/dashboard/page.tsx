@@ -412,9 +412,9 @@ const { data: { session } } = await supabase.auth.getSession();
     if (req?.stripe_payment_intent_id) {
       try {
         if (status === "playing") {
-          await fetch("/api/stripe/capture-payment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paymentIntentId: req.stripe_payment_intent_id, action: "capture" }) });
+          await authedPost("/api/stripe/capture-payment", { paymentIntentId: req.stripe_payment_intent_id, action: "capture" });
         } else if (status === "declined") {
-          await fetch("/api/stripe/capture-payment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paymentIntentId: req.stripe_payment_intent_id, action: "cancel" }) });
+          await authedPost("/api/stripe/capture-payment", { paymentIntentId: req.stripe_payment_intent_id, action: "cancel" });
         }
       } catch (err) { console.error("Stripe capture/cancel error:", err); }
     }
