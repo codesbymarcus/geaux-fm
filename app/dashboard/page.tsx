@@ -1158,7 +1158,7 @@ const { data: { session } } = await supabase.auth.getSession();
                   <p className="text-xs text-gray-600 mb-4">Tips payout to your bank on a rolling schedule. You can also request an instant payout from Stripe.</p>
                   <button
                     onClick={async () => {
-                      const res = await fetch("/api/stripe/express-login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ djId }) });
+                      const res = await authedPost("/api/stripe/express-login");
                       const data = await res.json();
                       if (!data.url) return;
                       if (Capacitor.isNativePlatform()) {
